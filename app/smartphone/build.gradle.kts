@@ -200,3 +200,8 @@ dependencies {
     androidTestImplementation(project(":extension:runtime"))
     androidTestImplementation(project(":extension:transport-android"))
 }
+
+// ShortcutsResourceTest reads this file from disk, so Gradle must rerun it when the file changes.
+tasks.withType<Test>().configureEach {
+    inputs.file("src/main/res/xml/shortcuts.xml").withPathSensitivity(PathSensitivity.RELATIVE)
+}
