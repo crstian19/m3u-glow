@@ -55,23 +55,17 @@ fun PullPanelLayout(
         val maxWidth = constraints.maxWidth
         val maxHeight = constraints.maxHeight
         val looseConstraints = constraints.copy(minWidth = 0, minHeight = 0)
-        val safeAspectRatio =
-            if (aspectRatio.isFinite() && aspectRatio > 0f) aspectRatio
-            else PullPanelLayoutDefaults.getAspectRatio(useVertical)
-        val safeFraction =
-            if (fraction.isFinite()) fraction.coerceIn(0f, 1f)
-            else 0f
-        val contentDistance = (
-            if (useVertical) maxHeight - maxWidth / safeAspectRatio
-            else maxWidth - maxHeight * safeAspectRatio
-            ).coerceAtLeast(0f)
+        val contentExtent = pullPanelContentExtent(
+            maxWidth = maxWidth,
+            maxHeight = maxHeight,
+            aspectRatio = aspectRatio,
+            fraction = fraction,
+            useVertical = useVertical,
+            fallbackAspectRatio = PullPanelLayoutDefaults.getAspectRatio(useVertical),
+        )
         val contentPlaceable = measurables[0].measure(
-            if (useVertical) looseConstraints.copy(
-                maxHeight = (maxHeight - (contentDistance * safeFraction).roundToInt()).coerceAtLeast(0)
-            )
-            else looseConstraints.copy(
-                maxWidth = (maxWidth - (contentDistance * safeFraction).roundToInt()).coerceAtLeast(0)
-            )
+            if (useVertical) looseConstraints.copy(maxHeight = contentExtent)
+            else looseConstraints.copy(maxWidth = contentExtent)
         )
         val panelPlaceable = measurables[1].measure(
             if (useVertical) looseConstraints.copy(
@@ -91,6 +85,32 @@ fun PullPanelLayout(
             }
         }
     }
+}
+
+/**
+ * Size of the content along the pull axis. Always within `0..max` so that
+ * `Constraints.copy` never receives `max < min`, whatever the video aspect ratio,
+ * the animated fraction or the rotation state.
+ */
+internal fun pullPanelContentExtent(
+    maxWidth: Int,
+    maxHeight: Int,
+    aspectRatio: Float,
+    fraction: Float,
+    useVertical: Boolean,
+    fallbackAspectRatio: Float,
+): Int {
+    val mainAxis = (if (useVertical) maxHeight else maxWidth).coerceAtLeast(0)
+    val crossAxis = (if (useVertical) maxWidth else maxHeight).coerceAtLeast(0)
+    val safeAspectRatio = when {
+        aspectRatio.isFinite() && aspectRatio > 0f -> aspectRatio
+        fallbackAspectRatio.isFinite() && fallbackAspectRatio > 0f -> fallbackAspectRatio
+        else -> 1f
+    }
+    val safeFraction = if (fraction.isFinite()) fraction.coerceIn(0f, 1f) else 0f
+    val contentSize = if (useVertical) crossAxis / safeAspectRatio else crossAxis * safeAspectRatio
+    val contentDistance = (mainAxis - contentSize).coerceIn(0f, mainAxis.toFloat())
+    return (mainAxis - (contentDistance * safeFraction).roundToInt()).coerceIn(0, mainAxis)
 }
 
 enum class PullPanelLayoutValue {
