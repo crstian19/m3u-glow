@@ -49,16 +49,20 @@ class M3UApplication : Application(), Configuration.Provider {
 
     override fun attachBaseContext(base: Context?) {
         super.attachBaseContext(base)
+        val crashReportEmail = BuildConfig.CRASH_REPORT_EMAIL
+        val canSendCrashReports = crashReportEmail.isNotBlank()
         initAcra {
             buildConfigClass = BuildConfig::class.java
             reportFormat = StringFormat.JSON
             notification {
+                enabled = canSendCrashReports
                 title = getString(string.crash_notification_title)
                 text = getString(string.crash_notification_text)
                 channelName = getString(string.crash_notification_channel_name)
             }
             mailSender {
-                mailTo = "oxyroid@outlook.com"
+                enabled = canSendCrashReports
+                mailTo = crashReportEmail
                 reportAsFile = true
                 reportFileName = "Crash.txt"
             }

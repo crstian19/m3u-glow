@@ -23,6 +23,10 @@ extensions.configure<KotlinAndroidProjectExtension> {
 
 val m3uMockServerUrl = providers.gradleProperty("m3uMockServerUrl").orElse("http://10.0.2.2:8080")
 
+// Crash reports are offered by email only when a maintainer address is configured
+// (e.g. `crashReportEmail=you@example.com` in ~/.gradle/gradle.properties).
+val crashReportEmail = providers.gradleProperty("crashReportEmail").orElse("")
+
 android {
     namespace = "com.m3u.smartphone"
     compileSdk = 37
@@ -33,6 +37,7 @@ android {
         versionCode = 145
         versionName = "1.15.1"
 
+        buildConfigField("String", "CRASH_REPORT_EMAIL", "\"${crashReportEmail.get()}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["m3uMockServerUrl"] = m3uMockServerUrl.get()
     }
