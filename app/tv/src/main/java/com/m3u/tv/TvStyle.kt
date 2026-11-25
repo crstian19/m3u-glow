@@ -11,18 +11,19 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 
+/** M3U Glow palette, from Charm's charmtone colors. */
 object TvColors {
-    val Background = Color(0xFF05070B)
-    val BackgroundSoft = Color(0xFF0D1118)
-    val Surface = Color(0xFF151B24)
-    val SurfaceRaised = Color(0xFF202A36)
-    val Focus = Color(0xFF8DF2C7)
-    val Accent = Color(0xFFFFC37A)
-    val Danger = Color(0xFFFF8A80)
-    val OnFocus = Color(0xFF06100C)
+    val Background = Color(0xFF18171D)
+    val BackgroundSoft = Color(0xFF201F26)
+    val Surface = Color(0xFF2D2C36)
+    val SurfaceRaised = Color(0xFF3A3943)
+    val Focus = Color(0xFFFF60FF)
+    val Accent = Color(0xFF9C8CFF)
+    val Danger = Color(0xFFFF577D)
+    val OnFocus = Color(0xFF18171D)
     val TextPrimary = Color(0xFFF7FAFC)
-    val TextSecondary = Color(0xFFB6C1CC)
-    val TextMuted = Color(0xFF7B8794)
+    val TextSecondary = Color(0xFFBFBCC8)
+    val TextMuted = Color(0xFF858392)
 }
 
 object TvFonts {

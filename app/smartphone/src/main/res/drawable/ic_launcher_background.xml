@@ -3,7 +3,7 @@
     android:width="24dp"
     android:height="24dp">
     <gradient
-        android:angle="135"
+        android:angle="315"
         android:startColor="@color/icon_start"
         android:endColor="@color/icon_end"
         android:type="linear" />

@@ -18,7 +18,7 @@ object ThemeStyle {
 object ThemePreset {
     const val MATERIAL = "material"
     const val WARM_EDITORIAL = "warm-editorial"
-    const val DEFAULT_MATERIAL_SEED = 0x5E6738
+    const val DEFAULT_MATERIAL_SEED = 0x6B50FF
     const val WARM_EDITORIAL_SEED = 0xD97757
 }
 
