@@ -2,6 +2,7 @@ package com.m3u.data.repository.playlist
 
 import android.net.Uri
 import androidx.compose.runtime.Immutable
+import androidx.work.ExistingWorkPolicy
 import com.m3u.data.database.model.DataSource
 import com.m3u.data.database.model.Playlist
 import com.m3u.data.database.model.PlaylistWithChannels
@@ -94,4 +95,15 @@ interface PlaylistRepository {
 enum class PlaylistRefreshReason {
     USER,
     BACKGROUND,
+}
+
+/**
+ * A refresh the user asked for restarts any running download of the same playlist.
+ * A background refresh (for example the one fired when a playlist screen opens)
+ * must not cancel a download that is already running, or opening the screen
+ * repeatedly would restart it forever and the playlist would never finish loading.
+ */
+internal fun PlaylistRefreshReason.toWorkPolicy(): ExistingWorkPolicy = when (this) {
+    PlaylistRefreshReason.USER -> ExistingWorkPolicy.REPLACE
+    PlaylistRefreshReason.BACKGROUND -> ExistingWorkPolicy.KEEP
 }

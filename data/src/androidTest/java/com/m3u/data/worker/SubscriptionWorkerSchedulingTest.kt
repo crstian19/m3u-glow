@@ -3,6 +3,7 @@ package com.m3u.data.worker
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -168,6 +169,58 @@ class SubscriptionWorkerSchedulingTest {
         assertEquals(emptyList<WorkInfo>(), workInfosForUniqueWork(epgUrl))
         assertEquals(emptyList<WorkInfo>(), workInfosForUniqueWork(basicUrl))
         assertEquals(emptyList<WorkInfo>(), workInfosForUniqueWork(playlistUrl))
+    }
+
+    // Regression: opening a playlist fires a background refresh. With REPLACE it
+    // cancelled the download already running, so the playlist never finished loading.
+    @Test
+    fun keepPolicyLeavesTheRunningRefreshInPlace() {
+        val nonce = UUID.randomUUID()
+        val url = "https://example.test/$nonce/list.m3u"
+        val workName = m3uSubscriptionWorkName(url)
+        uniqueWorkNames += workName
+
+        val firstWorkId = SubscriptionWorker.m3u(
+            workManager = workManager,
+            title = "First",
+            url = url,
+            requireExistingPlaylist = true,
+        )
+        SubscriptionWorker.m3u(
+            workManager = workManager,
+            title = "Background",
+            url = url,
+            requireExistingPlaylist = true,
+            policy = ExistingWorkPolicy.KEEP,
+        )
+
+        val active = workInfosForUniqueWork(workName).filterNot { it.state.isFinished }
+        assertEquals(listOf(firstWorkId), active.map { it.id })
+    }
+
+    @Test
+    fun replacePolicyRestartsTheRefresh() {
+        val nonce = UUID.randomUUID()
+        val url = "https://example.test/$nonce/list.m3u"
+        val workName = m3uSubscriptionWorkName(url)
+        uniqueWorkNames += workName
+
+        SubscriptionWorker.m3u(
+            workManager = workManager,
+            title = "First",
+            url = url,
+            requireExistingPlaylist = true,
+        )
+        val secondWorkId = SubscriptionWorker.m3u(
+            workManager = workManager,
+            title = "User",
+            url = url,
+            requireExistingPlaylist = true,
+            policy = ExistingWorkPolicy.REPLACE,
+        )
+
+        val active = workInfosForUniqueWork(workName).filterNot { it.state.isFinished }
+        assertEquals(listOf(secondWorkId), active.map { it.id })
     }
 
     @Test

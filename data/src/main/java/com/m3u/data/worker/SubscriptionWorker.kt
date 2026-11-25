@@ -319,6 +319,7 @@ class SubscriptionWorker @AssistedInject constructor(
             title: String,
             url: String,
             requireExistingPlaylist: Boolean = false,
+            policy: ExistingWorkPolicy = ExistingWorkPolicy.REPLACE,
         ): UUID {
             val uri = Uri.parse(url)
             val localSource = url.isLocalM3uSource()
@@ -360,14 +361,14 @@ class SubscriptionWorker @AssistedInject constructor(
                 ) {
                     workManager.enqueueUniqueWork(
                         workTag,
-                        ExistingWorkPolicy.REPLACE,
+                        policy,
                         request,
                     )
                 }
             } else {
                 workManager.enqueueUniqueWork(
                     workTag,
-                    ExistingWorkPolicy.REPLACE,
+                    policy,
                     request,
                 )
             }
@@ -377,7 +378,8 @@ class SubscriptionWorker @AssistedInject constructor(
         fun epg(
             workManager: WorkManager,
             playlistUrl: String,
-            ignoreCache: Boolean
+            ignoreCache: Boolean,
+            policy: ExistingWorkPolicy = ExistingWorkPolicy.REPLACE,
         ): UUID {
             val workTag = playlistRefreshWorkTag(DataSource.EPG, playlistUrl)
             val request = OneTimeWorkRequestBuilder<SubscriptionWorker>()
@@ -401,7 +403,7 @@ class SubscriptionWorker @AssistedInject constructor(
                 .build()
             workManager.enqueueUniqueWork(
                 workTag,
-                ExistingWorkPolicy.REPLACE,
+                policy,
                 request,
             )
             return request.id
@@ -415,6 +417,7 @@ class SubscriptionWorker @AssistedInject constructor(
             username: String,
             password: String,
             requireExistingPlaylist: Boolean = false,
+            policy: ExistingWorkPolicy = ExistingWorkPolicy.REPLACE,
         ): UUID {
             val workTag = hashedWorkTag(
                 namespace = "subscription-xtream",
@@ -477,7 +480,7 @@ class SubscriptionWorker @AssistedInject constructor(
                 .build()
             workManager.enqueueUniqueWork(
                 workTag,
-                ExistingWorkPolicy.REPLACE,
+                policy,
                 request,
             )
             return request.id

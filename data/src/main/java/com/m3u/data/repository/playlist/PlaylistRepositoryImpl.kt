@@ -578,11 +578,17 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                     title = playlist.title,
                     url = url,
                     requireExistingPlaylist = true,
+                    policy = reason.toWorkPolicy(),
                 )
             }
 
             DataSource.EPG -> {
-                SubscriptionWorker.epg(workManager, url, true)
+                SubscriptionWorker.epg(
+                    workManager = workManager,
+                    playlistUrl = url,
+                    ignoreCache = true,
+                    policy = reason.toWorkPolicy(),
+                )
             }
 
             DataSource.Xtream -> {
@@ -595,6 +601,7 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                     username = xtreamInput.username,
                     password = xtreamInput.password,
                     requireExistingPlaylist = true,
+                    policy = reason.toWorkPolicy(),
                 )
             }
 
