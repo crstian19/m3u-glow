@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.net.nsd.NsdServiceInfo
 import android.provider.Settings
+import com.m3u.core.foundation.architecture.Publisher
 import com.m3u.data.BuildConfig
 import com.m3u.data.api.TvApiDelegate
 import com.m3u.data.tv.Utils
@@ -35,13 +36,14 @@ class TvRepositoryImpl @Inject constructor(
     private val nsdDeviceManager: NsdDeviceManager,
     private val httpServer: HttpServer,
     private val tvApi: TvApiDelegate,
+    private val publisher: Publisher,
     @param:ApplicationContext private val context: Context
 ) : TvRepository() {
     private val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val isTelevision: Boolean
         get() {
             val mode = context.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK
-            return mode == Configuration.UI_MODE_TYPE_TELEVISION || context.packageName == "com.m3u.tv"
+            return mode == Configuration.UI_MODE_TYPE_TELEVISION || publisher.isTelevisionApp
         }
 
     private val _broadcastCodeOnTv = MutableStateFlow<Int?>(null)

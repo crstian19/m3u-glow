@@ -46,7 +46,7 @@ androidComponents {
     onVariants { v ->
         v.instrumentationRunnerArguments.put(
             "targetAppId",
-            "com.m3u.smartphone"
+            "me.crstian.m3uglow"
         )
     }
 }

@@ -21,7 +21,7 @@ dependencies {
 <service
     android:name=".HelloExtensionService"
     android:exported="true"
-    android:permission="com.m3u.permission.BIND_EXTENSION_HOST">
+    android:permission="me.crstian.m3uglow.permission.BIND_EXTENSION_HOST">
     <intent-filter>
         <action android:name="com.m3u.extension.action.BIND_EXTENSION" />
     </intent-filter>

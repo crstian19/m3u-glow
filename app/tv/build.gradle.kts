@@ -13,7 +13,7 @@ android {
     namespace = "com.m3u.tv"
     compileSdk = 37
     defaultConfig {
-        applicationId = "com.m3u.tv"
+        applicationId = "me.crstian.m3uglow.tv"
         minSdk = 26
         targetSdk = 33
         versionCode = 2

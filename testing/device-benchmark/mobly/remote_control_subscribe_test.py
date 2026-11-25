@@ -12,9 +12,9 @@ from mobly import base_test
 from mobly import test_runner
 from mobly.controllers import android_device
 
-PHONE_PACKAGE = "com.m3u.smartphone"
-PHONE_MAIN_ACTIVITY = "com.m3u.smartphone/.MainActivity"
-TV_PACKAGE = "com.m3u.tv"
+PHONE_PACKAGE = "me.crstian.m3uglow"
+PHONE_MAIN_ACTIVITY = "me.crstian.m3uglow/com.m3u.smartphone.MainActivity"
+TV_PACKAGE = "me.crstian.m3uglow.tv"
 TV_LAUNCH_CATEGORY = "android.intent.category.LEANBACK_LAUNCHER"
 SETTING_DIRECT_TV_HOST = "m3u_remote_control_tv_host"
 SETTING_DIRECT_TV_PORT = "m3u_remote_control_tv_port"

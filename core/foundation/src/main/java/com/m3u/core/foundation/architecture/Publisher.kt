@@ -3,7 +3,10 @@ package com.m3u.core.foundation.architecture
 import kotlinx.serialization.Serializable
 
 interface Publisher {
-    val repository: String get() = "M3UAndroid"
+    val repository: String get() = "m3u-glow"
+
+    /** True for the Android TV build, even when it runs on a device without a TV UI mode. */
+    val isTelevisionApp: Boolean get() = false
     val applicationId: String
     val versionName: String
     val versionCode: Int

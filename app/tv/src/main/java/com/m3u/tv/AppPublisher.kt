@@ -13,4 +13,5 @@ class AppPublisher @Inject constructor(private val application: Application) : P
     override val debug: Boolean = BuildConfig.DEBUG
     override val model: String = Build.MODEL
     override val abi: Abi = Abi.of(Build.SUPPORTED_ABIS[0])
+    override val isTelevisionApp: Boolean = true
 }
