@@ -1,6 +1,7 @@
 package com.m3u.smartphone.ui.material.components.mask
 
 import androidx.annotation.IntRange
+import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
@@ -37,7 +38,8 @@ fun MaskState.toggle() {
     if (!visible) wake() else sleep()
 }
 
-private class MaskStateCoroutineImpl(
+@VisibleForTesting
+internal class MaskStateCoroutineImpl(
     @IntRange(from = 1) private val minDuration: Long = MaskDefaults.MIN_DURATION_SECOND,
     coroutineScope: CoroutineScope
 ) : MaskState, CoroutineScope by coroutineScope {
