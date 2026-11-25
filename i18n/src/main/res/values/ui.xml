@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ui_title_foryou">M3U</string>
+    <string name="ui_title_foryou">M3U Glow</string>
     <string name="ui_title_favourite">Favorite</string>
     <string name="ui_title_setting">Settings</string>
     <string name="ui_destination_foryou">For You</string>
     <string name="ui_destination_favourite">Favorite</string>
     <string name="ui_destination_setting">Settings</string>
     <string name="ui_destination_playlist">Playlist</string>
-    <string name="tv_home_title">M3U TV</string>
+    <string name="tv_home_title">M3U Glow</string>
     <string name="tv_home_subtitle">A focused living-room player for playlists, channels, favorites, and quick resume.</string>
     <string name="tv_action_resume">Resume watching</string>
     <string name="tv_action_open_library">Open library</string>

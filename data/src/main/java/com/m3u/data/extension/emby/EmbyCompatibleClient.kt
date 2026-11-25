@@ -812,7 +812,7 @@ internal class OkHttpEmbyCompatibleClient private constructor(
         private const val MAX_CHANNEL_PAGE_REQUESTS = 512
         private const val CONTROL_CALL_TIMEOUT_MILLIS = 25_000L
         private val JSON_MEDIA_TYPE = "application/json".toMediaType()
-        private const val CLIENT_NAME = "M3UAndroid"
+        private const val CLIENT_NAME = "M3U Glow"
         private const val AUTHORIZATION_HEADER = "Authorization"
         private const val EMBY_TOKEN_HEADER = "X-Emby-Token"
         private val SENSITIVE_PLAYBACK_HEADERS = setOf(

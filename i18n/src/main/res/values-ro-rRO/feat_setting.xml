@@ -54,7 +54,7 @@
     <string name="feat_setting_playlist_restore_hidden_categories_description">Afișează din nou categoriile pe care le-ai ascuns</string>
     <string name="feat_setting_playlist_backup_description">Copiile de rezervă salvează listele de redare și canalele și pot include adrese de server sau parametri de acces. Păstrează-le într-un loc sigur.</string>
     <string name="feat_setting_playlist_restore_description">Restaurează listele de redare și canalele dintr-o copie de rezervă. Datele de conectare ale furnizorilor nu sunt restaurate, așa că va trebui să te autentifici din nou în acele conturi.</string>
-    <string name="feat_setting_playlist_backup_filename">M3UAndroid_copie_rezerva_%1$d.txt</string>
+    <string name="feat_setting_playlist_backup_filename">M3UGlow_copie_rezerva_%1$d.txt</string>
     <string name="feat_setting_playlist_epg_sources_empty">Nicio sursă pentru ghidul TV</string>
     <string name="feat_setting_playlist_hidden_channels_empty">Niciun canal ascuns</string>
     <string name="feat_setting_playlist_hidden_categories_empty">Nicio categorie ascunsă</string>
@@ -269,4 +269,5 @@
     <string name="feat_setting_extension_capability_optional">opțională</string>
     <string name="feat_setting_extension_capability_granted">acordată</string>
     <string name="feat_setting_extension_capability_not_granted">neacordată</string>
+    <string name="feat_setting_based_on">Bazat pe</string>
 </resources>

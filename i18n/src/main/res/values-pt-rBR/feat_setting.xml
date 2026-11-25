@@ -50,7 +50,7 @@
     <string name="feat_setting_playlist_restore_hidden_categories_description">Volte a mostrar as categorias que você ocultou</string>
     <string name="feat_setting_playlist_backup_description">Os backups salvam suas playlists e canais e podem incluir endereços de servidor ou parâmetros de acesso. Guarde-os em um local seguro.</string>
     <string name="feat_setting_playlist_restore_description">Restaure playlists e canais de um backup. Os dados de acesso dos provedores não são restaurados, então você precisará entrar novamente nessas contas.</string>
-    <string name="feat_setting_playlist_backup_filename">M3UAndroid_backup_%1$d.txt</string>
+    <string name="feat_setting_playlist_backup_filename">M3UGlow_backup_%1$d.txt</string>
     <string name="feat_setting_playlist_epg_sources_empty">Nenhuma fonte do guia de programação</string>
     <string name="feat_setting_playlist_hidden_channels_empty">Nenhum canal oculto</string>
     <string name="feat_setting_playlist_hidden_categories_empty">Nenhuma categoria oculta</string>
@@ -273,6 +273,7 @@
     <string name="feat_setting_paging">Paginação em canais</string>
     <string name="feat_setting_paging_description">útil para grandes quantidades de canais, mas o agrupamento será desativado ao mesmo tempo</string>
     <string name="feat_setting_source_code">Código fonte</string>
+    <string name="feat_setting_based_on">Baseado em</string>
     <string name="feat_setting_placeholder_epg_title">Nome do EPG</string>
     <string name="feat_setting_error_empty_epg_title">O nome EPG está vazio</string>
     <string name="feat_setting_error_empty_epg">O link do EPG está vazio</string>

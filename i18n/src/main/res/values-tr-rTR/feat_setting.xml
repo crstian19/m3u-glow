@@ -50,7 +50,7 @@
     <string name="feat_setting_playlist_restore_hidden_categories_description">Gizlediğiniz kategorileri yeniden gösterin</string>
     <string name="feat_setting_playlist_backup_description">Yedekler oynatma listelerinizi ve kanallarınızı kaydeder; sunucu adresleri veya erişim parametreleri içerebilir. Yedekleri güvenli bir yerde saklayın.</string>
     <string name="feat_setting_playlist_restore_description">Oynatma listelerini ve kanalları bir yedekten geri yükleyin. Sağlayıcı oturum açma bilgileri geri yüklenmez; bu hesaplarda yeniden oturum açmanız gerekir.</string>
-    <string name="feat_setting_playlist_backup_filename">M3UAndroid_yedek_%1$d.txt</string>
+    <string name="feat_setting_playlist_backup_filename">M3UGlow_yedek_%1$d.txt</string>
     <string name="feat_setting_playlist_epg_sources_empty">Program rehberi kaynağı yok</string>
     <string name="feat_setting_playlist_hidden_channels_empty">Gizli kanal yok</string>
     <string name="feat_setting_playlist_hidden_categories_empty">Gizli kategori yok</string>
@@ -276,6 +276,7 @@
     <string name="feat_setting_paging">kanalları sayfala</string>
     <string name="feat_setting_paging_description">çok sayıda kanal için faydalıdır\nancak gruplama devre dışı kalacaktır</string>
     <string name="feat_setting_source_code">kaynak kod</string>
+    <string name="feat_setting_based_on">Temel alınan</string>
     <string name="feat_setting_compact_dimension">sıkıştırılmış boyut</string>
     <string name="feat_setting_placeholder_epg_title">EPG adı</string>
     <string name="feat_setting_error_empty_epg_title">EPG adı boş</string>

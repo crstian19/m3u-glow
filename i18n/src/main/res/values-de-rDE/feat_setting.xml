@@ -50,7 +50,7 @@
     <string name="feat_setting_playlist_restore_hidden_categories_description">Von dir versteckte Kategorien wieder einblenden</string>
     <string name="feat_setting_playlist_backup_description">Sicherungen enthalten deine Playlists und Sender und können Serveradressen oder Zugriffsparameter umfassen. Bewahre sie an einem sicheren Ort auf.</string>
     <string name="feat_setting_playlist_restore_description">Playlists und Sender aus einer Sicherung wiederherstellen. Anmeldedaten von Anbietern werden nicht wiederhergestellt; bei diesen Konten musst du dich erneut anmelden.</string>
-    <string name="feat_setting_playlist_backup_filename">M3UAndroid_Sicherung_%1$d.txt</string>
+    <string name="feat_setting_playlist_backup_filename">M3UGlow_Sicherung_%1$d.txt</string>
     <string name="feat_setting_playlist_epg_sources_empty">Keine Quellen für den Programmführer</string>
     <string name="feat_setting_playlist_hidden_channels_empty">Keine versteckten Sender</string>
     <string name="feat_setting_playlist_hidden_categories_empty">Keine versteckten Kategorien</string>
@@ -277,6 +277,7 @@
         aber gleichzeitig wird die Gruppierung deaktiviert
     </string>
     <string name="feat_setting_source_code">Quellcode</string>
+    <string name="feat_setting_based_on">Basiert auf</string>
     <string name="feat_setting_placeholder_epg_title">EPG-Name</string>
     <string name="feat_setting_error_empty_epg_title">EPG-Name ist leer</string>
     <string name="feat_setting_error_empty_epg">EPG-Link ist leer</string>

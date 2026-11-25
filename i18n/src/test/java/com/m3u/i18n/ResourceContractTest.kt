@@ -449,7 +449,7 @@ class ResourceContractTest {
         const val PLAYLIST_CONFIGURATION_KEY_PREFIX = "feat_playlist_configuration_"
         const val PLAYLIST_BACKUP_FILENAME_KEY =
             "string/feat_setting_playlist_backup_filename"
-        const val PLAYLIST_BACKUP_FILENAME_PREFIX = "M3UAndroid_"
+        const val PLAYLIST_BACKUP_FILENAME_PREFIX = "M3UGlow_"
         const val PLAYLIST_BACKUP_FILENAME_SUFFIX = "_%1\$d.txt"
         val PLAYLIST_CROSS_PREFIX_KEYS = setOf(
             "string/feat_setting_playlist_management",

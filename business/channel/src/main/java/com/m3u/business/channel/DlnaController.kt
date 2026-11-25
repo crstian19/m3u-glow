@@ -93,7 +93,7 @@ internal class DlnaController : ControlPoint.DiscoveryListener {
 
     private fun Channel.toDidlLite(): String {
         val title = title.ifBlank { url }
-        val creator = category.ifBlank { "M3UAndroid" }
+        val creator = category.ifBlank { "M3U Glow" }
         return buildString {
             append("""<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/" """)
             append("""xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" """)

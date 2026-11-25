@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Book
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PermDeviceInformation
 import androidx.compose.runtime.Composable
@@ -51,8 +52,16 @@ internal fun OtherPreferences(
         )
         Preference(
             title = stringResource(string.feat_setting_source_code).title(),
-            content = "@oxyroid/M3UAndroid",
+            content = "@crstian19/m3u-glow",
             icon = Icons.Rounded.Book,
+            onClick = {
+                uriHandler.openUri("https://github.com/crstian19/m3u-glow")
+            }
+        )
+        Preference(
+            title = stringResource(string.feat_setting_based_on).title(),
+            content = "M3UAndroid by @oxyroid",
+            icon = Icons.Rounded.Favorite,
             onClick = {
                 uriHandler.openUri("https://github.com/oxyroid/M3UAndroid")
             }

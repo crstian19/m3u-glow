@@ -50,7 +50,7 @@
     <string name="feat_setting_playlist_restore_hidden_categories_description">Vuelve a mostrar las categorías que ocultaste</string>
     <string name="feat_setting_playlist_backup_description">Las copias de seguridad guardan tus listas de reproducción y canales y pueden incluir direcciones de servidores o parámetros de acceso. Guárdalas en un lugar seguro.</string>
     <string name="feat_setting_playlist_restore_description">Restaura listas de reproducción y canales desde una copia de seguridad. Los datos de acceso de los proveedores no se restauran, así que tendrás que volver a iniciar sesión en esas cuentas.</string>
-    <string name="feat_setting_playlist_backup_filename">M3UAndroid_copia_seguridad_%1$d.txt</string>
+    <string name="feat_setting_playlist_backup_filename">M3UGlow_copia_seguridad_%1$d.txt</string>
     <string name="feat_setting_playlist_epg_sources_empty">No hay fuentes de guía de programación</string>
     <string name="feat_setting_playlist_hidden_channels_empty">No hay canales ocultos</string>
     <string name="feat_setting_playlist_hidden_categories_empty">No hay categorías ocultas</string>
@@ -279,6 +279,7 @@
         pero dejarán de ser agrupadas al mismo tiempo
     </string>
     <string name="feat_setting_source_code">código fuente</string>
+    <string name="feat_setting_based_on">Basado en</string>
     <string name="feat_setting_compact_dimension">dimensión compacta</string>
     <string name="feat_setting_placeholder_epg_title">Nombre del EPG</string>
     <string name="feat_setting_error_empty_epg_title">el nombre de epg está vacío</string>

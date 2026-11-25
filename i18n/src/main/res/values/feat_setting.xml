@@ -56,7 +56,7 @@
     <string name="feat_setting_playlist_restore_hidden_categories_description">Restore categories you chose to hide</string>
     <string name="feat_setting_playlist_backup_description">Backups save your playlists and channels and may include server addresses or access details. Store them somewhere secure.</string>
     <string name="feat_setting_playlist_restore_description">Restore playlists and channels from a backup. Provider sign-in details are not restored, so you must sign in to those accounts again.</string>
-    <string name="feat_setting_playlist_backup_filename">M3UAndroid_backup_%1$d.txt</string>
+    <string name="feat_setting_playlist_backup_filename">M3UGlow_backup_%1$d.txt</string>
     <string name="feat_setting_playlist_epg_sources_empty">No programme guide sources</string>
     <string name="feat_setting_playlist_hidden_channels_empty">No hidden channels</string>
     <string name="feat_setting_playlist_hidden_categories_empty">No hidden categories</string>
@@ -289,6 +289,7 @@
         but grouping will be disabled at the same time
     </string>
     <string name="feat_setting_source_code">source code</string>
+    <string name="feat_setting_based_on">Based on</string>
     <string name="feat_setting_compact_dimension">compact dimension</string>
     <string name="feat_setting_placeholder_epg_title">EPG name</string>
     <string name="feat_setting_error_empty_epg_title">epg name is empty</string>
