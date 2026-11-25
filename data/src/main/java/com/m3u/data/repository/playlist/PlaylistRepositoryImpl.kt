@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.core.net.toUri
 import androidx.room.withTransaction
+import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
 import androidx.work.await
 import com.m3u.core.foundation.architecture.preferences.PlaylistStrategy
@@ -28,6 +29,9 @@ import com.m3u.data.database.model.ProviderAccount
 import com.m3u.data.database.model.refreshable
 import com.m3u.data.database.model.toMap
 import com.m3u.data.parser.m3u.M3UParser
+import com.m3u.data.parser.m3u.M3uHeader
+import com.m3u.data.parser.m3u.epgSourceTitle
+import com.m3u.data.parser.m3u.peekFirstLine
 import com.m3u.data.parser.m3u.toChannel
 import com.m3u.data.parser.xtream.XtreamEpisodeInfo
 import com.m3u.data.parser.xtream.XtreamInput
@@ -206,9 +210,12 @@ internal class PlaylistRepositoryImpl @Inject constructor(
         callback(0)
         timber.d("Importing M3U subscription")
         val existingPlaylistUrls = arrayOf(sourceUrl, internalUrl).distinct().toTypedArray()
+        var headerEpgUrls = emptyList<String>()
         val stagedChannels = flow {
             openM3uInputOrThrow(inputUrl).use { input ->
-                m3uParser.parse(input.buffered()).collect { parsed ->
+                val buffered = input.buffered()
+                headerEpgUrls = M3uHeader.epgUrls(buffered.peekFirstLine())
+                m3uParser.parse(buffered).collect { parsed ->
                     emit(
                         StagedChannel(
                             channel = parsed.toChannel(internalUrl),
@@ -225,6 +232,7 @@ internal class PlaylistRepositoryImpl @Inject constructor(
         )
         try {
             val playlistStrategy = settings[PreferencesKeys.PLAYLIST_STRATEGY]
+            var newEpgSources = emptyList<String>()
             val commitDatabase: suspend () -> Unit = {
                 database.withTransaction {
                     val favOrHiddenRelationIds = when (playlistStrategy) {
@@ -248,6 +256,7 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                     if (sourceUrl != internalUrl) {
                         playlistDao.updateUrl(sourceUrl, internalUrl)
                     }
+                    val isFirstImport = playlistDao.get(internalUrl) == null
                     val playlist = playlistDao.get(internalUrl)?.copy(
                         title = title,
                         // The previous row may have been saved as EPG or another source.
@@ -276,6 +285,9 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                         }
                     }
                     channelDao.deleteOrphanedMetadata(internalUrl)
+                    if (isFirstImport) {
+                        newEpgSources = registerHeaderEpgSources(internalUrl, headerEpgUrls)
+                    }
                 }
             }
             if (ownedSourceStagingFile != null && ownedSourceDestination != null) {
@@ -290,9 +302,46 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                 cancelPlaylistUrls = listOf(sourceUrl, internalUrl),
                 schedulePlaylistUrls = listOf(internalUrl),
             )
+            newEpgSources.forEach { epgUrl ->
+                SubscriptionWorker.epg(
+                    workManager = workManager,
+                    playlistUrl = epgUrl,
+                    ignoreCache = true,
+                    policy = ExistingWorkPolicy.KEEP,
+                )
+            }
         } finally {
             staging.close()
         }
+    }
+
+    /**
+     * Links the guides announced in the playlist header (`url-tvg`) to the playlist,
+     * adding each guide as an EPG source when it does not exist yet.
+     * Only runs on the first import so a guide the user unlinked later stays unlinked.
+     *
+     * @return the EPG sources that were created and still need a first download.
+     */
+    private suspend fun registerHeaderEpgSources(
+        playlistUrl: String,
+        epgUrls: List<String>,
+    ): List<String> {
+        if (epgUrls.isEmpty()) return emptyList()
+        val created = epgUrls.filter { epgUrl ->
+            if (playlistDao.get(epgUrl) != null) return@filter false
+            playlistDao.insertOrReplace(
+                Playlist(
+                    title = epgSourceTitle(epgUrl),
+                    url = epgUrl,
+                    source = DataSource.EPG,
+                )
+            )
+            true
+        }
+        playlistDao.updateEpgUrls(playlistUrl) { existing ->
+            existing + epgUrls.filterNot { it in existing }
+        }
+        return created
     }
 
     override suspend fun xtreamOrThrow(
