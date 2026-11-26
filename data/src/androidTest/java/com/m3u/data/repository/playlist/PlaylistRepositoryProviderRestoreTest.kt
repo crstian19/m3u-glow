@@ -171,6 +171,7 @@ class PlaylistRepositoryProviderRestoreTest {
                 channelDao = database.channelDao(),
                 playlistDao = database.playlistDao(),
                 settings = context.settings,
+                channelMediaInfoDao = database.channelMediaInfoDao(),
             )
             val maintenanceEntered = CompletableDeferred<Unit>()
             val releaseMaintenance = CompletableDeferred<Unit>()

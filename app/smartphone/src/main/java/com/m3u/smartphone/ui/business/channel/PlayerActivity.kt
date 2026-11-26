@@ -19,6 +19,7 @@ import com.m3u.data.service.MediaCommand
 import com.m3u.smartphone.ui.common.helper.Helper
 import com.m3u.smartphone.ui.common.internal.Toolkit
 import com.m3u.smartphone.ui.material.components.Background
+import com.m3u.smartphone.ui.material.components.ProvideChannelMediaInfo
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -50,12 +51,14 @@ class PlayerActivity : ComponentActivity() {
                 helper = helper,
                 alwaysUseDarkTheme = true
             ) {
-                Background(
-                    color = Color.Black
-                ) {
-                    ChannelRoute(
-                        viewModel = viewModel
-                    )
+                ProvideChannelMediaInfo(channelRepository) {
+                    Background(
+                        color = Color.Black
+                    ) {
+                        ChannelRoute(
+                            viewModel = viewModel
+                        )
+                    }
                 }
             }
         }

@@ -231,8 +231,7 @@ class Migration24To25Test {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val database = Room.databaseBuilder(context, M3UDatabase::class.java, DATABASE_NAME)
             .allowMainThreadQueries()
-            .addMigrations(DatabaseMigrations.MIGRATION_24_25)
-            .addMigrations(DatabaseMigrations.MIGRATION_25_26)
+            .addMigrations(*DatabaseMigrations.MIGRATIONS_SINCE_24)
             .build()
         val migrated = database.openHelper.writableDatabase
 

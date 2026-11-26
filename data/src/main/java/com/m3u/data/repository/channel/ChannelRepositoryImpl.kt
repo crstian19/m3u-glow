@@ -4,6 +4,9 @@ import androidx.paging.PagingSource
 import com.m3u.core.foundation.architecture.preferences.Settings
 import com.m3u.core.foundation.wrapper.Sort
 import com.m3u.data.database.dao.ChannelDao
+import kotlinx.coroutines.flow.map
+import com.m3u.data.database.model.ChannelMediaInfo
+import com.m3u.data.database.dao.ChannelMediaInfoDao
 import com.m3u.data.database.dao.PlaylistDao
 import com.m3u.data.database.model.AdjacentChannels
 import com.m3u.data.database.model.Channel
@@ -18,7 +21,13 @@ internal class ChannelRepositoryImpl @Inject constructor(
     private val channelDao: ChannelDao,
     private val playlistDao: PlaylistDao,
     private val settings: Settings,
+    private val channelMediaInfoDao: ChannelMediaInfoDao,
 ) : ChannelRepository {
+    override fun observeMediaInfo(): Flow<Map<Pair<String, String>, ChannelMediaInfo>> =
+        channelMediaInfoDao.observeAll()
+            .map { infos -> infos.associateBy { it.playlistUrl to it.channelUrl } }
+            .catch { emit(emptyMap()) }
+
     override fun observe(id: Int): Flow<Channel?> = channelDao
         .observeById(id)
         .catch { emit(null) }

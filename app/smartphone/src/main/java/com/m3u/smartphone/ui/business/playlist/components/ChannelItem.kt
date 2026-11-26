@@ -47,6 +47,10 @@ import com.m3u.core.foundation.architecture.preferences.PreferencesKeys
 import com.m3u.core.foundation.architecture.preferences.preferenceOf
 import com.m3u.core.foundation.components.CircularProgressIndicator
 import com.m3u.data.database.model.Channel
+import androidx.compose.foundation.layout.Row
+import com.m3u.smartphone.ui.material.components.LocalChannelMediaInfo
+import com.m3u.smartphone.ui.material.components.CodecBadge
+import com.m3u.data.database.model.channelCodecBadge
 import com.m3u.data.database.model.Programme
 import com.m3u.i18n.R.string
 import com.m3u.smartphone.TimeUtils.formatEOrSh
@@ -78,6 +82,10 @@ internal fun ChannelItem(
     val spacing = LocalSpacing.current
 
     val favourite = channel.favourite
+    val mediaInfo = LocalChannelMediaInfo.current[channel.playlistUrl to channel.url]
+    val codecBadge = remember(mediaInfo, channel.title, channel.url) {
+        channelCodecBadge(mediaInfo, channel.title, channel.url)
+    }
 
     val recentlyString = stringResource(string.ui_sort_recently)
     val neverPlayedString = stringResource(string.ui_sort_never_played)
@@ -165,6 +173,14 @@ internal fun ChannelItem(
                                 .align(Alignment.BottomEnd)
                         ) { star() }
                     }
+                    if (codecBadge != null) {
+                        CodecBadge(
+                            text = codecBadge,
+                            modifier = Modifier
+                                .padding(spacing.small)
+                                .align(Alignment.TopEnd)
+                        )
+                    }
                 }
             }
 
@@ -222,7 +238,15 @@ internal fun ChannelItem(
                             }
                         }
                     },
-                    trailingContent = star,
+                    trailingContent = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(spacing.small),
+                        ) {
+                            if (codecBadge != null) CodecBadge(text = codecBadge)
+                            star()
+                        }
+                    },
                     colors = ListItemDefaults.colors(Color.Transparent),
                     modifier = Modifier
                         .combinedClickable(

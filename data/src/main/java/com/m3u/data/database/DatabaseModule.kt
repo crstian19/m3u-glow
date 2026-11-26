@@ -48,12 +48,14 @@ internal object DatabaseModule {
         .addMigrations(DatabaseMigrations.MIGRATION_7_8)
         .addMigrations(DatabaseMigrations.MIGRATION_10_11)
         .addMigrations(DatabaseMigrations.migration22To23(credentialVault))
-        .addMigrations(DatabaseMigrations.MIGRATION_24_25)
-        .addMigrations(
-            DatabaseMigrations.MIGRATION_25_26,
-            DatabaseMigrations.MIGRATION_26_27,
-        )
+        .addMigrations(*DatabaseMigrations.MIGRATIONS_SINCE_24)
         .build()
+
+    @Provides
+    @Singleton
+    fun provideChannelMediaInfoDao(
+        database: M3UDatabase
+    ): com.m3u.data.database.dao.ChannelMediaInfoDao = database.channelMediaInfoDao()
 
     @Provides
     @Singleton

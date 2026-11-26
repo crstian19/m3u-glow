@@ -1,5 +1,8 @@
 package com.m3u.data.database
 
+import com.m3u.data.database.dao.ChannelMediaInfoDao
+import com.m3u.data.database.model.ChannelMediaInfo
+
 import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
@@ -35,8 +38,9 @@ import com.m3u.data.database.model.ProviderPlaybackSessionEntity
         ProviderPlaybackSessionEntity::class,
         ChannelMetadataBase::class,
         ExtensionChannelMetadataOverlay::class,
+        ChannelMediaInfo::class,
     ],
-    version = 27,
+    version = 28,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(
@@ -82,6 +86,7 @@ import com.m3u.data.database.model.ProviderPlaybackSessionEntity
 @TypeConverters(Converters::class)
 internal abstract class M3UDatabase : RoomDatabase() {
     abstract fun channelDao(): ChannelDao
+    abstract fun channelMediaInfoDao(): ChannelMediaInfoDao
     abstract fun playlistDao(): PlaylistDao
     abstract fun episodeDao(): EpisodeDao
     abstract fun programmeDao(): ProgrammeDao

@@ -52,6 +52,10 @@ import com.m3u.core.foundation.architecture.preferences.ReconnectMode
 import com.m3u.core.foundation.architecture.preferences.Settings
 import com.m3u.core.foundation.architecture.preferences.get
 import com.m3u.data.SSLs
+import com.m3u.data.database.dao.ChannelMediaInfoDao
+import com.m3u.data.database.model.ChannelMediaInfo
+import com.m3u.data.database.model.videoCodecLabel
+import androidx.media3.common.Format
 import com.m3u.data.api.InsecureOkhttpClient
 import com.m3u.data.api.OkhttpClient
 import javax.net.ssl.SSLSocketFactory
@@ -110,6 +114,7 @@ class PlayerManagerImpl @Inject constructor(
     @param:ProviderOkhttpClient private val providerOkHttpClient: OkHttpClient,
     private val playlistRepository: PlaylistRepository,
     private val channelRepository: ChannelRepository,
+    private val channelMediaInfoDao: ChannelMediaInfoDao,
     private val subscriptionProviderRepository: SubscriptionProviderRepository,
     private val cache: Cache,
     private val settings: Settings,
@@ -855,6 +860,37 @@ class PlayerManagerImpl @Inject constructor(
     ) {
         providerSessionState.runIfCurrent(generation) {
             tracksGroups.value = tracks.groups
+        }
+        rememberVideoFormat(tracks)
+    }
+
+    private var lastRememberedMediaInfo: ChannelMediaInfo? = null
+
+    /** Stores the playing video codec and height so the channel list can show them. */
+    private fun rememberVideoFormat(tracks: Tracks) {
+        val current = channel.value ?: return
+        val format = tracks.groups
+            .asSequence()
+            .filter { it.type == C.TRACK_TYPE_VIDEO }
+            .flatMap { group ->
+                (0 until group.length).asSequence()
+                    .filter(group::isTrackSelected)
+                    .map(group::getTrackFormat)
+            }
+            .firstOrNull()
+            ?: return
+        val codec = videoCodecLabel(format.sampleMimeType) ?: return
+        val info = ChannelMediaInfo(
+            playlistUrl = current.playlistUrl,
+            channelUrl = current.url,
+            videoCodec = codec,
+            videoHeight = format.height.takeIf { it != Format.NO_VALUE },
+        )
+        if (info == lastRememberedMediaInfo) return
+        lastRememberedMediaInfo = info
+        ioCoroutineScope.launch {
+            runCatching { channelMediaInfoDao.upsert(info) }
+                .onFailure { timber.w(it, "could not store channel media info") }
         }
     }
 

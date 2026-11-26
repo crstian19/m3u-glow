@@ -1,11 +1,12 @@
 {
   "schemaVersion": 1,
-  "revision": "2026-07-29.1",
+  "revision": "2026-11-26.1",
   "title": "Debug playback samples",
   "playlistAsset": "default-library/playlist.m3u",
-  "playlistSha256": "4ca3ab4ffbf27e48ecd4641139864b93cb39f5c6c56784959c52b65343de7809",
+  "playlistSha256": "acb1a966de82ae8cb44c48dd7da4693cac699af97c78036e6e2d0d24ca909411",
   "expectedChannelIds": [
     "apple.bipbop.avc",
+    "apple.bipbop.hevc",
     "blender.big-buck-bunny.hls",
     "blender.sintel.trailer"
   ],

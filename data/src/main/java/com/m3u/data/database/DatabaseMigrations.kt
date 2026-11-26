@@ -498,4 +498,29 @@ internal object DatabaseMigrations {
             )
         }
     }
+
+    val MIGRATION_27_28 = object : Migration(27, 28) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `channel_media_info` (
+                    `playlist_url` TEXT NOT NULL,
+                    `channel_url` TEXT NOT NULL,
+                    `video_codec` TEXT NOT NULL,
+                    `video_height` INTEGER,
+                    PRIMARY KEY(`playlist_url`, `channel_url`),
+                    FOREIGN KEY(`playlist_url`) REFERENCES `playlists`(`url`)
+                        ON UPDATE CASCADE ON DELETE CASCADE
+                )
+                """.trimIndent()
+            )
+        }
+    }
+
+    /**
+     * Every manual migration after the credential-vault one (22 to 23), in order. The app and
+     * the migration tests both use it, so adding a version cannot leave a test without a path.
+     */
+    val MIGRATIONS_SINCE_24: Array<Migration>
+        get() = arrayOf(MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28)
 }

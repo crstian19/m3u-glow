@@ -5,6 +5,7 @@ import androidx.paging.PagingSource
 import com.m3u.core.foundation.wrapper.Sort
 import com.m3u.data.database.model.AdjacentChannels
 import com.m3u.data.database.model.Channel
+import com.m3u.data.database.model.ChannelMediaInfo
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Duration
 
@@ -40,4 +41,7 @@ interface ChannelRepository {
     fun pagingAllFavorite(sort: Sort): PagingSource<Int, Channel>
     fun observeAllHidden(): Flow<List<Channel>>
     fun search(query: String): PagingSource<Int, Channel>
+
+    /** Codec and height last seen per channel, keyed by (playlist url, channel url). */
+    fun observeMediaInfo(): Flow<Map<Pair<String, String>, ChannelMediaInfo>>
 }

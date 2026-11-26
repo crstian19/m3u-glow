@@ -82,6 +82,7 @@ class DebugDefaultLibraryBootstrapTest {
         const val IMPORT_POLL_MILLIS = 100L
         val EXPECTED_CHANNEL_IDS = setOf(
             "apple.bipbop.avc",
+            "apple.bipbop.hevc",
             "blender.big-buck-bunny.hls",
             "blender.sintel.trailer",
         )

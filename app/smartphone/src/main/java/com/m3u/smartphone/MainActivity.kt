@@ -12,10 +12,16 @@ import com.m3u.smartphone.ui.AppViewModel
 import com.m3u.smartphone.ui.common.helper.Helper
 import com.m3u.smartphone.ui.common.internal.Toolkit
 import dagger.hilt.android.AndroidEntryPoint
+import com.m3u.data.repository.channel.ChannelRepository
+import com.m3u.smartphone.ui.material.components.ProvideChannelMediaInfo
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private val viewModel: AppViewModel by viewModels()
+
+    @Inject
+    lateinit var channelRepository: ChannelRepository
 
     private val helper: Helper = Helper(this)
 
@@ -35,9 +41,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             Toolkit(helper) {
-                App(
-                    viewModel = viewModel
-                )
+                ProvideChannelMediaInfo(channelRepository) {
+                    App(
+                        viewModel = viewModel
+                    )
+                }
             }
         }
     }
