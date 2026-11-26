@@ -204,7 +204,9 @@ dependencies {
     androidTestImplementation(project(":extension:transport-android"))
 }
 
-// ShortcutsResourceTest reads this file from disk, so Gradle must rerun it when the file changes.
+// ShortcutsResourceTest and ManifestStorageTest read these files from disk,
+// so Gradle must rerun them when the files change.
 tasks.withType<Test>().configureEach {
     inputs.file("src/main/res/xml/shortcuts.xml").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file("src/main/AndroidManifest.xml").withPathSensitivity(PathSensitivity.RELATIVE)
 }
