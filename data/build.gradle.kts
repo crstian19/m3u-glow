@@ -113,3 +113,10 @@ tasks.matching { task -> task.name == "connectedDebugAndroidTest" }.configureEac
     dependsOn(":testing:extension-reference:installDebug")
     finalizedBy(":testing:extension-reference:uninstallDebug")
 }
+
+// DataSyncForegroundTest reads the manifest and sources from disk, so Gradle must rerun it
+// when they change.
+tasks.withType<Test>().configureEach {
+    inputs.file("src/main/AndroidManifest.xml").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir("src/main/java").withPathSensitivity(PathSensitivity.RELATIVE)
+}

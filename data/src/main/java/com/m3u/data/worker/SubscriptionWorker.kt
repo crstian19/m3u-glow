@@ -243,7 +243,7 @@ class SubscriptionWorker @AssistedInject constructor(
 
     override suspend fun getForegroundInfo(): ForegroundInfo {
         createChannel()
-        return ForegroundInfo(notificationId, createN10nBuilder().build())
+        return dataSyncForegroundInfo(notificationId, createN10nBuilder().build())
     }
 
     private fun createN10nBuilder(): Notification.Builder =

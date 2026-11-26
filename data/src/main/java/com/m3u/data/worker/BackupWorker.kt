@@ -39,7 +39,7 @@ class BackupWorker @AssistedInject constructor(
 
     override suspend fun getForegroundInfo(): ForegroundInfo {
         createChannel()
-        return ForegroundInfo(NOTIFICATION_ID, createNotification())
+        return dataSyncForegroundInfo(NOTIFICATION_ID, createNotification())
     }
 
     private fun createNotification(): Notification {
