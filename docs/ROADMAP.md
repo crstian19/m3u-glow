@@ -63,18 +63,22 @@ keeps the app eligible for F-Droid, which rejects apps that download code.
 
 ## Phase 2 — Target Android 16 (required by Google Play)
 
-`targetSdk` is 33 in both apps. Play requires 35 since Aug 2025 and 36 since Aug 2026.
+Done on `feat/target-sdk-36`: both apps target API 36.
 
-- [ ] Declare `foregroundServiceType="dataSync"` for WorkManager's `SystemForegroundService`
-      (merge entry in both manifests). Without it, every foreground worker (playlist refresh,
-      backup, restore) crashes on Android 14+ with `MissingForegroundServiceTypeException`.
-      Add a test that checks the merged manifest.
-- [ ] Check every `setForeground` / `ForegroundInfo` passes a matching service type.
-- [ ] Android 15 edge-to-edge is enforced: check status/navigation bar insets on every phone
-      screen (player, playlist, settings, dialogs) on a real device.
-- [ ] Predictive back gesture: check navigation and the player.
-- [ ] Drop `requestLegacyExternalStorage` (ignored from targetSdk 30).
-- [ ] Raise `targetSdk` to 36 in `app/smartphone` and `app/tv`; test on Android 14, 15 and 16.
+- [x] `foregroundServiceType="dataSync"` on WorkManager's `SystemForegroundService` (data
+      module manifest) and typed `ForegroundInfo` in the refresh, backup and restore workers,
+      guarded by `DataSyncForegroundTest`.
+- [x] Edge-to-edge (`enableEdgeToEdge()` in every activity) and predictive back
+      (`OnBackPressedDispatcher`/`BackHandler` everywhere) were already in place.
+- [x] Dropped `requestLegacyExternalStorage`; Wi-Fi marked optional on TV (Ethernet boxes).
+- [x] `lintRelease` passes for both apps (Compose 1.13 resource/locale checks fixed).
+- [ ] Test by hand on Android 14, 15 and 16: playlist refresh notification, backup and
+      restore, status/navigation bar insets on every screen, back gesture, TV remote back key.
+- [ ] Android 16 ignores orientation locks on large screens (≥600dp): check the player on a
+      tablet/foldable.
+- [ ] Pre-existing bug: the "Retry" action on the playlist refresh error notification uses an
+      empty `Intent()` and does nothing (`SubscriptionWorker.retryAction`).
+- [ ] Optional: PiP auto-enter (`setAutoEnterEnabled`) as lint recommends for API 31+.
 
 ## Phase 3 — Release signing and builds
 
