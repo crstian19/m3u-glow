@@ -83,7 +83,7 @@ dependencies {
 
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.websockets)
-    implementation(libs.ktor.server.cors)
+    implementation(libs.ktor.server.auth)
     implementation(libs.ktor.server.content.negotiation)
     implementation(libs.ktor.serialization.kotlinx.json)
 
@@ -95,6 +95,8 @@ dependencies {
     implementation(libs.jakewharton.disklrucache)
 
     testImplementation(kotlin("test-junit"))
+    testImplementation(libs.ktor.server.test.host)
+    testImplementation(libs.ktor.client.websockets)
 
     androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.androidx.test.ext.junit)

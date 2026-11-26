@@ -2,15 +2,21 @@ package com.m3u.data.api
 
 import com.m3u.core.foundation.architecture.Publisher
 import com.m3u.data.database.model.DataSource
+import com.m3u.data.tv.http.PAIR_PATH
+import com.m3u.data.tv.http.PAIR_PIN_PARAMETER
+import com.m3u.data.tv.http.PairRep
 import com.m3u.data.tv.http.endpoint.DefRep
 import com.m3u.data.tv.model.TvInfo
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
@@ -51,18 +57,36 @@ class TvApiDelegate @Inject constructor(
 ) : TvApi {
     private var api: TvApi? = null
     private val timber = Timber.tag("TvApiDelegate")
+    private val json = Json { ignoreUnknownKeys = true }
 
-    fun prepare(host: String, port: Int): Flow<TvInfo> = callbackFlow {
-        val json = Json { ignoreUnknownKeys = true }
+    /** Trades the pin shown on the TV for a token, or returns null if this TV rejects it. */
+    suspend fun pair(host: String, port: Int, pin: Int): String? = withContext(Dispatchers.IO) {
+        val url = baseUrl(host, port).newBuilder()
+            .encodedPath(PAIR_PATH)
+            .addQueryParameter(PAIR_PIN_PARAMETER, pin.toString())
+            .build()
+        val request = Request.Builder().url(url).post(ByteArray(0).toRequestBody()).build()
+        okHttpClient.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) return@use null
+            json.decodeFromString<PairRep>(response.body.string()).token
+        }
+    }
+
+    fun prepare(host: String, port: Int, token: String): Flow<TvInfo> = callbackFlow {
         timber.d("prepare start, host=$host, port=$port")
-        val baseUrl = HttpUrl.Builder()
-            .scheme("http")
-            .host(host)
-            .port(port)
+        val baseUrl = baseUrl(host, port)
+        val authorization = "Bearer $token"
+        val authorizedClient = okHttpClient.newBuilder()
+            .addInterceptor { chain ->
+                chain.proceed(
+                    chain.request().newBuilder().header(AUTHORIZATION, authorization).build()
+                )
+            }
             .build()
 
         api = builder
             .baseUrl(baseUrl)
+            .client(authorizedClient)
             .build()
             .create()
 
@@ -73,6 +97,7 @@ class TvApiDelegate @Inject constructor(
                     .addQueryParameter("model", publisher.model)
                     .build()
             )
+            .header(AUTHORIZATION, authorization)
             .build()
 
         val listener = object : WebSocketListener() {
@@ -127,4 +152,14 @@ class TvApiDelegate @Inject constructor(
         requireApi().remoteDirection(remoteDirectionValue)
 
     private fun requireApi(): TvApi = checkNotNull(api) { "You haven't connected tv" }
+
+    private fun baseUrl(host: String, port: Int): HttpUrl = HttpUrl.Builder()
+        .scheme("http")
+        .host(host)
+        .port(port)
+        .build()
+
+    private companion object {
+        const val AUTHORIZATION = "Authorization"
+    }
 }

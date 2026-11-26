@@ -116,8 +116,21 @@ Done on stacked branches `refactor/coil-3` → `refactor/haze-2` → `refactor/d
 
 ## Phase 5 — Security and quality checks before publishing
 
-- [ ] `/security-review` of the LAN remote-control server (Ktor, NSD pairing between phone and
-      TV): authentication, what it exposes, what it accepts.
+- [x] LAN remote-control server (`fix/remote-server-security`). Before: no authentication,
+      the 6-digit pin was broadcast in plain mDNS TXT records and never checked, and CORS
+      allowed any origin, so any LAN device (or a web page opened on the LAN) could add
+      playlists and press D-pad keys on the TV. Now: the pin stays on screen, `POST /pair`
+      trades it for a random bearer token, every other route and the WebSocket require it,
+      the pin is single use and rotates after 5 wrong guesses, CORS is gone.
+      Tests: `PairingAuthorityTest`, `TvServerModuleTest`.
+- [ ] Known limits of the LAN protocol: plain HTTP, so a LAN sniffer can read the token and
+      Xtream credentials sent to the TV; tokens live in memory (re-pair after the TV app
+      restarts); a LAN device can keep rotating the pin by sending wrong guesses.
+- [ ] **TLS verification is off app-wide**: the shared OkHttp clients and the player use a
+      trust-all `X509TrustManager` and accept any hostname (`data/.../Certs.kt`, `SSLs.kt`,
+      `ApiModule.kt`, `PlayerManagerImpl.kt`). Anyone on the path can read or change HTTPS
+      traffic, including Xtream credentials. Decide: verify by default with an opt-in
+      "allow invalid certificates" switch for broken providers.
 - [ ] Crash reports: set `crashReportEmail` (Gradle property) or leave them off.
 - [ ] Install an emulator (AVD) and run the androidTest suites at least once, including
       `SubscriptionWorkerSchedulingTest`.

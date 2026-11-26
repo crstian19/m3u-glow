@@ -3,7 +3,6 @@ package com.m3u.data.tv.nsd
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.net.wifi.WifiManager
-import com.m3u.data.tv.nsd.NsdDeviceManager.Companion.META_DATA_PIN
 import com.m3u.data.tv.nsd.NsdDeviceManager.Companion.SERVICE_TYPE
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.awaitClose
@@ -91,16 +90,14 @@ class NsdDeviceManagerImpl @Inject constructor(
     override fun broadcast(
         name: String,
         port: Int,
-        pin: Int,
         metadata: Map<String, Any>
     ): Flow<NsdServiceInfo?> = callbackFlow {
-        timber.d("broadcast start, name=$name, port=$port, pin=$pin, metadata=$metadata")
+        timber.d("broadcast start, name=$name, port=$port, metadata=$metadata")
         val multicastLock = acquireMulticastLock("m3u-nsd-broadcast")
         val serviceInfo = NsdServiceInfo().apply {
             serviceName = name
             serviceType = SERVICE_TYPE
             setPort(port)
-            setAttribute(META_DATA_PIN, pin.toString())
             metadata.forEach { (key, value) -> setAttribute(key, value.toString()) }
         }
         val listener = object : NsdManager.RegistrationListener {

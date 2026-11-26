@@ -174,7 +174,7 @@ class AppViewModel @Inject constructor(
 
     fun checkTvCodeOnSmartphone() {
         val pin = code.toIntOrNull() ?: return
-        timber.d("connect clicked, pin=$pin, previousState=${connectionToTvValue::class.simpleName}")
+        timber.d("connect clicked, previousState=${connectionToTvValue::class.simpleName}")
         connectToTvJob?.cancel()
         connectToTvJob = tvRepository
             .connectToTv(pin)

@@ -9,7 +9,6 @@ interface NsdDeviceManager {
     fun broadcast(
         name: String = "M3U_BROADCAST",
         port: Int,
-        pin: Int,
         metadata: Map<String, Any> = emptyMap()
     ): Flow<NsdServiceInfo?>
 
@@ -17,6 +16,5 @@ interface NsdDeviceManager {
         const val SERVICE_TYPE = "_m3u-server._tcp."
         const val META_DATA_PORT = "port"
         const val META_DATA_HOST = "host"
-        const val META_DATA_PIN = "pin"
     }
 }
