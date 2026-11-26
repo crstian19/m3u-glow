@@ -1,5 +1,7 @@
 package com.m3u.smartphone.ui.business.configuration
 
+import com.m3u.smartphone.ui.material.components.SegmentedListArrangement
+import com.m3u.smartphone.ui.material.components.ListSegment
 import android.Manifest
 import android.os.Build
 import androidx.compose.foundation.clickable
@@ -488,39 +490,43 @@ private fun PlaylistConfigurationScreen(
                 playlist.epgUrlsOrXtreamXmlUrl().isNotEmpty()
             ) {
                 item(key = "updates") {
-                    ConfigurationSection(
+                    val showSync = playlist.epgUrlsOrXtreamXmlUrl().isNotEmpty()
+                    val rows = buildList {
+                        if (playlist.refreshable) add("refresh")
+                        if (showSync) {
+                            add("sync")
+                            add("auto-sync")
+                        }
+                    }
+                    SegmentedConfigurationSection(
                         heading = stringResource(
                             string.feat_playlist_configuration_updates
                         ),
                         modifier = Modifier.configurationPageWidth(),
                     ) {
-                        if (playlist.refreshable) {
-                            RefreshPlaylistButton(
-                                status = playlistRefreshStatus,
-                                onRefresh = onRefreshPlaylist,
-                                onCancel = onCancelRefreshPlaylist,
-                            )
-                        }
-                        if (playlist.epgUrlsOrXtreamXmlUrl().isNotEmpty()) {
-                            if (playlist.refreshable) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(start = 56.dp)
+                        rows.forEachIndexed { index, row ->
+                            val segment = ListSegment(index, rows.size)
+                            when (row) {
+                                "refresh" -> RefreshPlaylistButton(
+                                    status = playlistRefreshStatus,
+                                    onRefresh = onRefreshPlaylist,
+                                    onCancel = onCancelRefreshPlaylist,
+                                    segment = segment,
+                                )
+                                "sync" -> SyncProgrammesButton(
+                                    status = programmeRefreshStatus,
+                                    expired = expired,
+                                    onSyncProgrammes = onSyncProgrammes,
+                                    onCancelSyncProgrammes = onCancelSyncProgrammes,
+                                    segment = segment,
+                                )
+                                else -> AutoSyncProgrammesButton(
+                                    checked = playlist.autoRefreshProgrammes,
+                                    onCheckedChange =
+                                        onUpdatePlaylistAutoRefreshProgrammes,
+                                    segment = segment,
                                 )
                             }
-                            SyncProgrammesButton(
-                                status = programmeRefreshStatus,
-                                expired = expired,
-                                onSyncProgrammes = onSyncProgrammes,
-                                onCancelSyncProgrammes = onCancelSyncProgrammes,
-                            )
-                            HorizontalDivider(
-                                modifier = Modifier.padding(start = 56.dp)
-                            )
-                            AutoSyncProgrammesButton(
-                                checked = playlist.autoRefreshProgrammes,
-                                onCheckedChange =
-                                    onUpdatePlaylistAutoRefreshProgrammes,
-                            )
                         }
                     }
                 }
@@ -528,7 +534,7 @@ private fun PlaylistConfigurationScreen(
 
             if (playlist.usesNetwork()) {
                 item(key = "connection") {
-                    ConfigurationSection(
+                    SegmentedConfigurationSection(
                         heading = stringResource(string.feat_playlist_configuration_connection),
                         modifier = Modifier.configurationPageWidth(),
                     ) {
@@ -878,6 +884,18 @@ private fun PlaylistDetailsSection(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SegmentedConfigurationSection(
+    heading: String,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = modifier) {
+        ConfigurationSectionHeading(text = heading)
+        Column(verticalArrangement = SegmentedListArrangement, content = content)
     }
 }
 

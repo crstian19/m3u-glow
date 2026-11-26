@@ -1,5 +1,7 @@
 package com.m3u.smartphone.ui.business.configuration.components
 
+import com.m3u.smartphone.ui.material.components.ListSegment
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -36,6 +38,7 @@ internal fun RefreshPlaylistButton(
     status: PlaylistRefreshStatus,
     onRefresh: () -> Unit,
     onCancel: () -> Unit,
+    segment: ListSegment = ListSegment(0, 1),
     modifier: Modifier = Modifier,
 ) {
     val refreshing = status.isInProgress
@@ -61,8 +64,10 @@ internal fun RefreshPlaylistButton(
     }
     val colorScheme = MaterialTheme.colorScheme
 
-    ListItem(
-        headlineContent = {
+    SegmentedListItem(
+        onClick = if (refreshing) onCancel else onRefresh,
+        shapes = ListItemDefaults.segmentedShapes(index = segment.index, count = segment.count),
+        content = {
             Text(
                 text = actionLabel,
             )
@@ -115,18 +120,18 @@ internal fun RefreshPlaylistButton(
                 )
             }
         },
-        colors = ListItemDefaults.colors(
-            headlineColor = if (refreshing) {
+        colors = ListItemDefaults.segmentedColors(
+            contentColor = if (refreshing) {
                 colorScheme.onTertiaryContainer
             } else {
                 colorScheme.onSurface
             },
-            supportingColor = if (refreshing) {
+            supportingContentColor = if (refreshing) {
                 colorScheme.onTertiaryContainer
             } else {
                 colorScheme.onSurfaceVariant
             },
-            leadingIconColor = if (refreshing) {
+            leadingContentColor = if (refreshing) {
                 colorScheme.onTertiaryContainer
             } else {
                 colorScheme.onSurfaceVariant
@@ -134,17 +139,12 @@ internal fun RefreshPlaylistButton(
             containerColor = if (refreshing) {
                 colorScheme.tertiaryContainer
             } else {
-                Color.Transparent
+                colorScheme.surfaceContainerHigh
             },
         ),
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .clickable(
-                role = Role.Button,
-                onClickLabel = actionLabel,
-                onClick = if (refreshing) onCancel else onRefresh,
-            )
             .semantics {
                 role = Role.Button
                 if (refreshing) {

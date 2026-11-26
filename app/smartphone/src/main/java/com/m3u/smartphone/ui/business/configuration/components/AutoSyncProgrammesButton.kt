@@ -1,5 +1,7 @@
 package com.m3u.smartphone.ui.business.configuration.components
 
+import com.m3u.smartphone.ui.material.components.ListSegment
+import androidx.compose.material3.SegmentedListItem
 import com.m3u.smartphone.ui.material.components.AppSwitch
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -24,10 +26,14 @@ import com.m3u.i18n.R
 internal fun AutoSyncProgrammesButton(
     checked: Boolean,
     onCheckedChange: () -> Unit,
-    modifier: Modifier = Modifier
+    segment: ListSegment = ListSegment(0, 1),
+    modifier: Modifier = Modifier,
 ) {
-    ListItem(
-        headlineContent = {
+    SegmentedListItem(
+        checked = checked,
+        onCheckedChange = { onCheckedChange() },
+        shapes = ListItemDefaults.segmentedShapes(index = segment.index, count = segment.count),
+        content = {
             Text(
                 text = stringResource(
                     R.string.feat_playlist_configuration_auto_refresh_programmes
@@ -53,19 +59,14 @@ internal fun AutoSyncProgrammesButton(
                 onCheckedChange = null,
             )
         },
-        colors = ListItemDefaults.colors(
-            containerColor = Color.Transparent,
-            supportingColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            leadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        colors = ListItemDefaults.segmentedColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            supportingContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            leadingContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .toggleable(
-                value = checked,
-                role = Role.Switch,
-                onValueChange = { onCheckedChange() },
-            )
             .testTag("playlist-configuration-auto-sync"),
     )
 }

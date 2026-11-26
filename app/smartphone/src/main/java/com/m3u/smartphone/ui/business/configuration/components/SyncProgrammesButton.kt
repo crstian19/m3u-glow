@@ -1,5 +1,7 @@
 package com.m3u.smartphone.ui.business.configuration.components
 
+import com.m3u.smartphone.ui.material.components.ListSegment
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -40,7 +42,8 @@ internal fun SyncProgrammesButton(
     expired: LocalDateTime?,
     onSyncProgrammes: () -> Unit,
     onCancelSyncProgrammes: () -> Unit,
-    modifier: Modifier = Modifier
+    segment: ListSegment = ListSegment(0, 1),
+    modifier: Modifier = Modifier,
 ) {
     val subscribingOrRefreshing = status.isInProgress
     val bidiFormatter = rememberUiBidiFormatter()
@@ -66,8 +69,10 @@ internal fun SyncProgrammesButton(
     }
     val colorScheme = MaterialTheme.colorScheme
 
-    ListItem(
-        headlineContent = {
+    SegmentedListItem(
+        onClick = if (subscribingOrRefreshing) onCancelSyncProgrammes else onSyncProgrammes,
+        shapes = ListItemDefaults.segmentedShapes(index = segment.index, count = segment.count),
+        content = {
             Text(
                 text = actionLabel,
             )
@@ -132,18 +137,18 @@ internal fun SyncProgrammesButton(
                 )
             }
         },
-        colors = ListItemDefaults.colors(
-            headlineColor = if (subscribingOrRefreshing) {
+        colors = ListItemDefaults.segmentedColors(
+            contentColor = if (subscribingOrRefreshing) {
                 colorScheme.onTertiaryContainer
             } else {
                 colorScheme.onSurface
             },
-            supportingColor = if (subscribingOrRefreshing) {
+            supportingContentColor = if (subscribingOrRefreshing) {
                 colorScheme.onTertiaryContainer
             } else {
                 colorScheme.onSurfaceVariant
             },
-            leadingIconColor = if (subscribingOrRefreshing) {
+            leadingContentColor = if (subscribingOrRefreshing) {
                 colorScheme.onTertiaryContainer
             } else {
                 colorScheme.onSurfaceVariant
@@ -151,21 +156,12 @@ internal fun SyncProgrammesButton(
             containerColor = if (subscribingOrRefreshing) {
                 colorScheme.tertiaryContainer
             } else {
-                Color.Transparent
+                colorScheme.surfaceContainerHigh
             },
         ),
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .clickable(
-                role = Role.Button,
-                onClickLabel = actionLabel,
-                onClick = if (subscribingOrRefreshing) {
-                    onCancelSyncProgrammes
-                } else {
-                    onSyncProgrammes
-                },
-            )
             .semantics {
                 role = Role.Button
                 if (subscribingOrRefreshing) {
