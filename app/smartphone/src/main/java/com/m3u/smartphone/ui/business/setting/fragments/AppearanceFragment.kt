@@ -1,5 +1,7 @@
 package com.m3u.smartphone.ui.business.setting.fragments
 
+import com.m3u.smartphone.ui.material.components.SegmentedListArrangement
+import com.m3u.smartphone.ui.material.components.ListSegment
 import android.annotation.SuppressLint
 import android.os.Build
 import androidx.compose.foundation.background
@@ -130,7 +132,7 @@ internal fun AppearanceFragment(
     }
 
     LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(spacing.small),
+        verticalArrangement = SegmentedListArrangement,
         contentPadding = contentPadding + PaddingValues(spacing.medium),
         modifier = modifier.fillMaxSize()
     ) {
@@ -234,8 +236,10 @@ internal fun AppearanceFragment(
             }
 
         }
+        item { Spacer(modifier = Modifier.height(spacing.small)) }
         item {
             TextPreference(
+                segment = ListSegment(index = 0, count = 7),
                 title = stringResource(string.feat_setting_clip_mode).title(),
                 icon = Icons.Rounded.FitScreen,
                 trailing = when (clipMode) {
@@ -256,6 +260,7 @@ internal fun AppearanceFragment(
         }
         item {
             SwitchSharedPreference(
+                segment = ListSegment(index = 1, count = 7),
                 title = string.feat_setting_compact_dimension,
                 icon = Icons.Rounded.FormatSize,
                 checked = compactDimension,
@@ -264,6 +269,7 @@ internal fun AppearanceFragment(
         }
         item {
             SwitchSharedPreference(
+                segment = ListSegment(index = 2, count = 7),
                 title = string.feat_setting_no_picture_mode,
                 content = string.feat_setting_no_picture_mode_description,
                 icon = Icons.Rounded.HideImage,
@@ -273,6 +279,7 @@ internal fun AppearanceFragment(
         }
         item {
             SwitchSharedPreference(
+                segment = ListSegment(index = 3, count = 7),
                 title = string.feat_setting_follow_system_theme,
                 icon = Icons.Rounded.DarkMode,
                 checked = followSystemTheme,
@@ -283,6 +290,7 @@ internal fun AppearanceFragment(
         }
         item {
             SwitchSharedPreference(
+                segment = ListSegment(index = 4, count = 7),
                 title = string.feat_setting_use_dynamic_colors,
                 content = string.feat_setting_use_dynamic_colors_unavailable.takeUnless { useDynamicColorsAvailable },
                 icon = Icons.Rounded.ColorLens,
@@ -295,6 +303,7 @@ internal fun AppearanceFragment(
         }
         item {
             Preference(
+                segment = ListSegment(index = 5, count = 7),
                 title = stringResource(string.feat_setting_restore_schemes).title(),
                 icon = Icons.Rounded.Restore,
                 onClick = restoreSchemes
@@ -302,6 +311,7 @@ internal fun AppearanceFragment(
         }
         item {
             SwitchSharedPreference(
+                segment = ListSegment(index = 6, count = 7),
                 title = string.feat_setting_god_mode,
                 content = string.feat_setting_god_mode_description,
                 icon = Icons.Rounded.DeviceHub,

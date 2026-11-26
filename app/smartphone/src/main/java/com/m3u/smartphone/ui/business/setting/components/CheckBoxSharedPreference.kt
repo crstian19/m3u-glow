@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.business.setting.components
 
+import com.m3u.smartphone.ui.material.components.ListSegment
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -17,6 +18,7 @@ fun CheckBoxSharedPreference(
     enabled: Boolean = true,
     icon: ImageVector? = null,
     content: Int? = null,
+    segment: ListSegment? = null,
 ) {
     CheckBoxPreference(
         title = stringResource(title).title(),
@@ -29,6 +31,7 @@ fun CheckBoxSharedPreference(
                 onChanged()
             }
         },
+        segment = segment,
         modifier = modifier
     )
 }
@@ -42,6 +45,7 @@ fun SwitchSharedPreference(
     enabled: Boolean = true,
     icon: ImageVector? = null,
     content: Int? = null,
+    segment: ListSegment? = null,
 ) {
     SwitchPreference(
         title = stringResource(title).title(),
@@ -54,6 +58,7 @@ fun SwitchSharedPreference(
                 onChanged()
             }
         },
+        segment = segment,
         modifier = modifier
     )
 }

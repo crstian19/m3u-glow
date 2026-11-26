@@ -1,5 +1,7 @@
 package com.m3u.smartphone.ui.business.setting.fragments
 
+import com.m3u.smartphone.ui.material.components.ListSegment
+import com.m3u.smartphone.ui.material.components.SegmentedListArrangement
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,13 +53,14 @@ internal fun OptionalFragment(
 ) {
     val spacing = LocalSpacing.current
     LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(spacing.small),
+        verticalArrangement = SegmentedListArrangement,
         contentPadding = contentPadding + PaddingValues(spacing.medium),
         modifier = modifier.fillMaxSize()
     ) {
         item {
             var tunneling by mutablePreferenceOf(PreferencesKeys.TUNNELING)
             SwitchSharedPreference(
+                segment = ListSegment(index = 0, count = 17),
                 title = string.feat_setting_tunneling,
                 content = string.feat_setting_tunneling_description,
                 icon = Icons.Rounded.FlashOn,
@@ -68,6 +71,7 @@ internal fun OptionalFragment(
         item {
             var fullInfoPlayer by mutablePreferenceOf(PreferencesKeys.FULL_INFO_PLAYER)
             SwitchSharedPreference(
+                segment = ListSegment(index = 1, count = 17),
                 title = string.feat_setting_full_info_player,
                 content = string.feat_setting_full_info_player_description,
                 icon = Icons.Rounded.Details,
@@ -78,6 +82,7 @@ internal fun OptionalFragment(
         item {
             var slider by mutablePreferenceOf(PreferencesKeys.SLIDER)
             SwitchSharedPreference(
+                segment = ListSegment(index = 2, count = 17),
                 title = string.feat_setting_slider,
                 icon = Icons.Rounded.SettingsEthernet,
                 checked = slider,
@@ -88,6 +93,7 @@ internal fun OptionalFragment(
         item {
             var zappingMode by mutablePreferenceOf(PreferencesKeys.ZAPPING_MODE)
             SwitchSharedPreference(
+                segment = ListSegment(index = 3, count = 17),
                 title = string.feat_setting_zapping_mode,
                 content = string.feat_setting_zapping_mode_description,
                 icon = Icons.Rounded.PictureInPicture,
@@ -98,6 +104,7 @@ internal fun OptionalFragment(
         item {
             var brightnessGesture by mutablePreferenceOf(PreferencesKeys.BRIGHTNESS_GESTURE)
             SwitchSharedPreference(
+                segment = ListSegment(index = 4, count = 17),
                 title = string.feat_setting_gesture_brightness,
                 icon = Icons.Rounded.BrightnessMedium,
                 checked = brightnessGesture,
@@ -107,6 +114,7 @@ internal fun OptionalFragment(
         item {
             var volumeGesture by mutablePreferenceOf(PreferencesKeys.VOLUME_GESTURE)
             SwitchSharedPreference(
+                segment = ListSegment(index = 5, count = 17),
                 title = string.feat_setting_gesture_volume,
                 icon = Icons.AutoMirrored.Rounded.VolumeUp,
                 checked = volumeGesture,
@@ -116,6 +124,7 @@ internal fun OptionalFragment(
         item {
             var alwaysShowReplay by mutablePreferenceOf(PreferencesKeys.ALWAYS_SHOW_REPLAY)
             SwitchSharedPreference(
+                segment = ListSegment(index = 6, count = 17),
                 title = string.feat_setting_always_replay,
                 icon = Icons.Rounded.ReplayCircleFilled,
                 checked = alwaysShowReplay,
@@ -126,6 +135,7 @@ internal fun OptionalFragment(
         item {
             var panel by mutablePreferenceOf(PreferencesKeys.PLAYER_PANEL)
             SwitchSharedPreference(
+                segment = ListSegment(index = 7, count = 17),
                 title = string.feat_setting_player_panel,
                 content = string.feat_setting_player_panel_description,
                 icon = Icons.Rounded.Unarchive,
@@ -136,6 +146,7 @@ internal fun OptionalFragment(
         item {
             var screenRotating by mutablePreferenceOf(PreferencesKeys.SCREEN_ROTATING)
             SwitchSharedPreference(
+                segment = ListSegment(index = 8, count = 17),
                 title = string.feat_setting_screen_rotating,
                 content = string.feat_setting_screen_rotating_description,
                 icon = Icons.Rounded.ScreenRotation,
@@ -146,6 +157,7 @@ internal fun OptionalFragment(
         item {
             var screencast by mutablePreferenceOf(PreferencesKeys.SCREENCAST)
             SwitchSharedPreference(
+                segment = ListSegment(index = 9, count = 17),
                 title = string.feat_setting_screencast,
                 icon = Icons.Rounded.Cast,
                 checked = screencast,
@@ -155,6 +167,7 @@ internal fun OptionalFragment(
         item {
             var reconnectMode by mutablePreferenceOf(PreferencesKeys.RECONNECT_MODE)
             TextPreference(
+                segment = ListSegment(index = 10, count = 17),
                 title = stringResource(string.feat_setting_reconnect_mode).title(),
                 icon = Icons.Rounded.Loop,
                 trailing = when (reconnectMode) {
@@ -174,6 +187,7 @@ internal fun OptionalFragment(
         item {
             var playlistStrategy by mutablePreferenceOf(PreferencesKeys.PLAYLIST_STRATEGY)
             TextPreference(
+                segment = ListSegment(index = 11, count = 17),
                 title = stringResource(string.feat_setting_sync_mode).title(),
                 icon = Icons.Rounded.Sync,
                 trailing = when (playlistStrategy) {
@@ -192,6 +206,7 @@ internal fun OptionalFragment(
         item {
             var connectTimeout by mutablePreferenceOf(PreferencesKeys.CONNECT_TIMEOUT)
             TextPreference(
+                segment = ListSegment(index = 12, count = 17),
                 title = stringResource(string.feat_setting_connect_timeout).title(),
                 icon = Icons.Rounded.Timer,
                 trailing = pluralStringResource(
@@ -221,6 +236,7 @@ internal fun OptionalFragment(
                 pluralStringResource(plurals.ui_duration_days, days, days)
             }
             TextPreference(
+                segment = ListSegment(index = 13, count = 17),
                 title = stringResource(string.feat_setting_unseen_limit).title(),
                 icon = Icons.Rounded.Recommend,
                 trailing = unseensMillisecondsText,
@@ -237,6 +253,7 @@ internal fun OptionalFragment(
         item {
             var autoRefreshChannels by mutablePreferenceOf(PreferencesKeys.AUTO_REFRESH_CHANNELS)
             SwitchSharedPreference(
+                segment = ListSegment(index = 14, count = 17),
                 title = string.feat_setting_auto_refresh_channels,
                 content = string.feat_setting_auto_refresh_channels_description,
                 icon = Icons.Rounded.Refresh,
@@ -248,6 +265,7 @@ internal fun OptionalFragment(
         item {
             var twelveHourClock by mutablePreferenceOf(PreferencesKeys.CLOCK_MODE)
             SwitchSharedPreference(
+                segment = ListSegment(index = 15, count = 17),
                 title = string.feat_setting_epg_clock_mode,
                 icon = Icons.Rounded.AccessTime,
                 checked = twelveHourClock,
@@ -257,6 +275,7 @@ internal fun OptionalFragment(
         item {
             var remoteControl by mutablePreferenceOf(PreferencesKeys.REMOTE_CONTROL)
             SwitchSharedPreference(
+                segment = ListSegment(index = 16, count = 17),
                 title = string.feat_setting_remote_control,
                 content = string.feat_setting_remote_control_description,
                 icon = Icons.Rounded.SettingsRemote,
