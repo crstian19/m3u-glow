@@ -50,7 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -132,8 +132,7 @@ internal fun PlaylistManagementOverviewScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    val locales = LocalConfiguration.current.locales
-    val currentLocale = if (locales.isEmpty) Locale.getDefault() else locales[0]
+    val currentLocale = LocalLocale.current.platformLocale
     val titleComparator = remember(currentLocale) {
         playlistTitleComparator(currentLocale)
     }

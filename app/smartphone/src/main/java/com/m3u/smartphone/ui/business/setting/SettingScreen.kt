@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -202,8 +203,9 @@ fun SettingRoute(
             }
         }
 
+    val resources = LocalResources.current
     val backup = {
-        val filename = context.getString(
+        val filename = resources.getString(
             string.feat_setting_playlist_backup_filename,
             System.currentTimeMillis(),
         )

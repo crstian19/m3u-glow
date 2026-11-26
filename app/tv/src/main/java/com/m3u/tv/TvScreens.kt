@@ -72,6 +72,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -1890,8 +1891,8 @@ private fun ExtensionPluginCard(
     val exportDiagnosticsActionLabel =
         stringResource(string.feat_setting_extension_export_diagnostics)
     val clearDataActionLabel = stringResource(string.feat_setting_extension_clear_data)
-    val context = LocalContext.current
-    fun actionDescription(action: String): String = context.getString(
+    val resources = LocalResources.current
+    fun actionDescription(action: String): String = resources.getString(
         string.feat_setting_extension_action_field_description,
         action,
         semanticPluginName,
@@ -2444,9 +2445,9 @@ private fun TvExtensionSettingControl(
     val bidiFormatter = rememberTvBidiFormatter()
     val focusManager = LocalFocusManager.current
     val semanticFieldLabel = field.label.withoutBidiControls()
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val semanticFieldDescription = if (field.required) {
-        context.getString(
+        resources.getString(
             string.feat_setting_extension_field_required_description,
             semanticFieldLabel,
             requiredDescription,
@@ -2455,20 +2456,20 @@ private fun TvExtensionSettingControl(
         semanticFieldLabel
     }
     fun semanticChoiceDescription(choiceLabel: String): String = if (field.required) {
-        context.getString(
+        resources.getString(
             string.feat_setting_extension_choice_field_required_description,
             choiceLabel.withoutBidiControls(),
             semanticFieldLabel,
             requiredDescription,
         )
     } else {
-        context.getString(
+        resources.getString(
             string.feat_setting_extension_choice_field_description,
             choiceLabel.withoutBidiControls(),
             semanticFieldLabel,
         )
     }
-    fun semanticActionDescription(actionLabel: String): String = context.getString(
+    fun semanticActionDescription(actionLabel: String): String = resources.getString(
         string.feat_setting_extension_action_field_description,
         actionLabel,
         semanticFieldLabel,
