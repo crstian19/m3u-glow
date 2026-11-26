@@ -36,7 +36,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.rounded.SettingsRemote
 import androidx.compose.material3.ExpandedFullScreenSearchBar
@@ -512,9 +511,6 @@ private fun AppContent(
                     Icon(Icons.Default.Search, contentDescription = null)
                 }
             },
-            trailingIcon = {
-                Icon(Icons.Default.MoreVert, contentDescription = null)
-            },
         )
     }
 
@@ -560,6 +556,21 @@ private fun AppContent(
             AppBarWithSearch(
                 state = searchBarState,
                 inputField = inputField,
+                // Screen actions (such as sorting) live next to the search field; the old
+                // trailing "more" icon had no action, so they were unreachable on phones.
+                actions = {
+                    Metadata.actions.forEach { action ->
+                        IconButton(
+                            onClick = action.onClick,
+                            enabled = action.enabled,
+                        ) {
+                            Icon(
+                                imageVector = action.icon,
+                                contentDescription = action.contentDescription,
+                            )
+                        }
+                    }
+                },
                 windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top),
             )
             ExpandedFullScreenSearchBar(
