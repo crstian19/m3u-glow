@@ -1,5 +1,7 @@
 package com.m3u.smartphone.ui.business.setting.fragments
 
+import com.m3u.smartphone.ui.material.components.ListSegment
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -283,13 +285,13 @@ internal fun PlaylistManagementOverviewScreen(
                             providerDisplayName = providerName,
                             enabled = !dataOperationInProgress && !operationInProgress,
                             onClick = { onOpenPlaylistConfiguration(playlist) },
-                            modifier = Modifier.testTag(
-                                "playlist-management-item:${playlistWorkTag(playlist.url)}"
-                            ),
+                            segment = ListSegment(index, orderedPlaylists.size),
+                            modifier = Modifier
+                                .segmentGap(index)
+                                .testTag(
+                                    "playlist-management-item:${playlistWorkTag(playlist.url)}"
+                                ),
                         )
-                        if (index != orderedPlaylists.lastIndex) {
-                            PlaylistInsetDivider()
-                        }
                     }
                 }
             }
@@ -318,9 +320,9 @@ internal fun PlaylistManagementOverviewScreen(
                     ),
                     icon = Icons.Rounded.DateRange,
                     onClick = onOpenEpgSources,
-                    modifier = Modifier.testTag("playlist-overview-epg-sources"),
+                    segment = ListSegment(0, 3),
+                    modifier = Modifier.segmentGap(0).testTag("playlist-overview-epg-sources"),
                 )
-                PlaylistInsetDivider()
             }
         }
         item(key = "hidden-channels") {
@@ -339,9 +341,9 @@ internal fun PlaylistManagementOverviewScreen(
                     ),
                     icon = Icons.Rounded.VisibilityOff,
                     onClick = onOpenHiddenChannels,
-                    modifier = Modifier.testTag("playlist-overview-hidden-channels"),
+                    segment = ListSegment(1, 3),
+                    modifier = Modifier.segmentGap(1).testTag("playlist-overview-hidden-channels"),
                 )
-                PlaylistInsetDivider()
             }
         }
         item(key = "hidden-categories") {
@@ -362,7 +364,8 @@ internal fun PlaylistManagementOverviewScreen(
                     ),
                     icon = Icons.AutoMirrored.Rounded.List,
                     onClick = onOpenHiddenCategories,
-                    modifier = Modifier.testTag("playlist-overview-hidden-categories"),
+                    segment = ListSegment(2, 3),
+                    modifier = Modifier.segmentGap(2).testTag("playlist-overview-hidden-categories"),
                 )
             }
         }
@@ -387,9 +390,9 @@ internal fun PlaylistManagementOverviewScreen(
                     loading = backupInProgress,
                     enabled = !dataOperationInProgress && !operationInProgress,
                     onClick = onBackup,
-                    modifier = Modifier.testTag("playlist-backup-action"),
+                    segment = ListSegment(0, 2),
+                    modifier = Modifier.segmentGap(0).testTag("playlist-backup-action"),
                 )
-                PlaylistInsetDivider()
             }
         }
         item(key = "restore") {
@@ -403,7 +406,8 @@ internal fun PlaylistManagementOverviewScreen(
                     loading = restoreInProgress,
                     enabled = !dataOperationInProgress && !operationInProgress,
                     onClick = onRestore,
-                    modifier = Modifier.testTag("playlist-restore-action"),
+                    segment = ListSegment(1, 2),
+                    modifier = Modifier.segmentGap(1).testTag("playlist-restore-action"),
                 )
             }
         }
@@ -594,6 +598,7 @@ private fun PlaylistSubscriptionRow(
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    segment: ListSegment = ListSegment(0, 1),
 ) {
     val bidiFormatter = rememberUiBidiFormatter()
     val title = bidiFormatter.natural(playlist.title)
@@ -615,17 +620,11 @@ private fun PlaylistSubscriptionRow(
         else -> Icons.AutoMirrored.Rounded.List
     }
 
-    ListItem(
-        headlineContent = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    textDirection = TextDirection.ContentOrLtr,
-                ),
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
+    SegmentedListItem(
+        onClick = onClick,
+        shapes = ListItemDefaults.segmentedShapes(index = segment.index, count = segment.count),
+        enabled = enabled,
+        colors = playlistSegmentedColors(),
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
@@ -657,19 +656,19 @@ private fun PlaylistSubscriptionRow(
                 contentDescription = null,
             )
         },
-        colors = ListItemDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .alpha(if (enabled) 1f else 0.38f)
-            .clickable(
-                enabled = enabled,
-                role = Role.Button,
-                onClick = onClick,
+            .heightIn(min = 64.dp),
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium.copy(
+                textDirection = TextDirection.ContentOrLtr,
             ),
-    )
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
 
 @Composable
@@ -955,6 +954,7 @@ private fun PlaylistDestinationRow(
     modifier: Modifier = Modifier,
     emphasized: Boolean = false,
     enabled: Boolean = true,
+    segment: ListSegment = ListSegment(0, 1),
 ) {
     PlaylistDestinationRow(
         headline = headline,
@@ -964,6 +964,7 @@ private fun PlaylistDestinationRow(
         modifier = modifier,
         emphasized = emphasized,
         enabled = enabled,
+        segment = segment,
     )
 }
 
@@ -976,76 +977,40 @@ private fun PlaylistDestinationRow(
     modifier: Modifier = Modifier,
     emphasized: Boolean = false,
     enabled: Boolean = true,
+    segment: ListSegment = ListSegment(0, 1),
 ) {
-    val shape = MaterialTheme.shapes.extraLarge
-    ListItem(
-        headlineContent = {
-            Text(
-                text = headline,
-                style = MaterialTheme.typography.titleMedium,
-            )
-        },
+    val colors = if (emphasized) {
+        playlistSegmentedColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        )
+    } else {
+        playlistSegmentedColors()
+    }
+    SegmentedListItem(
+        onClick = onClick,
+        shapes = ListItemDefaults.segmentedShapes(index = segment.index, count = segment.count),
+        enabled = enabled,
+        colors = colors,
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 supporting.forEach { line ->
-                    Text(
-                        text = line,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    Text(text = line, style = MaterialTheme.typography.bodyMedium)
                 }
             }
         },
         leadingContent = {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(24.dp),
-            )
+            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(24.dp))
         },
         trailingContent = {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                contentDescription = null,
-            )
+            Icon(imageVector = Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null)
         },
-        colors = ListItemDefaults.colors(
-            containerColor = if (emphasized) {
-                MaterialTheme.colorScheme.secondaryContainer
-            } else {
-                MaterialTheme.colorScheme.surface
-            },
-            headlineColor = if (emphasized) {
-                MaterialTheme.colorScheme.onSecondaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
-            supportingColor = if (emphasized) {
-                MaterialTheme.colorScheme.onSecondaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            leadingIconColor = if (emphasized) {
-                MaterialTheme.colorScheme.onSecondaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            trailingIconColor = if (emphasized) {
-                MaterialTheme.colorScheme.onSecondaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        ),
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .clip(shape)
-            .alpha(if (enabled) 1f else 0.38f)
-            .clickable(
-                enabled = enabled,
-                role = Role.Button,
-                onClick = onClick,
-            ),
-    )
+            .heightIn(min = 64.dp),
+    ) {
+        Text(text = headline, style = MaterialTheme.typography.titleMedium)
+    }
 }
 
 @Composable
@@ -1057,20 +1022,16 @@ private fun PlaylistDataActionRow(
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    segment: ListSegment = ListSegment(0, 1),
 ) {
     val loadingDescription = stringResource(string.ui_state_loading)
-    ListItem(
-        headlineContent = {
-            Text(
-                text = headline,
-                style = MaterialTheme.typography.titleMedium,
-            )
-        },
+    SegmentedListItem(
+        onClick = onClick,
+        shapes = ListItemDefaults.segmentedShapes(index = segment.index, count = segment.count),
+        enabled = enabled,
+        colors = playlistSegmentedColors(),
         supportingContent = {
-            Text(
-                text = supporting,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Text(text = supporting, style = MaterialTheme.typography.bodyMedium)
         },
         leadingContent = {
             Icon(imageVector = icon, contentDescription = null)
@@ -1085,27 +1046,29 @@ private fun PlaylistDataActionRow(
                 )
             }
         },
-        colors = ListItemDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .alpha(if (enabled || loading) 1f else 0.38f)
-            .clickable(
-                enabled = enabled,
-                role = Role.Button,
-                onClick = onClick,
-            )
             .semantics {
-                role = Role.Button
                 if (loading) {
                     stateDescription = loadingDescription
                     liveRegion = LiveRegionMode.Polite
                 }
             },
-    )
+    ) {
+        Text(text = headline, style = MaterialTheme.typography.titleMedium)
+    }
 }
+
+/** Segmented rows on this page sit on surfaceContainerHigh so each group reads as a block. */
+@Composable
+private fun playlistSegmentedColors(
+    containerColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    contentColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface,
+) = ListItemDefaults.segmentedColors(
+    containerColor = containerColor,
+    contentColor = contentColor,
+)
 
 @Composable
 private fun PlaylistSectionHeading(
@@ -1215,3 +1178,7 @@ private fun PlaylistEmptyState(
         }
     }
 }
+
+/** Space between segmented rows that live in separate lazy items. */
+private fun Modifier.segmentGap(index: Int): Modifier =
+    if (index == 0) this else padding(top = ListItemDefaults.SegmentedGap)
