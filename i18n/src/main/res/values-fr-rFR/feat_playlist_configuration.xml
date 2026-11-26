@@ -24,4 +24,7 @@
     <string name="feat_playlist_configuration_xtream_trial">Essai</string>
     <string name="feat_playlist_configuration_update_succeeded">Mise à jour terminée</string>
     <string name="feat_playlist_configuration_update_failed">Échec de la mise à jour. Réessayez.</string>
+    <string name="feat_playlist_configuration_connection">Connexion</string>
+    <string name="feat_playlist_configuration_allow_insecure_tls">Autoriser les certificats non valides</string>
+    <string name="feat_playlist_configuration_allow_insecure_tls_description">Uniquement pour les fournisseurs dont le HTTPS est défaillant. N’importe qui sur le réseau pourrait lire ou modifier le trafic de cette playlist, mots de passe compris.</string>
 </resources>

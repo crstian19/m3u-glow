@@ -78,6 +78,8 @@ interface PlaylistRepository {
     suspend fun onUpdateEpgPlaylist(useCase: EpgPlaylistUseCase)
     suspend fun onUpdatePlaylistAutoRefreshProgrammes(playlistUrl: String)
 
+    suspend fun onUpdatePlaylistAllowInsecureTls(playlistUrl: String, allowInsecureTls: Boolean)
+
     @Immutable
     sealed interface EpgPlaylistUseCase {
         data class Check(

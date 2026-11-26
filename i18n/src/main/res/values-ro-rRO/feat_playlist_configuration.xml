@@ -24,4 +24,7 @@
     <string name="feat_playlist_configuration_xtream_trial">Probă</string>
     <string name="feat_playlist_configuration_update_succeeded">Actualizare finalizată</string>
     <string name="feat_playlist_configuration_update_failed">Actualizarea a eșuat. Încearcă din nou.</string>
+    <string name="feat_playlist_configuration_connection">Conexiune</string>
+    <string name="feat_playlist_configuration_allow_insecure_tls">Permite certificate nevalide</string>
+    <string name="feat_playlist_configuration_allow_insecure_tls_description">Doar pentru furnizori cu HTTPS defect. Oricine din rețea ar putea citi sau modifica traficul acestui playlist, inclusiv parolele.</string>
 </resources>

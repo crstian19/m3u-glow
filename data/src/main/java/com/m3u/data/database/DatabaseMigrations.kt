@@ -491,4 +491,11 @@ internal object DatabaseMigrations {
         }
     }
 
+    val MIGRATION_26_27 = object : Migration(26, 27) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "ALTER TABLE `playlists` ADD COLUMN `allow_insecure_tls` INTEGER NOT NULL DEFAULT 0"
+            )
+        }
+    }
 }

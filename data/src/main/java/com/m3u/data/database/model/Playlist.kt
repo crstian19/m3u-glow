@@ -57,7 +57,11 @@ data class Playlist(
     val epgUrls: List<String> = emptyList(),
     @ColumnInfo(name = "auto_refresh_programmes", defaultValue = "0")
     @Exclude
-    val autoRefreshProgrammes: Boolean = false
+    val autoRefreshProgrammes: Boolean = false,
+    // Opt-in escape hatch for providers with broken TLS certificates; off means full verification.
+    @ColumnInfo(name = "allow_insecure_tls", defaultValue = "0")
+    @Exclude
+    val allowInsecureTls: Boolean = false,
 ) {
     companion object {
         const val URL_IMPORTED = "imported"

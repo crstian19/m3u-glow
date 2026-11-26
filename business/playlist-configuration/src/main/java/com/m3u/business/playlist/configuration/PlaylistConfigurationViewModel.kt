@@ -257,6 +257,13 @@ class PlaylistConfigurationViewModel @Inject constructor(
         }
     }
 
+    fun onUpdatePlaylistAllowInsecureTls(allowInsecureTls: Boolean) {
+        val playlistUrl = currentPlaylist()?.url ?: return
+        viewModelScope.launch {
+            playlistRepository.onUpdatePlaylistAllowInsecureTls(playlistUrl, allowInsecureTls)
+        }
+    }
+
     fun onUpdatePlaylistAutoRefreshProgrammes() {
         val playlistUrl = currentPlaylist()?.url ?: return
         viewModelScope.launch {

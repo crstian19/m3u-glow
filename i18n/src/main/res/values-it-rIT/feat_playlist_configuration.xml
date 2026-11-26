@@ -24,4 +24,7 @@
     <string name="feat_playlist_configuration_xtream_trial">Prova</string>
     <string name="feat_playlist_configuration_update_succeeded">Aggiornamento completato</string>
     <string name="feat_playlist_configuration_update_failed">Aggiornamento non riuscito. Riprova.</string>
+    <string name="feat_playlist_configuration_connection">Connessione</string>
+    <string name="feat_playlist_configuration_allow_insecure_tls">Consenti certificati non validi</string>
+    <string name="feat_playlist_configuration_allow_insecure_tls_description">Solo per fornitori con HTTPS difettoso. Chiunque sulla rete potrebbe leggere o modificare il traffico di questa playlist, password comprese.</string>
 </resources>

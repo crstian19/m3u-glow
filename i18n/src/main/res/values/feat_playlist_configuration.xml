@@ -24,4 +24,7 @@
     <string name="feat_playlist_configuration_update_succeeded">Update complete</string>
     <string name="feat_playlist_configuration_update_failed">Update failed. Try again.</string>
     <string name="feat_playlist_configuration_xtream_trial">Trial</string>
+    <string name="feat_playlist_configuration_connection">Connection</string>
+    <string name="feat_playlist_configuration_allow_insecure_tls">Allow invalid certificates</string>
+    <string name="feat_playlist_configuration_allow_insecure_tls_description">Only for providers with broken HTTPS. Anyone on the network could read or change this playlist\'s traffic, including passwords.</string>
 </resources>

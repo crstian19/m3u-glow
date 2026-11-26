@@ -5,8 +5,6 @@ package com.m3u.data.api
 import android.content.Context
 import com.chuckerteam.chucker.api.ChuckerInterceptor
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
-import com.m3u.data.Certs
-import com.m3u.data.SSLs
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -31,6 +29,11 @@ annotation class OkhttpClient(val chucker: Boolean)
 @Retention(AnnotationRetention.RUNTIME)
 annotation class ProviderOkhttpClient
 
+/** Skips certificate checks. Only for playlists that opted in with "allow invalid certificates". */
+@Qualifier
+@Retention(AnnotationRetention.RUNTIME)
+annotation class InsecureOkhttpClient
+
 @Module
 @InstallIn(SingletonComponent::class)
 internal object ApiModule {
@@ -48,35 +51,49 @@ internal object ApiModule {
                     .maxContentLength(10240)
                     .build()
             )
-            .sslSocketFactory(SSLs.TLSTrustAll.socketFactory, Certs.TrustAll)
-            .hostnameVerifier { _, _ -> true }
             .build()
     }
 
     @Provides
     @Singleton
     @OkhttpClient(false)
-    fun provideOkhttpClient(): OkHttpClient {
-        return OkHttpClient.Builder()
-            .authenticator(Authenticator.JAVA_NET_AUTHENTICATOR)
-            .addInterceptor { chain ->
-                val request = chain.request()
-                try {
-                    chain.proceed(request)
-                } catch (e: Exception) {
-                    Response.Builder()
-                        .request(request)
-                        .protocol(Protocol.HTTP_1_1)
-                        .code(999)
-                        .message(e.message.orEmpty())
-                        .body("{${e}}".toResponseBody())
-                        .build()
-                }
-            }
-            .sslSocketFactory(SSLs.TLSTrustAll.socketFactory, Certs.TrustAll)
-            .hostnameVerifier { _, _ -> true }
+    fun provideOkhttpClient(
+        insecureTlsHosts: InsecureTlsHosts,
+        @InsecureOkhttpClient insecureClient: OkHttpClient,
+    ): OkHttpClient {
+        return baseOkhttpClientBuilder()
+            .addInterceptor(::catchingInterceptor)
+            .addInterceptor(InsecureTlsRouting(insecureTlsHosts, insecureClient))
             .build()
     }
+
+    @Provides
+    @Singleton
+    @InsecureOkhttpClient
+    fun provideInsecureOkhttpClient(): OkHttpClient = baseOkhttpClientBuilder()
+        .addInterceptor(::catchingInterceptor)
+        .trustAllCertificates()
+        .build()
+
+    private fun baseOkhttpClientBuilder(): OkHttpClient.Builder = OkHttpClient.Builder()
+        .authenticator(Authenticator.JAVA_NET_AUTHENTICATOR)
+
+    // Network errors become a 999 response instead of an exception; callers rely on it.
+    private fun catchingInterceptor(chain: okhttp3.Interceptor.Chain): Response {
+        val request = chain.request()
+        return try {
+            chain.proceed(request)
+        } catch (e: Exception) {
+            Response.Builder()
+                .request(request)
+                .protocol(Protocol.HTTP_1_1)
+                .code(999)
+                .message(e.message.orEmpty())
+                .body("{${e}}".toResponseBody())
+                .build()
+        }
+    }
+
 
     @Provides
     @Singleton

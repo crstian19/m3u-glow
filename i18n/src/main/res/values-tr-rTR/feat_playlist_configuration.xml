@@ -24,4 +24,7 @@
     <string name="feat_playlist_configuration_xtream_trial">Deneme</string>
     <string name="feat_playlist_configuration_update_succeeded">Güncelleme tamamlandı</string>
     <string name="feat_playlist_configuration_update_failed">Güncelleme başarısız oldu. Tekrar deneyin.</string>
+    <string name="feat_playlist_configuration_connection">Bağlantı</string>
+    <string name="feat_playlist_configuration_allow_insecure_tls">Geçersiz sertifikalara izin ver</string>
+    <string name="feat_playlist_configuration_allow_insecure_tls_description">Yalnızca HTTPS yapılandırması bozuk sağlayıcılar için. Ağdaki herkes bu oynatma listesinin trafiğini, şifreler dahil, okuyabilir veya değiştirebilir.</string>
 </resources>

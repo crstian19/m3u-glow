@@ -24,4 +24,7 @@
     <string name="feat_playlist_configuration_xtream_trial">Testzugang</string>
     <string name="feat_playlist_configuration_update_succeeded">Aktualisierung abgeschlossen</string>
     <string name="feat_playlist_configuration_update_failed">Aktualisierung fehlgeschlagen. Versuche es noch einmal.</string>
+    <string name="feat_playlist_configuration_connection">Verbindung</string>
+    <string name="feat_playlist_configuration_allow_insecure_tls">Ungültige Zertifikate erlauben</string>
+    <string name="feat_playlist_configuration_allow_insecure_tls_description">Nur für Anbieter mit fehlerhaftem HTTPS. Jeder im Netzwerk könnte den Datenverkehr dieser Playlist mitlesen oder ändern, auch Passwörter.</string>
 </resources>

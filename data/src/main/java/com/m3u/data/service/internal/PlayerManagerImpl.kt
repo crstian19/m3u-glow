@@ -54,7 +54,9 @@ import com.m3u.core.foundation.architecture.preferences.ReconnectMode
 import com.m3u.core.foundation.architecture.preferences.Settings
 import com.m3u.core.foundation.architecture.preferences.get
 import com.m3u.data.SSLs
+import com.m3u.data.api.InsecureOkhttpClient
 import com.m3u.data.api.OkhttpClient
+import javax.net.ssl.SSLSocketFactory
 import com.m3u.data.api.ProviderOkhttpClient
 import com.m3u.data.database.model.Channel
 import com.m3u.data.database.model.Playlist
@@ -106,6 +108,7 @@ import kotlin.time.Duration.Companion.seconds
 class PlayerManagerImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     @OkhttpClient(false) private val okHttpClient: OkHttpClient,
+    @param:InsecureOkhttpClient private val insecureOkHttpClient: OkHttpClient,
     @param:ProviderOkhttpClient private val providerOkHttpClient: OkHttpClient,
     private val playlistRepository: PlaylistRepository,
     private val channelRepository: ChannelRepository,
@@ -351,6 +354,8 @@ class PlayerManagerImpl @Inject constructor(
     ) {
         if (!providerSessionState.isCurrent(generation)) return
         val rtmp: Boolean = Url(url).protocol.name == "rtmp"
+        // Streams may live on other hosts than the playlist, so follow the playlist's own choice.
+        val allowInsecureTls = playlist.value?.allowInsecureTls == true
         val tunneling = settings[PreferencesKeys.TUNNELING]
 
         val mimeType = when (val chain = chain) {
@@ -387,6 +392,7 @@ class PlayerManagerImpl @Inject constructor(
                 requestHeaders = requestHeaders,
                 providerPlayback = providerPlayback,
                 providerPlaybackAllowsCrossOrigin = providerPlaybackAllowsCrossOrigin,
+                allowInsecureTls = allowInsecureTls,
             )
         }
         val extractorsFactory = DefaultExtractorsFactory().setTsExtractorFlags(
@@ -406,7 +412,10 @@ class PlayerManagerImpl @Inject constructor(
             MimeTypes.APPLICATION_RTSP -> RtspMediaSource.Factory()
                 .setDebugLoggingEnabled(true)
                 .setForceUseRtpTcp(true)
-                .setSocketFactory(SSLs.TLSTrustAll.socketFactory)
+                .setSocketFactory(
+                    if (allowInsecureTls) SSLs.TLSTrustAll.socketFactory
+                    else SSLSocketFactory.getDefault()
+                )
 
             else -> DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory)
         }
@@ -706,6 +715,7 @@ class PlayerManagerImpl @Inject constructor(
         requestHeaders: Map<String, String>,
         providerPlayback: Boolean,
         providerPlaybackAllowsCrossOrigin: Boolean,
+        allowInsecureTls: Boolean,
     ): DataSource.Factory {
         val client = if (providerPlayback) {
             providerOkHttpClient.withProviderPlaybackHeaders(
@@ -713,6 +723,8 @@ class PlayerManagerImpl @Inject constructor(
                 headers = requestHeaders,
                 allowCrossOriginRequests = providerPlaybackAllowsCrossOrigin,
             )
+        } else if (allowInsecureTls) {
+            insecureOkHttpClient
         } else {
             okHttpClient
         }

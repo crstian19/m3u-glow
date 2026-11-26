@@ -148,6 +148,9 @@ interface PlaylistDao {
         }
     }
 
+    @Query("UPDATE playlists SET allow_insecure_tls = :allowInsecureTls WHERE url = :playlistUrl")
+    suspend fun updateAllowInsecureTls(playlistUrl: String, allowInsecureTls: Boolean)
+
     @Query("UPDATE playlists SET auto_refresh_programmes = :autoRefreshProgrammes WHERE url = :playlistUrl")
     suspend fun updatePlaylistAutoRefreshProgrammes(
         playlistUrl: String,

@@ -1316,6 +1316,13 @@ internal class PlaylistRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun onUpdatePlaylistAllowInsecureTls(
+        playlistUrl: String,
+        allowInsecureTls: Boolean,
+    ) {
+        playlistDao.updateAllowInsecureTls(playlistUrl, allowInsecureTls)
+    }
+
     override suspend fun onUpdatePlaylistAutoRefreshProgrammes(playlistUrl: String) {
         PlaylistDataMaintenanceCoordinator.withExclusive {
             val playlist = playlistDao.get(playlistUrl) ?: return@withExclusive

@@ -92,6 +92,7 @@ import com.m3u.data.database.model.refreshable
 import com.m3u.data.parser.xtream.XtreamUserInfo
 import com.m3u.data.repository.playlist.PlaylistRepository
 import com.m3u.i18n.R.string
+import com.m3u.smartphone.ui.business.configuration.components.AllowInsecureTlsSwitch
 import com.m3u.smartphone.ui.business.configuration.components.AutoSyncProgrammesButton
 import com.m3u.smartphone.ui.business.configuration.components.EpgManifestGallery
 import com.m3u.smartphone.ui.business.configuration.components.RefreshPlaylistButton
@@ -255,6 +256,7 @@ internal fun PlaylistConfigurationRoute(
                 onUpdateEpgPlaylist = viewModel::onUpdateEpgPlaylist,
                 onUpdatePlaylistAutoRefreshProgrammes =
                     viewModel::onUpdatePlaylistAutoRefreshProgrammes,
+                onUpdatePlaylistAllowInsecureTls = viewModel::onUpdatePlaylistAllowInsecureTls,
                 onRefreshPlaylist = {
                     val refreshUsesForegroundNotification =
                         currentState.playlist.source == DataSource.M3U ||
@@ -403,6 +405,7 @@ private fun PlaylistConfigurationScreen(
     onUpdatePlaylistUserAgent: (String?) -> Unit,
     onUpdateEpgPlaylist: (PlaylistRepository.EpgPlaylistUseCase) -> Unit,
     onUpdatePlaylistAutoRefreshProgrammes: () -> Unit,
+    onUpdatePlaylistAllowInsecureTls: (Boolean) -> Unit,
     onRefreshPlaylist: () -> Unit,
     onCancelRefreshPlaylist: () -> Unit,
     onSyncProgrammes: () -> Unit,
@@ -519,6 +522,20 @@ private fun PlaylistConfigurationScreen(
                                     onUpdatePlaylistAutoRefreshProgrammes,
                             )
                         }
+                    }
+                }
+            }
+
+            if (playlist.usesNetwork()) {
+                item(key = "connection") {
+                    ConfigurationSection(
+                        heading = stringResource(string.feat_playlist_configuration_connection),
+                        modifier = Modifier.configurationPageWidth(),
+                    ) {
+                        AllowInsecureTlsSwitch(
+                            checked = playlist.allowInsecureTls,
+                            onCheckedChange = onUpdatePlaylistAllowInsecureTls,
+                        )
                     }
                 }
             }
@@ -910,3 +927,7 @@ private fun DataSource.configurationIcon(): ImageVector = when (this) {
         Icons.Rounded.Extension
     else -> Icons.AutoMirrored.Rounded.List
 }
+
+/** Playlists fetched over HTTP(S); local files and imports have no certificate to check. */
+private fun Playlist.usesNetwork(): Boolean =
+    url.startsWith("https://", ignoreCase = true) || url.startsWith("http://", ignoreCase = true)

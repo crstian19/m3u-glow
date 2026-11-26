@@ -126,11 +126,14 @@ Done on stacked branches `refactor/coil-3` → `refactor/haze-2` → `refactor/d
 - [ ] Known limits of the LAN protocol: plain HTTP, so a LAN sniffer can read the token and
       Xtream credentials sent to the TV; tokens live in memory (re-pair after the TV app
       restarts); a LAN device can keep rotating the pin by sending wrong guesses.
-- [ ] **TLS verification is off app-wide**: the shared OkHttp clients and the player use a
-      trust-all `X509TrustManager` and accept any hostname (`data/.../Certs.kt`, `SSLs.kt`,
-      `ApiModule.kt`, `PlayerManagerImpl.kt`). Anyone on the path can read or change HTTPS
-      traffic, including Xtream credentials. Decide: verify by default with an opt-in
-      "allow invalid certificates" switch for broken providers.
+- [x] **TLS verification was off app-wide** (trust-all `X509TrustManager`, any hostname)
+      for playlists, Xtream, EPG and playback. Fixed on `fix/tls-verification`: certificates
+      are verified by default; a per-playlist "Allow invalid certificates" switch (DB v27,
+      `allow_insecure_tls`) relaxes only that playlist's hosts, and the player follows the
+      channel's playlist. Tests: `InsecureTlsTest` (self-signed HTTPS server),
+      `Migration26To27Test` (device).
+- [ ] TV: there is no playlist settings screen, so the switch cannot be turned on from the
+      TV. Add one, or let the phone send the flag with `/playlists/subscribe`.
 - [ ] Crash reports: set `crashReportEmail` (Gradle property) or leave them off.
 - [ ] Install an emulator (AVD) and run the androidTest suites at least once, including
       `SubscriptionWorkerSchedulingTest`.
