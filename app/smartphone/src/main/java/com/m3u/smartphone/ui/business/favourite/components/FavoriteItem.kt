@@ -44,7 +44,7 @@ internal fun FavoriteItem(
     OutlinedCard(
         modifier = Modifier.semantics(mergeDescendants = true) { },
         border = CardDefaults.outlinedCardBorder(zapping),
-        colors = CardDefaults.cardColors(Color.Transparent),
+        colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = AbsoluteSmoothCornerShape(spacing.medium, 65),
     ) {
         ListItem(
