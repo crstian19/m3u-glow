@@ -10,7 +10,7 @@ androidx-constraintlayout-compose = "1.1.2"
 androidx-navigation = "2.10.2"
 androidx-hilt = "1.4.0"
 androidx-tv = "1.1.0"
-androidx-media3 = "1.9.1"
+androidx-media3 = "1.11.1"
 androidx-work = "2.12.0"
 androidx-room = "2.8.5"
 androidx-startup = "1.2.0"
@@ -34,7 +34,7 @@ kotlinx-coroutines = "1.11.0"
 chucker = "4.4.0"
 logback = "3.0.0"
 lottie-compose = "6.7.1"
-nextLib = "1.9.1-0.10.1"
+nextLib = "1.11.1-0.19.0"
 rtmpClientPage16k = "16647b19d51a08625d9ed32bf6aa31734747c4a9"
 slf4j-api = "2.0.20"
 snakeyaml = "2.7"
@@ -114,6 +114,7 @@ androidx-media3-ui-compose = { group = "androidx.media3", name = "media3-ui-comp
 androidx-media3-session = { group = "androidx.media3", name = "media3-session", version.ref = "androidx-media3" }
 androidx-media3-container = { group = "androidx.media3", name = "media3-container", version.ref = "androidx-media3" }
 androidx-media3-extractor = { group = "androidx.media3", name = "media3-extractor", version.ref = "androidx-media3" }
+androidx-media3-inspector = { group = "androidx.media3", name = "media3-inspector", version.ref = "androidx-media3" }
 androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "androidx-media3" }
 androidx-media3-exoplayer-dash = { group = "androidx.media3", name = "media3-exoplayer-dash", version.ref = "androidx-media3" }
 androidx-media3-exoplayer-hls = { group = "androidx.media3", name = "media3-exoplayer-hls", version.ref = "androidx-media3" }

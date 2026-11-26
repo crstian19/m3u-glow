@@ -53,9 +53,13 @@ pack screen, `native-packs/`) is removed; FFmpeg ships inside the APK, and
 `testing/bin/verify-release-codecs.sh` (run in CI) fails if a release APK lacks it. This also
 keeps the app eligible for F-Droid, which rejects apps that download code.
 
-- [ ] Media3 1.9.1 → 1.11.1 together with `nextLib` 1.9.1-0.10.1 → 1.11.1-0.19.0. Test
-      playback in a release build: live channels, VOD, PiP, casting and the TV player
-      (`docs/ai/playbooks/playback-pipeline.md`).
+- [x] Media3 1.9.1 → 1.11.1 together with `nextLib` 1.9.1-0.10.1 → 1.11.1-0.19.0
+      (`MediaExtractorCompat` moved to the new `media3-inspector` module).
+- [ ] Test playback by hand in a release build: live channels, VOD, PiP, casting and the TV
+      player (`docs/ai/playbooks/playback-pipeline.md`).
+- [ ] Clean up the Material3 1.5 deprecation warnings (`ListItem` content overload,
+      `TopSearchBar` → `AppBarWithSearch`, `rememberModalBottomSheetState`, tooltip position
+      provider).
 
 ## Phase 2 — Target Android 16 (required by Google Play)
 

@@ -69,6 +69,7 @@ dependencies {
     implementation(libs.rtmp.client.page16k)
     implementation(libs.androidx.media3.datasource.okhttp)
     implementation(libs.androidx.media3.extractor)
+    implementation(libs.androidx.media3.inspector)
     implementation(libs.androidx.media3.common.ktx)
     implementation(libs.androidx.media3.transformer)
     implementation(libs.androidx.media3.muxer)
