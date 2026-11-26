@@ -1,12 +1,13 @@
 package com.m3u.smartphone.ui.business.configuration.components
 
+import com.m3u.smartphone.ui.material.components.SegmentedListArrangement
+import com.m3u.smartphone.ui.material.components.ListSegment
+import androidx.compose.material3.SegmentedListItem
 import com.m3u.smartphone.ui.material.components.AppSwitch
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -56,41 +57,31 @@ internal fun EpgManifestGallery(
                 )
                 .semantics { heading() },
         )
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-        ) {
-            Column {
-                if (manifest.isEmpty()) {
-                    ListItem(
-                        headlineContent = {
-                            Text(
-                                text = stringResource(
-                                    string.feat_setting_playlist_epg_sources_empty
-                                ),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        colors = ListItemDefaults.colors(
-                            containerColor = Color.Transparent,
+        Column(verticalArrangement = SegmentedListArrangement) {
+            if (manifest.isEmpty()) {
+                SegmentedListItem(
+                    shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
+                    colors = ListItemDefaults.segmentedColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ),
+                ) {
+                    Text(
+                        text = stringResource(
+                            string.feat_setting_playlist_epg_sources_empty
                         ),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                } else {
-                    manifest.entries.forEachIndexed { index, (epg, isChecked) ->
-                        EpgManifestGalleryItem(
-                            playlistUrl = playlistUrl,
-                            epg = epg,
-                            isChecked = isChecked,
-                            onUpdateEpgPlaylist = onUpdateEpgPlaylist,
-                        )
-                        if (index != manifest.size - 1) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(start = 16.dp)
-                            )
-                        }
-                    }
+                }
+            } else {
+                manifest.entries.forEachIndexed { index, (epg, isChecked) ->
+                    EpgManifestGalleryItem(
+                        playlistUrl = playlistUrl,
+                        epg = epg,
+                        isChecked = isChecked,
+                        onUpdateEpgPlaylist = onUpdateEpgPlaylist,
+                        segment = ListSegment(index, manifest.size),
+                    )
                 }
             }
         }
@@ -103,6 +94,7 @@ private fun EpgManifestGalleryItem(
     epg: Playlist,
     isChecked: Boolean,
     onUpdateEpgPlaylist: (PlaylistRepository.EpgPlaylistUseCase) -> Unit,
+    segment: ListSegment,
     modifier: Modifier = Modifier,
 ) {
     val bidiFormatter = rememberUiBidiFormatter()
@@ -110,8 +102,19 @@ private fun EpgManifestGalleryItem(
     val safeReference = epg.url.safeSourceReference()
         ?.let(bidiFormatter::ltr)
 
-    ListItem(
-        headlineContent = {
+    SegmentedListItem(
+        checked = isChecked,
+        onCheckedChange = { checked ->
+                    onUpdateEpgPlaylist(
+                        PlaylistRepository.EpgPlaylistUseCase.Check(
+                            playlistUrl = playlistUrl,
+                            epgUrl = epg.url,
+                            action = checked,
+                        )
+                    )
+        },
+        shapes = ListItemDefaults.segmentedShapes(index = segment.index, count = segment.count),
+        content = {
             Text(
                 text = safeTitle,
                 style = MaterialTheme.typography.titleMedium.copy(
@@ -139,26 +142,13 @@ private fun EpgManifestGalleryItem(
                 onCheckedChange = null,
             )
         },
-        colors = ListItemDefaults.colors(
-            containerColor = Color.Transparent,
-            supportingColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        colors = ListItemDefaults.segmentedColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            supportingContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .toggleable(
-                value = isChecked,
-                role = Role.Switch,
-                onValueChange = { checked ->
-                    onUpdateEpgPlaylist(
-                        PlaylistRepository.EpgPlaylistUseCase.Check(
-                            playlistUrl = playlistUrl,
-                            epgUrl = epg.url,
-                            action = checked,
-                        )
-                    )
-                },
-            )
             .testTag("playlist-configuration-epg:${playlistWorkTag(epg.url)}"),
     )
 }

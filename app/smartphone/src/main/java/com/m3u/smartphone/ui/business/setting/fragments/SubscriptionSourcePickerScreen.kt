@@ -1,5 +1,8 @@
 package com.m3u.smartphone.ui.business.setting.fragments
 
+import com.m3u.smartphone.ui.material.components.SegmentedListArrangement
+import com.m3u.smartphone.ui.material.components.ListSegment
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -265,22 +268,17 @@ private fun SubscriptionSourceGroup(
     onClick: (SubscriptionSourceRow) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    Column(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        verticalArrangement = SegmentedListArrangement,
     ) {
-        Column {
-            sources.forEachIndexed { index, source ->
-                SubscriptionSourceListItem(
-                    source = source,
-                    enabled = enabled,
-                    onClick = { onClick(source) },
-                )
-                if (index != sources.lastIndex) {
-                    SubscriptionPickerDivider()
-                }
-            }
+        sources.forEachIndexed { index, source ->
+            SubscriptionSourceListItem(
+                source = source,
+                enabled = enabled,
+                segment = ListSegment(index, sources.size),
+                onClick = { onClick(source) },
+            )
         }
     }
 }
@@ -289,19 +287,13 @@ private fun SubscriptionSourceGroup(
 private fun SubscriptionSourceListItem(
     source: SubscriptionSourceRow,
     enabled: Boolean,
+    segment: ListSegment,
     onClick: () -> Unit,
 ) {
-    ListItem(
-        headlineContent = {
-            Text(
-                text = source.label,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    textDirection = TextDirection.ContentOrLtr,
-                ),
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
+    SegmentedListItem(
+        onClick = onClick,
+        shapes = ListItemDefaults.segmentedShapes(index = segment.index, count = segment.count),
+        enabled = enabled,
         supportingContent = source.supporting?.let { supporting ->
             {
                 Text(
@@ -326,20 +318,23 @@ private fun SubscriptionSourceListItem(
                 contentDescription = null,
             )
         },
-        colors = ListItemDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        colors = ListItemDefaults.segmentedColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ),
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .alpha(if (enabled) 1f else 0.38f)
-            .clickable(
-                enabled = enabled,
-                role = Role.Button,
-                onClick = onClick,
-            )
             .testTag("playlist-source:${source.key}"),
-    )
+    ) {
+        Text(
+            text = source.label,
+            style = MaterialTheme.typography.titleMedium.copy(
+                textDirection = TextDirection.ContentOrLtr,
+            ),
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
 
 @Composable
