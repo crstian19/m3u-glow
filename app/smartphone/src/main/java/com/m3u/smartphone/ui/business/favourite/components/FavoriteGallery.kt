@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.business.favourite.components
 
+import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -57,7 +58,7 @@ internal fun FavoriteGallery(
             ) {
                 val channel = channels[it]
                 if (channel == null) {
-                    CircularProgressIndicator()
+                    AppLoadingIndicator()
                 } else {
                     FavoriteItem(
                         channel = channel,

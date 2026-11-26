@@ -16,7 +16,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LocalAbsoluteTonalElevation
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -189,7 +188,7 @@ fun SwitchPreference(
         modifier = modifier,
         role = Role.Switch,
         trailing = {
-            Switch(
+            AppSwitch(
                 enabled = enabled,
                 checked = checked,
                 onCheckedChange = null

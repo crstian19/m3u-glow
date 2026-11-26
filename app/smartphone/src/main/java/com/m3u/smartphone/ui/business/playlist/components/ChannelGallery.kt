@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.business.playlist.components
 
+import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -126,7 +127,7 @@ internal fun ChannelGallery(
                             .fillMaxWidth()
                             .aspectRatio(4 / 3f)
                     ) {
-                        CircularProgressIndicator()
+                        AppLoadingIndicator()
                     }
                 }
             }

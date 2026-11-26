@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.business.channel.components
 
+import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -195,7 +196,7 @@ internal fun PlayerPanel(
                             loading = {
                                 // coil will measure the loading content same with the parent's modifier.
                                 Box {
-                                    CircularProgressIndicator(
+                                    AppLoadingIndicator(
                                         modifier = Modifier.align(Alignment.Center)
                                     )
                                 }

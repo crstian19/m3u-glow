@@ -1,5 +1,7 @@
 package com.m3u.smartphone.ui.business.setting.fragments
 
+import com.m3u.smartphone.ui.material.components.AppSwitch
+import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -49,7 +51,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
@@ -152,7 +153,7 @@ internal fun ExtensionPluginListScreen(
                         )
                     },
                     trailingContent = {
-                        Switch(
+                        AppSwitch(
                             checked = externalExtensionsEnabled,
                             onCheckedChange = null,
                             enabled = !operationRunning,
@@ -261,7 +262,7 @@ internal fun ExtensionPluginListScreen(
                                 .testTag("extension-list-loading"),
                             contentAlignment = Alignment.Center,
                         ) {
-                            CircularProgressIndicator(
+                            AppLoadingIndicator(
                                 modifier = Modifier.semantics {
                                     contentDescription = loadingDescription
                                 },
@@ -2363,7 +2364,7 @@ private fun ExtensionPluginLookupScreen(
                     .testTag("extension-plugin-detail-loading"),
                 contentAlignment = Alignment.Center,
             ) {
-                CircularProgressIndicator(
+                AppLoadingIndicator(
                     modifier = Modifier.semantics {
                         contentDescription = loadingDescription
                     },

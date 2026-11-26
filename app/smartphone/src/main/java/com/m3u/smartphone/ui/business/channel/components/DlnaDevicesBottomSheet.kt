@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.business.channel.components
 
+import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -90,7 +91,7 @@ internal fun DlnaDevicesBottomSheet(
                     AnimatedVisibility(
                         visible = searching
                     ) {
-                        CircularProgressIndicator()
+                        AppLoadingIndicator()
                     }
                 }
                 LazyColumn(

@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.business.playlist.components
 
+import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -141,7 +142,7 @@ internal fun ChannelItem(
                                     .fillMaxWidth()
                                     .aspectRatio(1f)
                             ) {
-                                CircularProgressIndicator()
+                                AppLoadingIndicator()
                             }
                         },
                         error = {

@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.material.components
 
+import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -80,7 +81,7 @@ fun EpisodesBottomSheet(
             ) {
                 when (episodes) {
                     Resource.Loading -> {
-                        CircularProgressIndicator()
+                        AppLoadingIndicator()
                     }
 
                     else -> {

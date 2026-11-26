@@ -1,5 +1,7 @@
 package com.m3u.smartphone.ui.business.setting.fragments
 
+import com.m3u.smartphone.ui.material.components.AppSwitch
+import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,12 +21,10 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -251,7 +251,7 @@ private fun ExtensionSettingsLoading(
             .testTag("extension-settings-loading"),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator(
+        AppLoadingIndicator(
             modifier = Modifier.semantics {
                 contentDescription = loadingDescription
             },
@@ -397,7 +397,7 @@ private fun ExtensionSettingControl(
                             .weight(1f)
                             .padding(end = 16.dp),
                     )
-                    Switch(
+                    AppSwitch(
                         checked = checked,
                         onCheckedChange = null,
                         enabled = !updating,
