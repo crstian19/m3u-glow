@@ -75,8 +75,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.accompanist.permissions.PermissionStatus
-import com.google.accompanist.permissions.rememberPermissionState
+import com.m3u.smartphone.ui.material.ktx.rememberRuntimePermission
 import com.m3u.business.playlist.configuration.EpgManifest
 import com.m3u.business.playlist.configuration.PlaylistConfigurationState
 import com.m3u.business.playlist.configuration.PlaylistConfigurationViewModel
@@ -122,7 +121,7 @@ internal fun PlaylistConfigurationRoute(
     onPlaylistRemoved: () -> Unit = {},
 ) {
     val permissionState = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        rememberPermissionState(Manifest.permission.POST_NOTIFICATIONS)
+        rememberRuntimePermission(Manifest.permission.POST_NOTIFICATIONS)
     } else {
         null
     }
@@ -262,16 +261,16 @@ internal fun PlaylistConfigurationRoute(
                             currentState.playlist.source == DataSource.Xtream
                     if (
                         refreshUsesForegroundNotification &&
-                        permissionState?.status is PermissionStatus.Denied
+                        permissionState?.isGranted == false
                     ) {
-                        permissionState.launchPermissionRequest()
+                        permissionState.launchRequest()
                     }
                     viewModel.onRefreshPlaylist()
                 },
                 onCancelRefreshPlaylist = viewModel::onCancelRefreshPlaylist,
                 onSyncProgrammes = {
-                    if (permissionState?.status is PermissionStatus.Denied) {
-                        permissionState.launchPermissionRequest()
+                    if (permissionState?.isGranted == false) {
+                        permissionState.launchRequest()
                     }
                     viewModel.onSyncProgrammes()
                 },

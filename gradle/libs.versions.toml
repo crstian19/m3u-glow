@@ -19,7 +19,6 @@ androidx-paging = "3.5.3"
 auto-annotations = "1.1.1"
 auto-ksp = "1.2.0"
 glance = "1.2.0"
-google-accompanist = "0.37.3"
 google-dagger = "2.60.1"
 
 backdrop = "2.0.1"
@@ -137,7 +136,6 @@ androidx-room-testing = { group = "androidx.room", name = "room-testing", versio
 auto-service-annotations = { module = "com.google.auto.service:auto-service-annotations", version.ref = "auto-annotations" }
 auto-service-ksp = { module = "dev.zacsweers.autoservice:auto-service-ksp", version.ref = "auto-ksp" }
 
-google-accompanist-permissions = { group = "com.google.accompanist", name = "accompanist-permissions", version.ref = "google-accompanist" }
 
 google-dagger-hilt = { group = "com.google.dagger", name = "hilt-android", version.ref = "google-dagger" }
 google-dagger-hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "google-dagger" }

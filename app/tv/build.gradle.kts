@@ -115,8 +115,6 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     // tv
     api(libs.androidx.tv.material)
-    // accompanist
-    implementation(libs.google.accompanist.permissions)
     // other
     implementation(libs.androidx.graphics.shapes)
     implementation(libs.androidx.constraintlayout.compose)

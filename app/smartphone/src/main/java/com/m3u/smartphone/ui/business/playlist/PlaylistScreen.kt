@@ -60,7 +60,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.PagingData
-import com.google.accompanist.permissions.rememberPermissionState
+import com.m3u.smartphone.ui.material.ktx.rememberRuntimePermission
 import com.m3u.business.playlist.ChannelWithProgramme
 import com.m3u.business.playlist.PlaylistViewModel
 import com.m3u.core.foundation.architecture.preferences.PreferencesKeys
@@ -140,10 +140,10 @@ internal fun PlaylistRoute(
     val scrollUp by viewModel.scrollUp.collectAsStateWithLifecycle()
 
     val writeExternalPermission =
-        rememberPermissionState(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        rememberRuntimePermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
 
     val postNotificationPermission = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) null
-    else rememberPermissionState(Manifest.permission.POST_NOTIFICATIONS)
+    else rememberRuntimePermission(Manifest.permission.POST_NOTIFICATIONS)
 
     val title by remember { derivedStateOf { playlist?.title?.title().orEmpty() } }
 

@@ -15,7 +15,6 @@ extensions.configure<KotlinAndroidProjectExtension> {
             "androidx.compose.material3.ExperimentalMaterial3Api",
             "androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi",
             "androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi",
-            "com.google.accompanist.permissions.ExperimentalPermissionsApi",
         )
     }
 }
@@ -172,8 +171,6 @@ dependencies {
     // glance
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
-    // accompanist
-    implementation(libs.google.accompanist.permissions)
     // performance
     debugImplementation(libs.squareup.leakcanary)
     // other

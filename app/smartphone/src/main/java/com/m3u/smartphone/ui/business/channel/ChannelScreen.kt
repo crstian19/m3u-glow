@@ -43,7 +43,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.google.accompanist.permissions.rememberPermissionState
+import com.m3u.smartphone.ui.material.ktx.rememberRuntimePermission
 import com.m3u.business.channel.ChannelViewModel
 import com.m3u.business.channel.PlayerState
 import com.m3u.core.foundation.architecture.preferences.PreferencesKeys
@@ -94,7 +94,7 @@ fun ChannelRoute(
     val zappingMode by preferenceOf(PreferencesKeys.ZAPPING_MODE)
 
     val requestIgnoreBatteryOptimizations =
-        rememberPermissionState(Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+        rememberRuntimePermission(Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
 
     val playerState: PlayerState by viewModel.playerState.collectAsStateWithLifecycle()
     val channel by viewModel.channel.collectAsStateWithLifecycle()

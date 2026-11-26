@@ -82,8 +82,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.google.accompanist.permissions.rememberPermissionState
-import com.google.accompanist.permissions.PermissionStatus
+import com.m3u.smartphone.ui.material.ktx.rememberRuntimePermission
 import com.m3u.business.setting.ProviderDiscoveryState
 import com.m3u.business.setting.ProviderOperationState
 import com.m3u.business.setting.ProviderSettingFieldError
@@ -413,7 +412,7 @@ internal fun SubscriptionEditorScreen(
         }
         item(key = "submit") {
             @SuppressLint("InlinedApi")
-            val postNotificationPermission = rememberPermissionState(
+            val postNotificationPermission = rememberRuntimePermission(
                 Manifest.permission.POST_NOTIFICATIONS
             )
             SubscriptionEditorPageContent {
@@ -451,10 +450,9 @@ internal fun SubscriptionEditorScreen(
                                     ) &&
                                 Build.VERSION.SDK_INT >=
                                     Build.VERSION_CODES.TIRAMISU &&
-                                postNotificationPermission.status
-                                    is PermissionStatus.Denied
+                                !postNotificationPermission.isGranted
                             ) {
-                                postNotificationPermission.launchPermissionRequest()
+                                postNotificationPermission.launchRequest()
                             }
                             val needsLocalFileGrant =
                                 editorSource == DataSource.M3U &&
