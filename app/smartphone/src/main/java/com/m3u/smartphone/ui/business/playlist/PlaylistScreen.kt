@@ -425,7 +425,7 @@ private fun PlaylistScreen(
         HorizontalPager(
             state = pagerState,
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .background(MaterialTheme.colorScheme.surface)
         ) { index ->
             val (_, channels) = entries[index]
 

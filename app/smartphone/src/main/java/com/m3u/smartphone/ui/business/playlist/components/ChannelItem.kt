@@ -1,5 +1,10 @@
 package com.m3u.smartphone.ui.business.playlist.components
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.material.icons.rounded.LiveTv
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.combinedClickable
@@ -113,7 +118,7 @@ internal fun ChannelItem(
     OutlinedCard(
         modifier = Modifier.semantics(mergeDescendants = true) { },
         border = CardDefaults.outlinedCardBorder(zapping),
-        colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = AbsoluteSmoothCornerShape(spacing.medium, 65)
     ) {
         when {
@@ -197,11 +202,27 @@ internal fun ChannelItem(
                         )
                     },
                     leadingContent = composableOf(!noPictureMode) {
+                        val placeholder = rememberVectorPainter(Icons.Rounded.LiveTv)
+                        // The TV icon stands in until a logo loads, and stays if there is none.
+                        var showingPlaceholder by remember(cover) { mutableStateOf(true) }
                         AsyncImage(
                             model = cover,
                             contentDescription = null,
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(56.dp)
+                            placeholder = placeholder,
+                            error = placeholder,
+                            fallback = placeholder,
+                            onLoading = { showingPlaceholder = true },
+                            onSuccess = { showingPlaceholder = false },
+                            onError = { showingPlaceholder = true },
+                            colorFilter = if (showingPlaceholder) {
+                                ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant)
+                            } else {
+                                null
+                            },
+                            modifier = Modifier
+                                .size(56.dp)
+                                .padding(if (showingPlaceholder) 12.dp else 0.dp)
                         )
                     },
                     supportingContent = {
