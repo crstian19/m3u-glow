@@ -70,7 +70,8 @@ Done on `feat/target-sdk-36`: both apps target API 36.
       guarded by `DataSyncForegroundTest`.
 - [x] Edge-to-edge (`enableEdgeToEdge()` in every activity) and predictive back
       (`OnBackPressedDispatcher`/`BackHandler` everywhere) were already in place.
-- [x] Dropped `requestLegacyExternalStorage`; Wi-Fi marked optional on TV (Ethernet boxes).
+- [x] Wi-Fi marked optional on TV (Ethernet boxes). `requestLegacyExternalStorage` was dropped
+      here by mistake and restored in phase 4: Android 10 still needs it to save pictures.
 - [x] `lintRelease` passes for both apps (Compose 1.13 resource/locale checks fixed).
 - [ ] Test by hand on Android 14, 15 and 16: playlist refresh notification, backup and
       restore, status/navigation bar insets on every screen, back gesture, TV remote back key.
@@ -95,11 +96,23 @@ Done on `feat/target-sdk-36`: both apps target API 36.
 
 ## Phase 4 — Larger dependency changes (one PR each)
 
-- [ ] **Coil 2.7 → 3.6** (new artifact `io.coil-kt.coil3`, new API; image loading everywhere).
-- [ ] **Haze 1.7 → 2.1** (blur/glass effect, API changes).
-- [ ] **Wire 5.5 → 7.2** (protobuf for the extension protocol; compatibility-sensitive, see
-      `docs/ai/playbooks/extension-system.md`).
-- [ ] **Remove Accompanist permissions** (deprecated) in favour of the platform/Activity APIs.
+Done on stacked branches `refactor/coil-3` → `refactor/haze-2` → `refactor/drop-accompanist`
+→ `chore/drop-wire`.
+
+- [x] **Coil 2.7 → 3.6.3**: `coil3` package, `coil-network-okhttp` added (Coil 3 has no network
+      loading on its own; `CoilNetworkFetcherTest` guards it, and the release APKs were checked
+      to still create the network fetcher after R8).
+- [x] **Haze removed** instead of upgraded: screens registered `hazeSource` but nothing drew a
+      `hazeEffect` since the upstream redesign.
+- [x] **Accompanist permissions replaced** by a small `RuntimePermission` helper on the Activity
+      result API; decision logic covered by `PermissionActionTest`.
+- [x] **Wire removed** instead of upgraded: no module applied the plugin or used the runtime;
+      the extension protocol is JSON with kotlinx.serialization.
+- [x] Restored `requestLegacyExternalStorage` (`ManifestStorageTest`).
+- [ ] Manual checks: channel logos, covers and the blurred "For you" header load on phone and
+      TV; "Save picture" on Android 10 and 13+; notification permission prompt on refresh;
+      programme reminder.
+- [ ] Regenerate baseline profiles on a device (they still list Haze classes; harmless).
 
 ## Phase 5 — Security and quality checks before publishing
 

@@ -40,7 +40,6 @@ snakeyaml = "2.7"
 squareup-retrofit2 = "3.0.0"
 squareup-okhttp = "5.5.1"
 squareup-leakcanary = "2.14"
-squareup-wire = "5.5.0"
 
 kotlin = "2.4.21"
 android-gradle-plugin = "9.5.3"
@@ -193,7 +192,6 @@ jakewharton-disklrucache = { group = "com.jakewharton", name = "disklrucache", v
 acra-mail = { group = "ch.acra", name = "acra-mail", version.ref = "acra" }
 acra-notification = { group = "ch.acra", name = "acra-notification", version.ref = "acra" }
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
-wire-runtime = { module = "com.squareup.wire:wire-runtime", version.ref = "squareup-wire" }
 
 [plugins]
 com-android-application = { id = "com.android.application", version.ref = "android-gradle-plugin" }
@@ -206,4 +204,3 @@ androidx-baselineprofile = { id = "androidx.baselineprofile", version.ref = "and
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 com-google-dagger-hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "google-dagger" }
 com-google-devtools-ksp = { id = "com.google.devtools.ksp", version.ref = "kotlin-symbol-processor" }
-com-squareup-wire = { id = "com.squareup.wire", version.ref = "squareup-wire" }
