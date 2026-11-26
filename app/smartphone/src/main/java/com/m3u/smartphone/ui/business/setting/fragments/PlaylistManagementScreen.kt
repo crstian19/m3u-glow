@@ -792,7 +792,8 @@ internal fun EpgSourceListScreen(
                     titleInAction,
                 )
                 PlaylistPageContent {
-                    EpgPlaylistItem(
+                    SegmentedRowContainer(index = index, count = epgs.size) {
+                        EpgPlaylistItem(
                         epgPlaylist = playlist,
                         onDeleteEpgPlaylist = { pendingDeletion = playlist },
                         deleteContentDescription = deleteDescription,
@@ -803,8 +804,6 @@ internal fun EpgSourceListScreen(
                                 "playlist-epg:${playlistWorkTag(playlist.url)}"
                             ),
                     )
-                    if (index != epgs.lastIndex) {
-                        PlaylistInsetDivider(startPadding = 16.dp)
                     }
                 }
             }
@@ -874,7 +873,8 @@ internal fun HiddenChannelListScreen(
         ) { index, channel ->
             val titleInAction = bidiFormatter.natural(channel.title)
             PlaylistPageContent {
-                HiddenChannelItem(
+                SegmentedRowContainer(index = index, count = hiddenChannels.size) {
+                    HiddenChannelItem(
                     channel = channel,
                     onShow = { onUnhideChannel(channel.id) },
                     showLabel = stringResource(string.feat_setting_playlist_show_action),
@@ -887,8 +887,6 @@ internal fun HiddenChannelListScreen(
                         .fillMaxWidth()
                         .testTag("playlist-hidden-channel:${channel.id}"),
                 )
-                if (index != hiddenChannels.lastIndex) {
-                    PlaylistInsetDivider(startPadding = 16.dp)
                 }
             }
         }
@@ -921,7 +919,8 @@ internal fun HiddenCategoryListScreen(
             val categoryInAction = bidiFormatter.natural(category)
             val categoryKey = playlistWorkTag("${playlist.url}\u0000$category")
             PlaylistPageContent {
-                HiddenPlaylistGroupItem(
+                SegmentedRowContainer(index = index, count = hiddenCategoriesWithPlaylists.size) {
+                    HiddenPlaylistGroupItem(
                     playlist = playlist,
                     group = category,
                     onShow = {
@@ -937,8 +936,6 @@ internal fun HiddenCategoryListScreen(
                         .fillMaxWidth()
                         .testTag("playlist-hidden-category:$categoryKey"),
                 )
-                if (index != hiddenCategoriesWithPlaylists.lastIndex) {
-                    PlaylistInsetDivider(startPadding = 16.dp)
                 }
             }
         }
@@ -1182,3 +1179,18 @@ private fun PlaylistEmptyState(
 /** Space between segmented rows that live in separate lazy items. */
 private fun Modifier.segmentGap(index: Int): Modifier =
     if (index == 0) this else padding(top = ListItemDefaults.SegmentedGap)
+
+/** Segmented container for list rows that hold their own action buttons. */
+@Composable
+private fun SegmentedRowContainer(
+    index: Int,
+    count: Int,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        shape = ListItemDefaults.segmentedShapes(index = index, count = count).shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.segmentGap(index),
+        content = content,
+    )
+}

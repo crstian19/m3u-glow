@@ -1,5 +1,7 @@
 package com.m3u.smartphone.ui.business.setting.components
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -76,6 +78,7 @@ internal fun HiddenChannelItem(
     }
 
     ListItem(
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         headlineContent = {
             Text(
                 text = displayTitle,
