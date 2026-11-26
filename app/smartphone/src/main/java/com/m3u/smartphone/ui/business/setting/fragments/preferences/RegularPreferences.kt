@@ -13,7 +13,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.m3u.core.foundation.util.basic.title
 import com.m3u.i18n.R.string
+import com.m3u.smartphone.ui.material.components.ListSegment
 import com.m3u.smartphone.ui.material.components.Preference
+import com.m3u.smartphone.ui.material.components.SegmentedListArrangement
 import com.m3u.smartphone.ui.material.components.SettingDestination
 
 @Composable
@@ -27,14 +29,17 @@ internal fun RegularPreferences(
 ) {
     Column(
         modifier = modifier.selectableGroup(),
+        verticalArrangement = SegmentedListArrangement,
     ) {
         Preference(
+            segment = ListSegment(index = 0, count = 4),
             title = stringResource(string.feat_setting_playlist_management),
             icon = Icons.Rounded.MusicNote,
             selected = fragment.isPlaylistDestination(),
             onClick = navigateToPlaylistManagement
         )
         Preference(
+            segment = ListSegment(index = 1, count = 4),
             title = stringResource(string.feat_setting_extension_plugins),
             icon = Icons.Rounded.Extension,
             selected = fragment.isExtensionPluginDestination(),
@@ -42,12 +47,14 @@ internal fun RegularPreferences(
             modifier = Modifier.testTag("extension-entry"),
         )
         Preference(
+            segment = ListSegment(index = 2, count = 4),
             title = stringResource(string.feat_setting_appearance).title(),
             icon = Icons.Rounded.ColorLens,
             selected = fragment == SettingDestination.Appearance,
             onClick = navigateToThemeSelector
         )
         Preference(
+            segment = ListSegment(index = 3, count = 4),
             title = stringResource(string.feat_setting_optional_features).title(),
             icon = Icons.Rounded.Tune,
             selected = fragment == SettingDestination.Optional,

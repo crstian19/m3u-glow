@@ -8,6 +8,10 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.SegmentedListItem
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.semantics.role
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LocalAbsoluteTonalElevation
 import androidx.compose.material3.LocalContentColor
@@ -29,80 +33,102 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/** Position of an item inside a group of segmented (Material 3 Expressive) list items. */
+@Immutable
+data class ListSegment(val index: Int, val count: Int)
+
 @Composable
 fun Preference(
     title: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     content: String? = null,
-    elevation: Dp = 0.dp,
+    segment: ListSegment? = null,
     selected: Boolean? = null,
     role: Role? = null,
     onClick: () -> Unit = {},
     icon: ImageVector? = null,
     trailing: @Composable (() -> Unit)? = null
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val alpha = if (enabled) 1f else 0.38f
-    ListItem(
-        headlineContent = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
+    val headline: @Composable () -> Unit = {
+        Text(text = title, style = MaterialTheme.typography.titleMedium)
+    }
+    val supporting: (@Composable () -> Unit)? = content?.let { supportingText ->
+        @Composable {
+            Text(text = supportingText, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+    val leading: (@Composable () -> Unit)? = icon?.let {
+        @Composable { Icon(imageVector = it, contentDescription = null) }
+    }
+    val itemModifier = modifier
+        .fillMaxWidth()
+        .then(if (role != null) Modifier.semantics { this.role = role } else Modifier)
+
+    if (segment != null) {
+        val shapes = ListItemDefaults.segmentedShapes(index = segment.index, count = segment.count)
+        // Containers must stand out from the screen background for the group to read as one block.
+        val colors = ListItemDefaults.segmentedColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        )
+        if (selected != null) {
+            SegmentedListItem(
+                selected = selected,
+                onClick = onClick,
+                shapes = shapes,
+                colors = colors,
+                modifier = itemModifier,
+                enabled = enabled,
+                leadingContent = leading,
+                trailingContent = trailing,
+                supportingContent = supporting,
+                content = headline,
             )
-        },
-        supportingContent = content?.let { supportingText ->
-            @Composable {
-                Text(
-                    text = supportingText,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        },
-        trailingContent = trailing,
-        leadingContent = icon?.let {
-            @Composable {
-                Icon(imageVector = it, contentDescription = null)
-            }
-        },
-        tonalElevation = LocalAbsoluteTonalElevation.current,
-        shadowElevation = elevation,
-        colors = ListItemDefaults.colors(
-            containerColor = if (selected == true) {
-                MaterialTheme.colorScheme.surfaceContainerHighest
-            } else {
-                Color.Transparent
-            },
-            overlineColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha),
-            supportingColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha),
-            headlineColor = MaterialTheme.colorScheme.onSurface.copy(alpha)
-        ),
-        modifier = modifier
-            .clip(MaterialTheme.shapes.large)
-            .semantics(mergeDescendants = true) {}
-            .then(
-                if (selected != null) {
-                    Modifier.selectable(
-                        selected = selected,
-                        enabled = enabled,
-                        role = role ?: Role.Tab,
-                        onClick = onClick,
-                        interactionSource = interactionSource,
-                        indication = ripple()
-                    )
-                } else {
-                    Modifier.clickable(
-                        enabled = enabled,
-                        role = role,
-                        onClick = onClick,
-                        interactionSource = interactionSource,
-                        indication = ripple()
-                    )
-                }
+        } else {
+            SegmentedListItem(
+                onClick = onClick,
+                shapes = shapes,
+                colors = colors,
+                modifier = itemModifier,
+                enabled = enabled,
+                leadingContent = leading,
+                trailingContent = trailing,
+                supportingContent = supporting,
+                content = headline,
             )
-            .fillMaxWidth()
-    )
+        }
+    } else {
+        val colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+        if (selected != null) {
+            ListItem(
+                selected = selected,
+                onClick = onClick,
+                modifier = itemModifier,
+                enabled = enabled,
+                leadingContent = leading,
+                trailingContent = trailing,
+                supportingContent = supporting,
+                colors = colors,
+                content = headline,
+            )
+        } else {
+            ListItem(
+                onClick = onClick,
+                modifier = itemModifier,
+                enabled = enabled,
+                leadingContent = leading,
+                trailingContent = trailing,
+                supportingContent = supporting,
+                colors = colors,
+                content = headline,
+            )
+        }
+    }
 }
+
+/** Vertical arrangement for a column of segmented list items. */
+val SegmentedListArrangement: Arrangement.Vertical
+    @Composable get() = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
 
 
 @Composable
@@ -112,7 +138,7 @@ fun CheckBoxPreference(
     onChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     content: String? = null,
-    elevation: Dp = 0.dp,
+    segment: ListSegment? = null,
     enabled: Boolean = true,
     icon: ImageVector? = null,
 ) {
@@ -120,7 +146,7 @@ fun CheckBoxPreference(
         title = title,
         content = content,
         enabled = enabled,
-        elevation = elevation,
+        segment = segment,
         onClick = {
             if (enabled) {
                 onChanged(!checked)
@@ -146,14 +172,14 @@ fun SwitchPreference(
     onChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     content: String? = null,
-    elevation: Dp = 0.dp,
+    segment: ListSegment? = null,
     enabled: Boolean = true,
     icon: ImageVector? = null,
 ) {
     Preference(
         title = title,
         content = content,
-        elevation = elevation,
+        segment = segment,
         enabled = enabled,
         onClick = {
             if (enabled) {
@@ -180,7 +206,7 @@ fun TrailingIconPreference(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     content: String? = null,
-    elevation: Dp = 0.dp,
+    segment: ListSegment? = null,
     enabled: Boolean = true,
     icon: ImageVector? = null,
 ) {
@@ -189,7 +215,7 @@ fun TrailingIconPreference(
         content = content,
         enabled = enabled,
         onClick = onClick,
-        elevation = elevation,
+        segment = segment,
         modifier = modifier,
         trailing = {
             Icon(
@@ -209,7 +235,7 @@ fun TextPreference(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     content: String? = null,
-    elevation: Dp = 0.dp,
+    segment: ListSegment? = null,
     enabled: Boolean = true,
     icon: ImageVector? = null,
 ) {
@@ -217,7 +243,7 @@ fun TextPreference(
         title = title,
         content = content,
         enabled = enabled,
-        elevation = elevation,
+        segment = segment,
         onClick = {
             if (enabled) onClick()
         },

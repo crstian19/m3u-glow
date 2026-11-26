@@ -19,7 +19,9 @@ import androidx.compose.ui.res.stringResource
 import com.m3u.core.foundation.unit.DataUnit
 import com.m3u.core.foundation.util.basic.title
 import com.m3u.i18n.R.string
+import com.m3u.smartphone.ui.material.components.ListSegment
 import com.m3u.smartphone.ui.material.components.Preference
+import com.m3u.smartphone.ui.material.components.SegmentedListArrangement
 import com.m3u.smartphone.ui.material.components.TrailingIconPreference
 
 @Composable
@@ -31,9 +33,11 @@ internal fun OtherPreferences(
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     Column(
-        modifier = modifier
+        modifier = modifier,
+        verticalArrangement = SegmentedListArrangement,
     ) {
         TrailingIconPreference(
+            segment = ListSegment(index = 0, count = 4),
             title = stringResource(string.feat_setting_system_setting).title(),
             icon = Icons.Rounded.PermDeviceInformation,
             trailingIcon = Icons.AutoMirrored.Rounded.OpenInNew,
@@ -46,11 +50,13 @@ internal fun OtherPreferences(
             }
         )
         Preference(
+            segment = ListSegment(index = 1, count = 4),
             title = stringResource(string.feat_setting_app_version).title(),
             content = "$versionName ($versionCode)",
             icon = Icons.Rounded.Info,
         )
         Preference(
+            segment = ListSegment(index = 2, count = 4),
             title = stringResource(string.feat_setting_source_code).title(),
             content = "@crstian19/m3u-glow",
             icon = Icons.Rounded.Book,
@@ -59,6 +65,7 @@ internal fun OtherPreferences(
             }
         )
         Preference(
+            segment = ListSegment(index = 3, count = 4),
             title = stringResource(string.feat_setting_based_on).title(),
             content = "M3UAndroid by @oxyroid",
             icon = Icons.Rounded.Favorite,
