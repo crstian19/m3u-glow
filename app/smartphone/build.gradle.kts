@@ -7,7 +7,6 @@ plugins {
     alias(libs.plugins.com.google.devtools.ksp)
     alias(libs.plugins.androidx.baselineprofile)
     id("kotlin-parcelize")
-    id("dev.oxyroid.native-load")
 }
 
 extensions.configure<KotlinAndroidProjectExtension> {

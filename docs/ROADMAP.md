@@ -47,27 +47,15 @@ control (Ktor/Netty 4.2).
 | backdrop | 2.0.0 | 2.0.1 |
 | slf4j / snakeyaml | 2.0.17 / 2.3 | 2.0.20 / 2.7 |
 
-**Media3 is blocked on the codec packs (see below).** Media3 1.9.1 → 1.11.1 must move together
-with `nextLib` 1.9.1-0.10.1 → 1.11.1-0.19.0, and release builds download the FFmpeg codec
-libraries for that `nextLib` version at runtime (see "Codec packs").
+**Codec packs: decided — bundle them.** Release APKs used to strip FFmpeg and download it at
+runtime from the archived `oxyroid/M3UAndroid` repo. That system (native-load plugin, codec
+pack screen, `native-packs/`) is removed; FFmpeg ships inside the APK, and
+`testing/bin/verify-release-codecs.sh` (run in CI) fails if a release APK lacks it. This also
+keeps the app eligible for F-Droid, which rejects apps that download code.
 
-### Codec packs (decide before Media3 and before publishing)
-
-Release APKs strip the FFmpeg libraries (`nextlib-media3ext`, `nextlib-mediainfo`) and download
-them on first use from `native-load.yml` → `distribution.repository: oxyroid/M3UAndroid`, ref
-`master`, folder `native-packs/`. Downloads are pinned by SHA-256 in `BuildConfig`, so they are
-safe, but they depend on an archived repository we do not control, and a new `nextLib` version
-would not exist there (FFmpeg formats would stop playing in release builds; debug builds bundle
-the libraries and keep working).
-
-- [ ] Decide: keep runtime packs from `crstian19/m3u-glow` (point `distribution.repository` at it
-      and commit regenerated packs), or bundle the libraries in the APK (bigger APK, no runtime
-      download). F-Droid does not accept apps that download executable code, so bundling is
-      needed there anyway.
-- [ ] Then bump Media3 + `nextLib`, regenerate packs with
-      `./gradlew :app:smartphone:generateReleaseNativePacks`, update `pack.id`/`artifacts` in
-      `native-load.yml`, and test playback in a release build: live channels, VOD, PiP,
-      casting and the TV player. Follow `docs/ai/playbooks/playback-pipeline.md`.
+- [ ] Media3 1.9.1 → 1.11.1 together with `nextLib` 1.9.1-0.10.1 → 1.11.1-0.19.0. Test
+      playback in a release build: live channels, VOD, PiP, casting and the TV player
+      (`docs/ai/playbooks/playback-pipeline.md`).
 
 ## Phase 2 — Target Android 16 (required by Google Play)
 

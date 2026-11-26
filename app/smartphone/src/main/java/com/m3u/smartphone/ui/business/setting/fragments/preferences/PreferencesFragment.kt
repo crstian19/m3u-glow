@@ -17,12 +17,10 @@ internal fun PreferencesFragment(
     contentPadding: PaddingValues,
     versionName: String,
     versionCode: Int,
-    codecPackEnabled: Boolean,
     navigateToPlaylistManagement: () -> Unit,
     navigateToExtensionPlugins: () -> Unit,
     navigateToThemeSelector: () -> Unit,
     navigateToOptional: () -> Unit,
-    navigateToCodecPack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val spacing = LocalSpacing.current
@@ -38,9 +36,7 @@ internal fun PreferencesFragment(
                 navigateToPlaylistManagement = navigateToPlaylistManagement,
                 navigateToExtensionPlugins = navigateToExtensionPlugins,
                 navigateToThemeSelector = navigateToThemeSelector,
-                navigateToOptional = navigateToOptional,
-                codecPackEnabled = codecPackEnabled,
-                navigateToCodecPack = navigateToCodecPack
+                navigateToOptional = navigateToOptional
             )
         }
         item {

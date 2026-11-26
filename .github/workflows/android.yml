@@ -77,6 +77,12 @@ jobs:
             app/tv/build/outputs/published-apk/release/*.apk \
             testing/extension-reference/build/outputs/apk/release/*.apk
 
+      - name: Verify release APKs bundle the FFmpeg codecs
+        run: |
+          testing/bin/verify-release-codecs.sh \
+            app/smartphone/build/outputs/published-apk/release/*.apk \
+            app/tv/build/outputs/published-apk/release/*.apk
+
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
@@ -85,6 +91,12 @@ jobs:
             app/smartphone/build/outputs/published-apk/release/*.apk
             app/tv/build/outputs/published-apk/release/*.apk
             testing/extension-reference/build/outputs/apk/release/*.apk
+
+      - name: Verify release APKs bundle the FFmpeg codecs
+        run: |
+          testing/bin/verify-release-codecs.sh \
+            app/smartphone/build/outputs/published-apk/release/*.apk \
+            app/tv/build/outputs/published-apk/release/*.apk
 
       - name: Upload To Telegram
         if: github.event_name != 'pull_request'
