@@ -12,7 +12,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -46,9 +46,9 @@ internal fun PlaylistItem(
     modifier: Modifier = Modifier
 ) {
     val spacing = LocalSpacing.current
-    OutlinedCard(
+    Card(
         shape = AbsoluteSmoothCornerShape(spacing.medium, 65),
-        colors = CardDefaults.cardColors(Color.Transparent),
+        colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerHigh),
         modifier = modifier.semantics(mergeDescendants = true) { }
     ) {
         ListItem(
