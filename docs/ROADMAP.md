@@ -137,6 +137,22 @@ Order: GitHub Releases → IzzyOnDroid → F-Droid → Google Play (optional).
 - Donations, if any, only through external links (GitHub Sponsors, Ko-fi).
 - Store assets are ready in `branding/` (icon-512, feature graphic, TV banner).
 
+### Google Play removal risk
+
+- Play removes apps that facilitate unauthorised streaming. IPTV players without bundled
+  content (TiviMate, IPTV Smarters, OTT Player…) stay listed for years; removals usually
+  follow bundled lists/channels, links to sellers, paid channels or "free TV" in the listing,
+  or a rights-holder complaint.
+- Never ship playlists or channels (debug-only bootstrap stays debug-only), never link to
+  list sellers, use neutral screenshots (own test streams, no sports/films/paid channels),
+  and say "no content included" in the description.
+- If removed: installed copies keep working, only Play updates stop. GitHub, IzzyOnDroid and
+  F-Droid are not affected, so Play stays an extra, never the main channel.
+- Repeated removals can terminate the developer account: use a **separate Google account only
+  for Play**, unrelated to the personal Gmail, photos or phone.
+- Android developer verification (2027) is identity-only per Google's announcement, not a
+  content review; watch for policy changes.
+
 ## Done
 
 - [x] Cherry-picked fork fixes (crashes, stuck refresh, EPG from playlist header).
