@@ -148,12 +148,16 @@ Branch `feat/material3-expressive`.
 - [x] Non-visual deprecations: `AppBarWithSearch`, tooltip position provider, `LocalClipboard`
       (the copied playlist URL is marked sensitive: Xtream URLs carry credentials). The remote
       D-pad arrows stay non-mirrored on purpose.
-- [ ] Visual pass, screen by screen with screenshots (needs SVM enabled in the BIOS for the
-      emulator, or a phone over wireless adb): 40 `ListItem` to the new segmented list items,
-      `rememberModalBottomSheetState`, `VisualTransformation`/`PasswordVisualTransformation`
-      and `BasicTextField` to the state-based text fields, `Slider` with `SliderState`,
-      `Scheme` to `DynamicScheme`, and Expressive components (loading indicator, button groups,
-      FAB menu, shape morphing).
+- [x] Visual pass started on a real phone (Mi 9T, Android 15, screenshots in
+      `~/Dev/m3uandroid/screens/{before,after}`): settings root, optional features, appearance,
+      playlist management, EPG and hidden lists and the channel action sheet use segmented
+      list items; switches show a check mark; area loaders use `LoadingIndicator`; channel
+      cards sit above the list background with a TV placeholder for missing logos.
+- [ ] Still to do: playlist configuration rows, Xtream panel, extension plugin screens,
+      subscription editor (state-based text fields instead of `VisualTransformation`), sort,
+      episode and DLNA sheets, `rememberModalBottomSheetState`, `Slider` with `SliderState`,
+      `Scheme` to `DynamicScheme`, button shape morphing, FAB menu.
+- [ ] Codec badge on the TV app.
 
 ## Phase 6 — Publishing
 
