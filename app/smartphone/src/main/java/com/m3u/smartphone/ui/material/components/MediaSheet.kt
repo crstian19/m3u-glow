@@ -1,5 +1,13 @@
 package com.m3u.smartphone.ui.material.components
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.AddToHomeScreen
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Delete
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -97,7 +105,7 @@ fun MediaSheet(
         },
         body = {
             Column(
-                verticalArrangement = Arrangement.spacedBy(spacing.small),
+                verticalArrangement = SegmentedListArrangement,
                 modifier = Modifier.padding(spacing.medium)
             ) {
                 when (value) {
@@ -105,6 +113,8 @@ fun MediaSheet(
                         value.playlist?.let { playlist ->
                             val playlistUrl = playlist.url
                             MediaSheetItem(
+                                icon = Icons.Rounded.Delete,
+                                segment = ListSegment(0, 2),
                                 stringRes = string.feat_foryou_unsubscribe_playlist,
                                 onClick = {
                                     onUnsubscribePlaylist(playlist)
@@ -112,6 +122,8 @@ fun MediaSheet(
                                 }
                             )
                             MediaSheetItem(
+                                icon = Icons.Rounded.ContentCopy,
+                                segment = ListSegment(1, 2),
                                 stringRes = string.feat_foryou_copy_playlist_url,
                                 onClick = {
                                     // Xtream URLs carry the username and password.
@@ -132,6 +144,8 @@ fun MediaSheet(
                     is MediaSheetValue.PlaylistScreen -> {
                         value.channel?.let {
                             MediaSheetItem(
+                                icon = if (it.favourite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                                segment = ListSegment(0, 4),
                                 stringRes = if (!it.favourite) string.feat_playlist_dialog_favourite_title
                                 else string.feat_playlist_dialog_favourite_cancel_title,
                                 onClick = {
@@ -140,6 +154,8 @@ fun MediaSheet(
                                 }
                             )
                             MediaSheetItem(
+                                icon = Icons.Rounded.VisibilityOff,
+                                segment = ListSegment(1, 4),
                                 stringRes = string.feat_playlist_dialog_hide_title,
                                 onClick = {
                                     onHideChannel(it)
@@ -147,6 +163,8 @@ fun MediaSheet(
                                 }
                             )
                             MediaSheetItem(
+                                icon = Icons.Rounded.AddToHomeScreen,
+                                segment = ListSegment(2, 4),
                                 stringRes = string.feat_playlist_dialog_create_shortcut_title,
                                 onClick = {
                                     onCreateShortcut(it)
@@ -154,6 +172,8 @@ fun MediaSheet(
                                 }
                             )
                             MediaSheetItem(
+                                icon = Icons.Rounded.Image,
+                                segment = ListSegment(3, 4),
                                 stringRes = string.feat_playlist_dialog_save_picture_title,
                                 onClick = {
                                     onSaveChannelCover(it)
@@ -166,6 +186,8 @@ fun MediaSheet(
                     is MediaSheetValue.FavoriteScreen -> {
                         value.channel?.let {
                             MediaSheetItem(
+                                icon = if (it.favourite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                                segment = ListSegment(0, 2),
                                 stringRes = if (!it.favourite) string.feat_playlist_dialog_favourite_title
                                 else string.feat_playlist_dialog_favourite_cancel_title,
                                 onClick = {
@@ -174,6 +196,8 @@ fun MediaSheet(
                                 }
                             )
                             MediaSheetItem(
+                                icon = Icons.Rounded.AddToHomeScreen,
+                                segment = ListSegment(1, 2),
                                 stringRes = string.feat_playlist_dialog_create_shortcut_title,
                                 onClick = {
                                     onCreateShortcut(it)
@@ -259,20 +283,16 @@ private fun RowScope.FavoriteScreenMediaSheetHeaderImpl(
 @Composable
 private fun MediaSheetItem(
     @StringRes stringRes: Int,
+    icon: ImageVector,
+    segment: ListSegment,
     onClick: () -> Unit
 ) {
-    OutlinedCard {
-        ListItem(
-            headlineContent = {
-                Text(
-                    text = stringResource(stringRes).title(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-            },
-            modifier = Modifier.clickable { onClick() }
-        )
-    }
+    Preference(
+        title = stringResource(stringRes).title(),
+        icon = icon,
+        segment = segment,
+        onClick = onClick,
+    )
 }
 
 private fun noImpl(): Nothing =
