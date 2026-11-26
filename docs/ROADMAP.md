@@ -108,11 +108,34 @@ keeps the app eligible for F-Droid, which rejects apps that download code.
 
 ## Phase 6 — Publishing
 
-- [ ] GitHub Releases first.
-- [ ] IzzyOnDroid and/or F-Droid (GPL-3.0 fits; check for non-free dependencies first).
-- [ ] Google Play only after Phase 2 and 3; expect extra review for IPTV apps (state clearly
-      that no content is included).
-- [ ] Store assets are ready in `branding/` (icon-512, feature graphic, TV banner).
+Order: GitHub Releases → IzzyOnDroid → F-Droid → Google Play (optional).
+
+- [ ] **GitHub Releases**: needs Phase 0 and 3 (repo + release signing).
+- [ ] **IzzyOnDroid**: ships our signed APKs from GitHub Releases; request inclusion on their
+      tracker. No identity or address needed.
+- [ ] **F-Droid**: builds from source and checks everything is free software. In our favour:
+      no Google Play Services/Firebase, GPL-3.0, no runtime code download. Possible blockers:
+      prebuilt FFmpeg inside `nextlib` (may need building from source) and the RTMP client
+      from JitPack (may need a source build or an F-Droid flavour without RTMP).
+- [ ] **Google Play** (optional, only after Phase 2 and 3):
+  - One-time $25 developer account, identity verified privately with Google.
+  - New personal accounts must run a closed test with 12+ testers opted in for 14
+    consecutive days before production access.
+  - IPTV policy risk: state that no content is included, no paid channels in screenshots,
+    no "free TV" wording. Rejection or later removal is still possible.
+- [ ] **Android developer verification** (Google, global rollout planned for 2027): even
+      outside Play, register in the Android Developer Console (ID kept private by Google) and
+      register `me.crstian.m3uglow` / `me.crstian.m3uglow.tv`, or certified devices will
+      refuse to install the app.
+
+### Privacy rules for publishing
+
+- Keep the app free: no paid version, no in-app purchases, no ads. Monetising on Play makes
+  the legal name and address public.
+- In the EU Digital Services Act question on Play, declare **not a trader**.
+- Use a brand developer name and a dedicated contact email alias, never the personal one.
+- Donations, if any, only through external links (GitHub Sponsors, Ko-fi).
+- Store assets are ready in `branding/` (icon-512, feature graphic, TV banner).
 
 ## Done
 
