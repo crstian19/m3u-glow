@@ -16,7 +16,7 @@ android {
     defaultConfig {
         applicationId = "me.crstian.m3uglow.tv"
         minSdk = 26
-        targetSdk = 33
+        targetSdk = 36
         versionCode = 2
         versionName = "1.0.1"
 

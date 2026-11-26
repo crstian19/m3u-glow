@@ -29,6 +29,10 @@
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />
+    <!-- Wi-Fi permissions are for LAN discovery; Ethernet-only TVs must still install the app. -->
+    <uses-feature
+        android:name="android.hardware.wifi"
+        android:required="false" />
 
     <application
         android:name=".M3UApplication"
