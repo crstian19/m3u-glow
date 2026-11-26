@@ -153,10 +153,21 @@ Branch `feat/material3-expressive`.
       playlist management, EPG and hidden lists and the channel action sheet use segmented
       list items; switches show a check mark; area loaders use `LoadingIndicator`; channel
       cards sit above the list background with a TV placeholder for missing logos.
-- [ ] Still to do: playlist configuration rows, Xtream panel, extension plugin screens,
-      subscription editor (state-based text fields instead of `VisualTransformation`), sort,
-      episode and DLNA sheets, `rememberModalBottomSheetState`, `Slider` with `SliderState`,
-      `Scheme` to `DynamicScheme`, button shape morphing, FAB menu.
+- [x] Second round: playlist updates and connection sections, source picker, EPG sources of a
+      playlist, sort sheet, extensions toggle, favourites and home cards. The TLS switch turns
+      the row red when on.
+- [x] Fixed: screen actions (Sort, Add playlist) were unreachable on phones because the search
+      bar's "more" icon had no action (`ScreenActionsReachableTest`); favourites cards had no
+      end margin; segmented rows lost `Role.Button` (caught by `SubscriptionSourceSelectionTest`).
+- [x] Phone UI tests run on a Mi 9T: 20 of 32 pass. Of the rest, 8 need
+      `testing/bin/run-smartphone-provider-ui-matrix.sh` (emulator: it changes display size,
+      density, font scale and RTL), `MockServerSmokeTest` needs the emulator host 10.0.2.2,
+      `FloatingNavigationBehaviorTest` expects a taller landscape screen than this phone has,
+      and `ExternalProviderEndToEndTest` timed out on the broker (to look at).
+- [ ] Still to do: Xtream panel (needs an Xtream account to check), extension plugin rows
+      (need an installed extension), episode, DLNA and format sheets (need playback),
+      state-based text fields, `Slider` with `SliderState`, `Scheme` to `DynamicScheme`,
+      `rememberModalBottomSheetState`, button shape morphing.
 - [ ] Codec badge on the TV app.
 
 ## Phase 6 — Publishing
