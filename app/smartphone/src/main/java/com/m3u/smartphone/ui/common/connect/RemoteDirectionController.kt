@@ -259,6 +259,8 @@ internal fun RemoteDirectionController(
                 center = currentPosition.takeOrElse { center }
             )
         }
+        // D-pad directions are physical, so the arrows must not mirror in right-to-left locales.
+        @Suppress("DEPRECATION")
         val icon = when (direction) {
             RemoteDirection.LEFT -> Icons.Rounded.KeyboardArrowLeft
             RemoteDirection.RIGHT -> Icons.Rounded.KeyboardArrowRight

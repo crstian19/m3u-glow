@@ -68,7 +68,8 @@ data class ThemePreferencesSnapshot(
     companion object {
         val DEFAULT = ThemePreferencesSnapshot(
             selection = ThemePreference.DEFAULT,
-            useDynamicColors = false,
+            // Material You: follow the wallpaper on Android 12+; older devices use the brand seed.
+            useDynamicColors = true,
             followSystemTheme = false,
         )
     }

@@ -139,6 +139,22 @@ Done on stacked branches `refactor/coil-3` → `refactor/haze-2` → `refactor/d
       `SubscriptionWorkerSchedulingTest`.
 - [ ] Keep `usesCleartextTraffic="true"` (many IPTV streams are plain HTTP); document why.
 
+## Material 3 Expressive with Material You (phone)
+
+Branch `feat/material3-expressive`.
+
+- [x] `MaterialExpressiveTheme` with `MotionScheme.expressive()`.
+- [x] Material You (dynamic colors) on by default; Android 11 and older use the brand seed.
+- [x] Non-visual deprecations: `AppBarWithSearch`, tooltip position provider, `LocalClipboard`
+      (the copied playlist URL is marked sensitive: Xtream URLs carry credentials). The remote
+      D-pad arrows stay non-mirrored on purpose.
+- [ ] Visual pass, screen by screen with screenshots (needs SVM enabled in the BIOS for the
+      emulator, or a phone over wireless adb): 40 `ListItem` to the new segmented list items,
+      `rememberModalBottomSheetState`, `VisualTransformation`/`PasswordVisualTransformation`
+      and `BasicTextField` to the state-based text fields, `Slider` with `SliderState`,
+      `Scheme` to `DynamicScheme`, and Expressive components (loading indicator, button groups,
+      FAB menu, shape morphing).
+
 ## Phase 6 — Publishing
 
 Order: GitHub Releases → IzzyOnDroid → F-Droid → Google Play (optional).

@@ -51,7 +51,7 @@ import androidx.compose.material3.SearchBarState
 import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopSearchBar
+import androidx.compose.material3.AppBarWithSearch
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
@@ -557,7 +557,7 @@ private fun AppContent(
                 windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top),
             )
         } else {
-            TopSearchBar(
+            AppBarWithSearch(
                 state = searchBarState,
                 inputField = inputField,
                 windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top),

@@ -20,9 +20,14 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.toClipEntry
+import android.content.ClipData
+import android.content.ClipDescription
+import android.os.PersistableBundle
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.m3u.core.foundation.util.basic.title
@@ -61,7 +66,8 @@ fun MediaSheet(
     onCreateShortcut: (Channel) -> Unit = { noImpl() }
 ) {
     val spacing = LocalSpacing.current
-    val clipboardManager = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val coroutineScope = rememberCoroutineScope()
 
     val sheetState = rememberModalBottomSheetState()
     val visible = when (value) {
@@ -108,9 +114,15 @@ fun MediaSheet(
                             MediaSheetItem(
                                 stringRes = string.feat_foryou_copy_playlist_url,
                                 onClick = {
-                                    clipboardManager.setText(
-                                        AnnotatedString(playlistUrl)
-                                    )
+                                    // Xtream URLs carry the username and password.
+                                    val clip = ClipData.newPlainText(null, playlistUrl).apply {
+                                        description.extras = PersistableBundle().apply {
+                                            putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+                                        }
+                                    }
+                                    coroutineScope.launch {
+                                        clipboard.setClipEntry(clip.toClipEntry())
+                                    }
                                     onDismissRequest()
                                 }
                             )

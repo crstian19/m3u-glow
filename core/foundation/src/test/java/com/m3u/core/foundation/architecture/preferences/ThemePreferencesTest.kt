@@ -117,6 +117,11 @@ class ThemePreferencesTest {
             )
         }
 
+    @Test
+    fun `a fresh install uses Material You dynamic colors`() = withStore { store ->
+        assertEquals(true, store.themePreferences().first().useDynamicColors)
+    }
+
     private fun withStore(
         block: suspend kotlinx.coroutines.CoroutineScope.(Settings) -> Unit,
     ) = runBlocking {
