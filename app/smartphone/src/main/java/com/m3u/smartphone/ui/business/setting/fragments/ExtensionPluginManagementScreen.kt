@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.business.setting.fragments
 
+import androidx.compose.material3.SegmentedListItem
 import com.m3u.smartphone.ui.material.components.AppSwitch
 import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
 import androidx.compose.animation.AnimatedVisibility
@@ -135,10 +136,15 @@ internal fun ExtensionPluginListScreen(
     ) {
         item(key = "external-extension-toggle") {
             ExtensionPageContent {
-                ListItem(
-                    headlineContent = {
-                        Text(stringResource(string.feat_setting_external_extensions))
-                    },
+                SegmentedListItem(
+                    checked = externalExtensionsEnabled,
+                    onCheckedChange = { enabled -> externalExtensionsEnabled = enabled },
+                    enabled = !operationRunning,
+                    shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
+                    colors = ListItemDefaults.segmentedColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        selectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ),
                     supportingContent = {
                         Text(
                             stringResource(
@@ -160,7 +166,6 @@ internal fun ExtensionPluginListScreen(
                             modifier = Modifier.clearAndSetSemantics {},
                         )
                     },
-                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("extension-feature-toggle")
@@ -170,17 +175,10 @@ internal fun ExtensionPluginListScreen(
                             } else {
                                 disabledState
                             }
-                        }
-                        .toggleable(
-                            value = externalExtensionsEnabled,
-                            enabled = !operationRunning,
-                            role = Role.Switch,
-                            onValueChange = { enabled ->
-                                externalExtensionsEnabled = enabled
-                            },
-                        ),
-                )
-                HorizontalDivider()
+                        },
+                ) {
+                    Text(stringResource(string.feat_setting_external_extensions))
+                }
             }
         }
 
