@@ -24,7 +24,7 @@ google-dagger = "2.60.1"
 
 haze = "1.7.2"
 backdrop = "2.0.1"
-io-coil = "2.7.0"
+io-coil = "3.6.3"
 kotlinpoet = "2.4.0"
 kotlinx-serialization-json = "1.13.0"
 kotlinx-serialization-converter-retrofit = "1.0.0"
@@ -166,8 +166,9 @@ kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime",
 haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
 haze-materials = { module = "dev.chrisbanes.haze:haze-materials", version.ref = "haze" }
 backdrop = { module = "io.github.kyant0:backdrop", version.ref = "backdrop" }
-io-coil-kt = { group = "io.coil-kt", name = "coil", version.ref = "io-coil" }
-io-coil-kt-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "io-coil" }
+io-coil-kt = { group = "io.coil-kt.coil3", name = "coil", version.ref = "io-coil" }
+io-coil-kt-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "io-coil" }
+io-coil-kt-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "io-coil" }
 
 airbnb-lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie-compose" }
 

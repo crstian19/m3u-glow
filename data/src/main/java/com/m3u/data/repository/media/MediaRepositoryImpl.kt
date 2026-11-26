@@ -8,10 +8,11 @@ import android.net.Uri
 import android.os.Environment
 import androidx.core.graphics.drawable.toBitmap
 import androidx.media3.common.MimeTypes
-import coil.Coil
-import coil.request.ErrorResult
-import coil.request.ImageRequest
-import coil.request.SuccessResult
+import coil3.SingletonImageLoader
+import coil3.asDrawable
+import coil3.request.ErrorResult
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.ktor.util.cio.writeChannel
 import io.ktor.utils.io.ByteReadChannel
@@ -67,12 +68,12 @@ internal class MediaRepositoryImpl @Inject constructor(
     }
 
     override suspend fun loadDrawable(url: String): Drawable? = withContext(Dispatchers.IO) {
-        val loader = Coil.imageLoader(context)
+        val loader = SingletonImageLoader.get(context)
         val request: ImageRequest = ImageRequest.Builder(context)
             .data(url)
             .build()
         when (val result = loader.execute(request)) {
-            is SuccessResult -> result.drawable
+            is SuccessResult -> result.image.asDrawable(context.resources)
             is ErrorResult -> throw result.throwable
         }
     }

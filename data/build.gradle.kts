@@ -48,6 +48,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.coverter.retrofit)
 
     implementation(libs.io.coil.kt)
+    implementation(libs.io.coil.kt.network.okhttp)
 
     implementation(libs.google.dagger.hilt)
     ksp(libs.google.dagger.hilt.compiler)

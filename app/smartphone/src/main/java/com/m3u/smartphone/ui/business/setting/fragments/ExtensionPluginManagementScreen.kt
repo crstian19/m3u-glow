@@ -87,7 +87,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil.compose.SubcomposeAsyncImage
+import coil3.compose.SubcomposeAsyncImage
 import com.m3u.business.setting.ExtensionPluginDiscoveryState
 import com.m3u.business.setting.ExtensionPluginOperation
 import com.m3u.business.setting.ExtensionPluginOperationState
