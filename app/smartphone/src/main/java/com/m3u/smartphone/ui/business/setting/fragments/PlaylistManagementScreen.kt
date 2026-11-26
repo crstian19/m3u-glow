@@ -658,7 +658,8 @@ private fun PlaylistSubscriptionRow(
         },
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp),
+            .heightIn(min = 64.dp)
+            .semantics { role = Role.Button },
     ) {
         Text(
             text = title,
@@ -1004,7 +1005,8 @@ private fun PlaylistDestinationRow(
         },
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp),
+            .heightIn(min = 64.dp)
+            .semantics { role = Role.Button },
     ) {
         Text(text = headline, style = MaterialTheme.typography.titleMedium)
     }
@@ -1047,6 +1049,7 @@ private fun PlaylistDataActionRow(
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .semantics {
+                role = Role.Button
                 if (loading) {
                     stateDescription = loadingDescription
                     liveRegion = LiveRegionMode.Polite

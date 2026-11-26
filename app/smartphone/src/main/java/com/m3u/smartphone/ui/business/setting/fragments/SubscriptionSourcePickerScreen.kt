@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -324,6 +325,7 @@ private fun SubscriptionSourceListItem(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
+            .semantics { role = Role.Button }
             .testTag("playlist-source:${source.key}"),
     ) {
         Text(
