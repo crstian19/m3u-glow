@@ -82,6 +82,10 @@ keeps the app eligible for F-Droid, which rejects apps that download code.
       secrets).
 - [ ] `release` build type: use that signing config instead of the debug key (both apps).
 - [ ] CI builds signed release APKs on tags and attaches them to GitHub Releases.
+- [ ] Publish per-ABI APKs next to the universal one: with FFmpeg bundled the universal
+      release APK is ~70 MB (~55 MB of it native code for 4 ABIs); an arm64-only APK is
+      ~28 MB. ABI splits exist but only turn on for `richCodec` task names. Google Play gets
+      an AAB, which it splits per device by itself.
 - [ ] Reset `versionCode`/`versionName` for M3U Glow (e.g. 1.0.0) and keep phone and TV in step.
 - [ ] Note for testers: debug builds must be uninstalled once before installing a signed release.
 
