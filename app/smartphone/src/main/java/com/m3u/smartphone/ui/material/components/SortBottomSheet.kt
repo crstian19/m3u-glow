@@ -1,16 +1,19 @@
 package com.m3u.smartphone.ui.material.components
 
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,15 +53,16 @@ fun SortBottomSheet(
         },
         body = {
             Column(
-                verticalArrangement = Arrangement.spacedBy(spacing.small),
+                verticalArrangement = SegmentedListArrangement,
                 modifier = Modifier
                     .selectableGroup()
                     .padding(spacing.medium)
             ) {
-                sorts.forEach { current ->
+                sorts.forEachIndexed { index, current ->
                     SortBottomSheetItem(
                         sort = current,
                         selected = current == sort,
+                        segment = ListSegment(index, sorts.size),
                         onSelected = { onChanged(current) }
                     )
                 }
@@ -73,27 +77,30 @@ fun SortBottomSheet(
 private fun SortBottomSheetItem(
     sort: Sort,
     selected: Boolean,
+    segment: ListSegment,
     onSelected: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    OutlinedCard(
-        enabled = selected,
-        onClick = {}
+    SegmentedListItem(
+        selected = selected,
+        onClick = onSelected,
+        shapes = ListItemDefaults.segmentedShapes(index = segment.index, count = segment.count),
+        colors = ListItemDefaults.segmentedColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+            selectedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedTrailingContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ),
+        trailingContent = if (selected) {
+            { Icon(imageVector = Icons.Rounded.Check, contentDescription = null) }
+        } else {
+            null
+        },
+        modifier = modifier.semantics { role = Role.RadioButton },
     ) {
-        ListItem(
-            headlineContent = {
-                Text(
-                    text = stringResource(sort.resId),
-                    fontWeight = FontWeight.SemiBold
-                )
-            },
-            modifier = Modifier
-                .selectable(
-                    selected = selected,
-                    role = Role.DropdownList,
-                    onClick = onSelected
-                )
-                .then(modifier)
+        Text(
+            text = stringResource(sort.resId),
+            fontWeight = FontWeight.SemiBold
         )
     }
 }
