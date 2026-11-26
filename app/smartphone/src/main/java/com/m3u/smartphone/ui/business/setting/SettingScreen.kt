@@ -106,10 +106,8 @@ import com.m3u.smartphone.ui.material.components.Destination
 import com.m3u.smartphone.ui.material.components.EventHandler
 import com.m3u.smartphone.ui.material.components.SettingDestination
 import com.m3u.smartphone.ui.material.ktx.withoutBidiControls
-import com.m3u.smartphone.ui.material.model.LocalHazeState
 import com.m3u.smartphone.ui.navigation.AppNavigationMode
 import com.m3u.smartphone.ui.navigation.resolveAppNavigationMode
-import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -989,7 +987,6 @@ private fun SettingScreen(
         },
         modifier = modifier
             .fillMaxSize()
-            .hazeSource(LocalHazeState.current)
             .testTag("feature:setting")
     )
     BackHandler(navigator.canNavigateBack(backNavigationBehavior)) {

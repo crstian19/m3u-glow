@@ -69,9 +69,7 @@ import com.m3u.smartphone.ui.material.effects.BackStackEntry
 import com.m3u.smartphone.ui.material.effects.BackStackHandler
 import com.m3u.smartphone.ui.material.ktx.Edge
 import com.m3u.smartphone.ui.material.ktx.blurEdge
-import com.m3u.smartphone.ui.material.model.LocalHazeState
 import com.m3u.smartphone.ui.material.model.LocalSpacing
-import dev.chrisbanes.haze.hazeSource
 
 @Composable
 internal fun PlaylistTabRow(
@@ -225,8 +223,7 @@ internal fun PlaylistTabRow(
                     modifier = Modifier
                         .fillMaxSize()
                         .selectableGroup()
-                        .background(MaterialTheme.colorScheme.surface)
-                        .hazeSource(LocalHazeState.current),
+                        .background(MaterialTheme.colorScheme.surface),
                     content = categoriesContent
                 )
             } else {

@@ -22,7 +22,6 @@ glance = "1.2.0"
 google-accompanist = "0.37.3"
 google-dagger = "2.60.1"
 
-haze = "1.7.2"
 backdrop = "2.0.1"
 io-coil = "3.6.3"
 kotlinpoet = "2.4.0"
@@ -163,8 +162,6 @@ kotlinx-serialization-coverter-retrofit = { group = "com.jakewharton.retrofit", 
 
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinx-datetime" }
 
-haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
-haze-materials = { module = "dev.chrisbanes.haze:haze-materials", version.ref = "haze" }
 backdrop = { module = "io.github.kyant0:backdrop", version.ref = "backdrop" }
 io-coil-kt = { group = "io.coil-kt.coil3", name = "coil", version.ref = "io-coil" }
 io-coil-kt-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "io-coil" }

@@ -129,8 +129,6 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.minabox)
     implementation(libs.net.mm2d.mmupnp.mmupnp)
-    implementation(libs.haze)
-    implementation(libs.haze.materials)
 
     testImplementation(kotlin("test-junit"))
     androidTestImplementation(libs.androidx.test.ext.junit)

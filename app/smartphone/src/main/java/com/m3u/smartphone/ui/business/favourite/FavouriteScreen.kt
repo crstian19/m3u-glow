@@ -45,8 +45,6 @@ import com.m3u.smartphone.ui.material.components.MediaSheet
 import com.m3u.smartphone.ui.material.components.MediaSheetValue
 import com.m3u.smartphone.ui.material.components.SortBottomSheet
 import com.m3u.smartphone.ui.material.ktx.interceptVolumeEvent
-import com.m3u.smartphone.ui.material.model.LocalHazeState
-import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 
 @Composable
@@ -206,6 +204,6 @@ private fun FavoriteScreen(
         rowCount = actualRowCount,
         onClick = onClickChannel,
         onLongClick = onLongClickChannel,
-        modifier = modifier.hazeSource(LocalHazeState.current)
+        modifier = modifier
     )
 }

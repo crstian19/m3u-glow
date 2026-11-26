@@ -32,9 +32,7 @@ import com.m3u.smartphone.ui.common.helper.LocalHelper
 import com.m3u.smartphone.ui.common.helper.Metadata
 import com.m3u.smartphone.ui.common.helper.useRailNav
 import com.m3u.smartphone.ui.material.ktx.plus
-import com.m3u.smartphone.ui.material.model.LocalHazeState
 import com.m3u.smartphone.ui.material.model.LocalSpacing
-import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
@@ -85,7 +83,7 @@ internal fun PlaylistGallery(
         contentPadding = PaddingValues(vertical = spacing.medium) + contentPadding,
         verticalArrangement = Arrangement.spacedBy(spacing.medium),
         horizontalArrangement = Arrangement.spacedBy(spacing.medium),
-        modifier = modifier.hazeSource(LocalHazeState.current)
+        modifier = modifier
     ) {
         if (header != null) {
             item(span = { GridItemSpan(rowCount) }) {

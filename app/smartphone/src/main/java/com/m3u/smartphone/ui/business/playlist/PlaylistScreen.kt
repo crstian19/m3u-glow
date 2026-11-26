@@ -93,9 +93,7 @@ import com.m3u.smartphone.ui.material.ktx.interceptVolumeEvent
 import com.m3u.smartphone.ui.material.ktx.isAtTop
 import com.m3u.smartphone.ui.material.ktx.minus
 import com.m3u.smartphone.ui.material.ktx.only
-import com.m3u.smartphone.ui.material.model.LocalHazeState
 import com.m3u.smartphone.ui.material.model.LocalSpacing
-import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -427,7 +425,6 @@ private fun PlaylistScreen(
         HorizontalPager(
             state = pagerState,
             modifier = Modifier
-                .hazeSource(LocalHazeState.current)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
         ) { index ->
             val (_, channels) = entries[index]
