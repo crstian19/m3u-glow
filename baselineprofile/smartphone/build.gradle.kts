@@ -10,6 +10,7 @@ plugins {
 android {
     namespace = "com.m3u.baselineprofile.smartphone"
     compileSdk = 37
+    compileSdkMinor = 2
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

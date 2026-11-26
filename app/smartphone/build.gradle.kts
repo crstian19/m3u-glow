@@ -30,6 +30,7 @@ val crashReportEmail = providers.gradleProperty("crashReportEmail").orElse("")
 android {
     namespace = "com.m3u.smartphone"
     compileSdk = 37
+    compileSdkMinor = 2
     defaultConfig {
         applicationId = "me.crstian.m3uglow"
         minSdk = 26

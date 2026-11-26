@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "com.m3u.testing.extension.reference"
     compileSdk = 37
+    compileSdkMinor = 2
     defaultConfig {
         applicationId = "com.m3u.testing.extension.reference"
         minSdk = 26

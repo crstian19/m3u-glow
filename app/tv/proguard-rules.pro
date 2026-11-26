@@ -55,3 +55,13 @@
 -dontwarn org.apache.logging.log4j.message.MessageFactory
 -dontwarn org.apache.logging.log4j.spi.ExtendedLogger
 -dontwarn org.apache.logging.log4j.spi.ExtendedLoggerWrapper
+
+# Netty 4.2 (Ktor server 3.6) references desktop-JVM-only APIs behind runtime checks
+# (Java 24 Cleaner linker, ProcessHandle pid, JFR events, LDAP names). Android never takes
+# those paths.
+-dontwarn java.lang.Module
+-dontwarn java.lang.ProcessHandle
+-dontwarn java.lang.foreign.**
+-dontwarn javax.naming.ldap.LdapName
+-dontwarn javax.naming.ldap.Rdn
+-dontwarn jdk.jfr.**

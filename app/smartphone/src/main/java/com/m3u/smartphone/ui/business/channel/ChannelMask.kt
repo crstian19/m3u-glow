@@ -50,6 +50,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,6 +59,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -581,11 +583,16 @@ private fun SliderImpl(
         )
         val sliderThumbWidthDp by animateDpAsState(4.dp)
         val sliderInteractionSource = remember { MutableInteractionSource() }
+        val sliderValueRange = 0f..contentDuration
+            .coerceAtLeast(0L)
+            .toFloat()
+        val sliderState = remember(sliderValueRange) {
+            SliderState(animContentPosition, 0, sliderValueRange)
+        }
+        // The slider stays controlled by playback: drags only report the new position.
+        SideEffect { sliderState.value = animContentPosition }
         Slider(
-            value = animContentPosition,
-            valueRange = 0f..contentDuration
-                .coerceAtLeast(0L)
-                .toFloat(),
+            state = sliderState,
             onValueChange = { onBufferedPositionChanged(it.roundToLong()) },
             thumb = {
                 SliderDefaults.Thumb(

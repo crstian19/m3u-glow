@@ -12,6 +12,7 @@ val m3uMockServerUrl = providers.gradleProperty("m3uMockServerUrl").orElse("http
 android {
     namespace = "com.m3u.tv"
     compileSdk = 37
+    compileSdkMinor = 2
     defaultConfig {
         applicationId = "me.crstian.m3uglow.tv"
         minSdk = 26

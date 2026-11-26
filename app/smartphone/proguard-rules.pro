@@ -317,3 +317,17 @@
 -dontwarn com.github.luben.zstd.util.Native
 -dontwarn com.sun.nio.file.SensitivityWatchEventModifier
 -dontwarn org.osgi.annotation.bundle.Export
+# Netty 4.2 (Ktor server 3.6) references desktop-JVM-only APIs behind runtime checks
+# (Java 24 Cleaner linker, ProcessHandle pid, JFR events, LDAP names). Android never takes
+# those paths.
+-dontwarn java.lang.Module
+-dontwarn java.lang.ProcessHandle
+-dontwarn java.lang.foreign.**
+-dontwarn javax.naming.ldap.LdapName
+-dontwarn javax.naming.ldap.Rdn
+-dontwarn jdk.jfr.**
+# Optional codecs and integrations Netty/Ktor reference but this app does not ship.
+-dontwarn com.ning.compress.lzf.LZFException
+-dontwarn io.ktor.server.auth.jwt.JWTAuthenticationProvider
+-dontwarn io.netty.internal.tcnative.SSLCredential
+-dontwarn net.jpountz.lz4.LZ4SafeDecompressor
