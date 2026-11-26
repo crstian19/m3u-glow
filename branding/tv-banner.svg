@@ -1,20 +1,118 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
-<defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2D2C36"/><stop offset="1" stop-color="#18171D"/></linearGradient>
-<linearGradient id="word" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF60FF"/><stop offset="1" stop-color="#6B50FF"/></linearGradient>
-</defs>
-<rect width="320" height="180" fill="url(#bg)"/>
-<svg x="36" y="36" width="108" height="108" viewBox="0 0 108 108">
-<defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2D2C36"/><stop offset="1" stop-color="#18171D"/></linearGradient>
-<radialGradient id="glow" cx="54" cy="54" r="36" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6B50FF" stop-opacity="0.55"/><stop offset="1" stop-color="#6B50FF" stop-opacity="0"/></radialGradient>
-<linearGradient id="play" x1="42" y1="36" x2="76" y2="72" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF60FF"/><stop offset="1" stop-color="#6B50FF"/></linearGradient>
-<clipPath id="tri"><path d="M41,36 L41,72 L77,54 Z"/></clipPath>
-</defs>
-
-<circle cx="54" cy="54" r="36" fill="url(#glow)"/>
-<path clip-path="url(#tri)" fill="url(#play)" d="M41.89,36.00 H78.11 A1.89,1.89 0 0 1 78.11,39.77 H41.89 A1.89,1.89 0 0 1 41.89,36.00 Z M41.89,41.37 H78.11 A1.89,1.89 0 0 1 78.11,45.14 H41.89 A1.89,1.89 0 0 1 41.89,41.37 Z M41.89,46.74 H78.11 A1.89,1.89 0 0 1 78.11,50.51 H41.89 A1.89,1.89 0 0 1 41.89,46.74 Z M41.89,52.11 H78.11 A1.89,1.89 0 0 1 78.11,55.89 H41.89 A1.89,1.89 0 0 1 41.89,52.11 Z M41.89,57.49 H78.11 A1.89,1.89 0 0 1 78.11,61.26 H41.89 A1.89,1.89 0 0 1 41.89,57.49 Z M41.89,62.86 H78.11 A1.89,1.89 0 0 1 78.11,66.63 H41.89 A1.89,1.89 0 0 1 41.89,62.86 Z M41.89,68.23 H78.11 A1.89,1.89 0 0 1 78.11,72.00 H41.89 A1.89,1.89 0 0 1 41.89,68.23 Z"/>
-</svg>
-<text x="142" y="88" font-family="JetBrains Mono" font-weight="800" font-size="40" fill="#F7F6FB">M3U</text>
-<text x="142" y="128" font-family="JetBrains Mono" font-weight="800" font-size="40" fill="url(#word)">GLOW</text>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 320 180"
+   version="1.1"
+   id="svg11"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <title
+     id="title1">M3U Glow</title>
+  <defs
+     id="defs7">
+    <linearGradient
+       id="bg"
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#2D2C36"
+         id="stop1" />
+      <stop
+         offset="1"
+         stop-color="#18171D"
+         id="stop2" />
+    </linearGradient>
+    <linearGradient
+       id="mark"
+       x1="24"
+       y1="24"
+       x2="232"
+       y2="232"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#FF60FF"
+         id="stop3" />
+      <stop
+         offset="1"
+         stop-color="#6B50FF"
+         id="stop4" />
+    </linearGradient>
+    <radialGradient
+       id="halo"
+       cx="128"
+       cy="128"
+       r="36"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#FF60FF"
+         stop-opacity="0.9"
+         id="stop5" />
+      <stop
+         offset="0.6"
+         stop-color="#FF60FF"
+         stop-opacity="0.35"
+         id="stop6" />
+      <stop
+         offset="1"
+         stop-color="#FF60FF"
+         stop-opacity="0"
+         id="stop7" />
+    </radialGradient>
+  </defs>
+  <defs
+     id="defs9">
+    <linearGradient
+       id="word"
+       x1="126"
+       y1="0"
+       x2="300"
+       y2="0"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#FF60FF"
+         id="stop8" />
+      <stop
+         offset="1"
+         stop-color="#6B50FF"
+         id="stop9" />
+    </linearGradient>
+  </defs>
+  <rect
+     width="320"
+     height="180"
+     fill="url(#bg)"
+     id="rect9" />
+  <g
+     transform="translate(34 52) scale(0.296875)"
+     id="g10">
+    <path
+       fill="url(#mark)"
+       d="M69 24H89A7 7 0 0 1 96 31V225A7 7 0 0 1 89 232H69A7 7 0 0 1 62 225V31A7 7 0 0 1 69 24Z M167 24H187A7 7 0 0 1 194 31V225A7 7 0 0 1 187 232H167A7 7 0 0 1 160 225V31A7 7 0 0 1 167 24Z M31 62H225A7 7 0 0 1 232 69V89A7 7 0 0 1 225 96H31A7 7 0 0 1 24 89V69A7 7 0 0 1 31 62Z M31 160H225A7 7 0 0 1 232 167V187A7 7 0 0 1 225 194H31A7 7 0 0 1 24 187V167A7 7 0 0 1 31 160Z"
+       id="path9" />
+    <circle
+       cx="128"
+       cy="128"
+       r="36"
+       fill="url(#halo)"
+       id="circle9" />
+    <path
+       fill="#FFFAF1"
+       d="M124.22 109.33 L149.06 123.67 A5.0 5.0 0 0 1 149.06 132.33 L124.22 146.67 A5.0 5.0 0 0 1 116.72 142.34 L116.72 113.66 A5.0 5.0 0 0 1 124.22 109.33 Z"
+       id="path10" />
+  </g>
+  <path
+     d="M 127.26,104 V 82.1 h 5.49 l 2.22,9.36 2.22,-9.36 h 5.55 V 104 h -4.11 v -8.4 q 0,-3.3 0.27,-6.33 0.3,-3.06 0.6,-5.37 l -2.76,10.8 h -3.6 l -2.7,-10.53 q 0.3,1.95 0.6,4.98 0.33,3 0.33,6.45 v 8.4 z m 25.62001,0.3 q -3.36,0 -5.34,-1.68 -1.98,-1.71 -1.98,-4.62 h 4.5 q 0,1.11 0.75,1.77 0.78,0.63 2.07,0.63 1.32,0 2.07,-0.63 0.75,-0.66 0.75,-1.77 v -1.74 q 0,-1.23 -0.75,-1.89 -0.72,-0.69 -2.07,-0.69 h -3 V 90.2 l 4.8,-4.2 h -8.22 v -3.9 h 13.08 v 3.63 l -4.83,4.32 q 2.58,0.45 4.02,2.07 1.47,1.62 1.47,4.11 V 98 q 0,2.91 -1.98,4.62 -1.95,1.68 -5.34,1.68 z m 18.12001,0 q -3.33,0 -5.28,-1.8 -1.92,-1.8 -1.92,-4.92 V 82.1 h 4.5 v 15.45 q 0,1.38 0.69,2.13 0.72,0.72 2.01,0.72 1.26,0 1.98,-0.72 0.72,-0.75 0.72,-2.13 V 82.1 h 4.5 v 15.48 q 0,3.09 -1.95,4.92 -1.92,1.8 -5.25,1.8 z"
+     id="text10"
+     style="font-weight:800;font-size:30px;font-family:'JetBrains Mono';fill:#f7f6fb"
+     aria-label="M3U" />
+  <path
+     d="m 207.12,104.3 q -2.19,0 -3.84,-0.81 -1.65,-0.84 -2.58,-2.31 -0.9,-1.5 -0.9,-3.48 v -9.3 q 0,-2.01 0.9,-3.48 0.93,-1.47 2.58,-2.28 1.65,-0.84 3.84,-0.84 2.22,0 3.84,0.84 1.65,0.81 2.55,2.28 0.93,1.47 0.93,3.48 h -4.5 q 0,-1.32 -0.75,-2.01 -0.72,-0.69 -2.07,-0.69 -1.35,0 -2.1,0.69 -0.72,0.69 -0.72,2.01 v 9.3 q 0,1.29 0.72,2.01 0.75,0.69 2.1,0.69 1.35,0 2.07,-0.69 0.75,-0.72 0.75,-2.01 v -2.04 h -3.24 v -3.81 h 7.74 v 5.85 q 0,1.98 -0.93,3.48 -0.9,1.47 -2.55,2.31 -1.62,0.81 -3.84,0.81 z M 219.45001,104 V 82.1 h 4.5 v 17.85 h 8.85 V 104 Z m 23.55001,0.3 q -3.3,0 -5.25,-1.86 -1.95,-1.86 -1.95,-5.04 v -8.7 q 0,-3.21 1.95,-5.04 1.95,-1.86 5.25,-1.86 3.3,0 5.25,1.86 1.95,1.83 1.95,5.04 v 8.7 q 0,3.18 -1.95,5.04 -1.95,1.86 -5.25,1.86 z m 0,-3.9 q 2.7,0 2.7,-2.7 v -9.3 q 0,-2.7 -2.7,-2.7 -2.7,0 -2.7,2.7 v 9.3 q 0,2.7 2.7,2.7 z m 11.34001,3.6 -2.04,-21.9 h 3.57 l 1.11,14.64 q 0.03,0.42 0.06,1.2 0.06,0.75 0.09,1.59 0.06,0.81 0.06,1.47 0.06,-0.66 0.12,-1.47 0.09,-0.84 0.15,-1.59 0.09,-0.78 0.12,-1.2 l 1.74,-14.64 h 3.42 l 1.68,14.64 q 0.06,0.42 0.12,1.2 0.09,0.75 0.18,1.59 0.09,0.81 0.15,1.47 0.03,-0.66 0.06,-1.47 0.03,-0.84 0.06,-1.59 0.06,-0.78 0.09,-1.2 l 1.02,-14.64 h 3.6 l -2.19,21.9 h -4.68 l -1.47,-14.55 q -0.03,-0.51 -0.12,-1.32 -0.06,-0.84 -0.12,-1.74 -0.06,-0.9 -0.12,-1.59 -0.03,0.69 -0.09,1.59 -0.06,0.9 -0.12,1.74 -0.06,0.81 -0.12,1.32 l -1.62,14.55 z"
+     id="text11"
+     style="font-weight:800;font-size:30px;font-family:'JetBrains Mono';fill:url(#word)"
+     aria-label="GLOW" />
 </svg>

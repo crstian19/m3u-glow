@@ -1,11 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
-<defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108"><title>M3U Glow</title><defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2D2C36"/><stop offset="1" stop-color="#18171D"/></linearGradient>
-<radialGradient id="glow" cx="54" cy="54" r="36" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6B50FF" stop-opacity="0.55"/><stop offset="1" stop-color="#6B50FF" stop-opacity="0"/></radialGradient>
-<linearGradient id="play" x1="42" y1="36" x2="76" y2="72" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF60FF"/><stop offset="1" stop-color="#6B50FF"/></linearGradient>
-<clipPath id="tri"><path d="M41,36 L41,72 L77,54 Z"/></clipPath>
-</defs>
-<rect width="108" height="108" fill="url(#bg)"/>
-<circle cx="54" cy="54" r="36" fill="url(#glow)"/>
-<path clip-path="url(#tri)" fill="url(#play)" d="M41.89,36.00 H78.11 A1.89,1.89 0 0 1 78.11,39.77 H41.89 A1.89,1.89 0 0 1 41.89,36.00 Z M41.89,41.37 H78.11 A1.89,1.89 0 0 1 78.11,45.14 H41.89 A1.89,1.89 0 0 1 41.89,41.37 Z M41.89,46.74 H78.11 A1.89,1.89 0 0 1 78.11,50.51 H41.89 A1.89,1.89 0 0 1 41.89,46.74 Z M41.89,52.11 H78.11 A1.89,1.89 0 0 1 78.11,55.89 H41.89 A1.89,1.89 0 0 1 41.89,52.11 Z M41.89,57.49 H78.11 A1.89,1.89 0 0 1 78.11,61.26 H41.89 A1.89,1.89 0 0 1 41.89,57.49 Z M41.89,62.86 H78.11 A1.89,1.89 0 0 1 78.11,66.63 H41.89 A1.89,1.89 0 0 1 41.89,62.86 Z M41.89,68.23 H78.11 A1.89,1.89 0 0 1 78.11,72.00 H41.89 A1.89,1.89 0 0 1 41.89,68.23 Z"/>
-</svg>
+<linearGradient id="mark" x1="24" y1="24" x2="232" y2="232" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF60FF"/><stop offset="1" stop-color="#6B50FF"/></linearGradient>
+<radialGradient id="halo" cx="128" cy="128" r="36" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF60FF" stop-opacity="0.9"/><stop offset="0.6" stop-color="#FF60FF" stop-opacity="0.35"/><stop offset="1" stop-color="#FF60FF" stop-opacity="0"/></radialGradient>
+</defs><rect width="108" height="108" fill="url(#bg)"/><g transform="translate(24.46153846153846 24.46153846153846) scale(0.23076923076923078)"><path fill="url(#mark)" d="M69 24H89A7 7 0 0 1 96 31V225A7 7 0 0 1 89 232H69A7 7 0 0 1 62 225V31A7 7 0 0 1 69 24Z M167 24H187A7 7 0 0 1 194 31V225A7 7 0 0 1 187 232H167A7 7 0 0 1 160 225V31A7 7 0 0 1 167 24Z M31 62H225A7 7 0 0 1 232 69V89A7 7 0 0 1 225 96H31A7 7 0 0 1 24 89V69A7 7 0 0 1 31 62Z M31 160H225A7 7 0 0 1 232 167V187A7 7 0 0 1 225 194H31A7 7 0 0 1 24 187V167A7 7 0 0 1 31 160Z"/><circle cx="128" cy="128" r="36" fill="url(#halo)"/><path fill="#FFFAF1" d="M124.22 109.33 L149.06 123.67 A5.0 5.0 0 0 1 149.06 132.33 L124.22 146.67 A5.0 5.0 0 0 1 116.72 142.34 L116.72 113.66 A5.0 5.0 0 0 1 124.22 109.33 Z"/></g></svg>
