@@ -490,7 +490,15 @@ private fun AppContent(
             searchBarState = searchBarState,
             textFieldState = textFieldState,
             onSearch = { coroutineScope.launch { searchBarState.animateToCollapsed() } },
-            placeholder = { Text(stringResource(string.ui_search_placeholder)) },
+            // One line: screen actions next to the field leave less room, and a wrapped
+            // placeholder would make the bar taller.
+            placeholder = {
+                Text(
+                    text = stringResource(string.ui_search_placeholder),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
             leadingIcon = {
                 if (searchBarState.currentValue == SearchBarValue.Expanded) {
                     IconButton(
