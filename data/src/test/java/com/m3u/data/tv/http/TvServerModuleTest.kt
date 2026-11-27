@@ -24,7 +24,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 class TvServerModuleTest {
-    private val authority = PairingAuthority(SecureRandom())
+    private val authority = PairingAuthority(SecureRandom(), System::currentTimeMillis)
 
     private fun ApplicationTestBuilder.tvServer() {
         application {
