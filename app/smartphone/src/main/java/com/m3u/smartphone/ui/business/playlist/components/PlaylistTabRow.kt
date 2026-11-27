@@ -32,6 +32,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -131,7 +132,8 @@ internal fun PlaylistTabRow(
                                 onClick = {
                                     name.let(onPinOrUnpinCategory)
                                     focusCategory = null
-                                }
+                                },
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.PushPin,
@@ -150,7 +152,8 @@ internal fun PlaylistTabRow(
                                 onClick = {
                                     name.let(onHideCategory)
                                     focusCategory = null
-                                }
+                                },
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.VisibilityOff,
@@ -171,7 +174,8 @@ internal fun PlaylistTabRow(
                                         true
                                     }
                                 },
-                            onClick = onExpanded
+                            onClick = onExpanded,
+                            shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Menu,

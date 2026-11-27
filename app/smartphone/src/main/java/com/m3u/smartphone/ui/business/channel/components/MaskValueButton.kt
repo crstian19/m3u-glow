@@ -3,6 +3,7 @@ package com.m3u.smartphone.ui.business.channel.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
@@ -17,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.graphics.takeOrElse
 import com.m3u.smartphone.ui.material.components.mask.MaskState
@@ -66,6 +66,7 @@ fun MaskTextButton(
                 colors = IconButtonDefaults.iconButtonColors(
                     contentColor = tint.takeOrElse { LocalContentColor.current }
                 ),
+                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
                     imageVector = icon,

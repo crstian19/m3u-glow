@@ -1,6 +1,7 @@
 package com.m3u.smartphone.ui.material.components.mask
 
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipBox
@@ -13,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.graphics.takeOrElse
 
@@ -48,7 +48,8 @@ fun MaskButton(
             colors = IconButtonDefaults.iconButtonColors(
                 contentColor = tint.takeOrElse { LocalContentColor.current }
             ),
-            modifier = modifier
+            modifier = modifier,
+            shapes = IconButtonDefaults.shapes(),
         ) {
             Icon(
                 imageVector = icon,

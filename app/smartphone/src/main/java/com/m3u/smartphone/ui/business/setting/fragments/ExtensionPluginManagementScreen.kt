@@ -1,5 +1,7 @@
 package com.m3u.smartphone.ui.business.setting.fragments
 
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.SegmentedListItem
 import com.m3u.smartphone.ui.material.components.AppSwitch
 import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
@@ -203,6 +205,7 @@ internal fun ExtensionPluginListScreen(
                         onClick = onRefresh,
                         enabled = externalExtensionsEnabled && !operationRunning,
                         modifier = Modifier.testTag("extension-refresh"),
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         if (refreshing) {
                             CircularProgressIndicator(
@@ -729,6 +732,7 @@ private fun ExtensionPluginActions(
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
                         .testTag(plugin.actionTestTag("enable")),
+                    shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(string.feat_setting_extension_enable))
                 }
@@ -742,6 +746,7 @@ private fun ExtensionPluginActions(
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
                         .testTag(plugin.actionTestTag("reauthorize")),
+                    shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(reauthorizeLabel)
                 }
@@ -1179,6 +1184,7 @@ internal fun ExtensionPluginAuthorizationScreen(
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("extension-authorization-cancel"),
+                        shapes = ButtonDefaults.shapes(),
                     ) {
                         Text(stringResource(android.R.string.cancel))
                     }
@@ -1210,6 +1216,7 @@ internal fun ExtensionPluginAuthorizationScreen(
                                     liveRegion = LiveRegionMode.Polite
                                 }
                             },
+                        shapes = ButtonDefaults.shapes(),
                     ) {
                         if (authorizationLoading) {
                             CircularProgressIndicator(
@@ -2292,6 +2299,7 @@ private fun ExtensionDataRemovalDialog(
                 modifier = Modifier
                     .heightIn(min = 48.dp)
                     .testTag(confirmTag),
+                shapes = ButtonDefaults.shapes(),
             ) {
                 Text(
                     text = confirmLabel,
@@ -2303,6 +2311,7 @@ private fun ExtensionDataRemovalDialog(
             TextButton(
                 onClick = onDismiss,
                 modifier = Modifier.heightIn(min = 48.dp),
+                shapes = ButtonDefaults.shapes(),
             ) {
                 Text(stringResource(android.R.string.cancel))
             }
@@ -2427,6 +2436,7 @@ private fun ExtensionDiscoveryFailureNotice(
                 modifier = Modifier
                     .heightIn(min = 48.dp)
                     .testTag("extension-plugin-retry"),
+                shapes = ButtonDefaults.shapes(),
             ) {
                 Text(retryLabel)
             }
@@ -2437,6 +2447,7 @@ private fun ExtensionDiscoveryFailureNotice(
                 modifier = Modifier
                     .heightIn(min = 48.dp)
                     .testTag("extension-plugin-retry"),
+                shapes = ButtonDefaults.shapes(),
             ) {
                 Text(retryLabel)
             }

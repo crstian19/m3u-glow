@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.business.configuration
 
+import androidx.compose.material3.ButtonDefaults
 import com.m3u.smartphone.ui.material.components.SegmentedListArrangement
 import com.m3u.smartphone.ui.material.components.ListSegment
 import android.Manifest
@@ -31,7 +32,6 @@ import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -379,6 +379,7 @@ private fun PlaylistConfigurationUnavailable(
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
                             .testTag("playlist-configuration-return"),
+                        shapes = ButtonDefaults.shapes(),
                     ) {
                         Text(
                             stringResource(
@@ -643,6 +644,7 @@ private fun PlaylistConfigurationScreen(
                             stateDescription = loadingDescription
                         }
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) {
                     if (removingPlaylist) {
                         CircularProgressIndicator(
@@ -668,6 +670,7 @@ private fun PlaylistConfigurationScreen(
                         showRemoveConfirmation = false
                     },
                     enabled = !removingPlaylist,
+                    shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(android.R.string.cancel))
                 }
@@ -872,6 +875,7 @@ private fun PlaylistDetailsSection(
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
                         .testTag("playlist-configuration-save"),
+                    shapes = ButtonDefaults.shapes(),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Save,

@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.business.setting.fragments
 
+import androidx.compose.material3.ButtonDefaults
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -42,6 +43,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -484,7 +486,8 @@ internal fun SubscriptionEditorScreen(
                                 }
                             }
                             onSubscribe()
-                        }
+                        },
+                        shapes = ButtonDefaults.shapes(),
                     ) {
                         if (providerSubmissionInProgress) {
                             CircularProgressIndicator(
@@ -528,6 +531,7 @@ internal fun SubscriptionEditorScreen(
                                     }
                                 },
                                 modifier = Modifier.size(48.dp),
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.ContentPaste,
@@ -718,6 +722,7 @@ internal fun ProviderReauthenticationCard(
                             stateDescription = loadingStateDescription
                         }
                     },
+                shapes = ButtonDefaults.shapes(),
             ) {
                 if (inProgress) {
                     CircularProgressIndicator(
@@ -1172,6 +1177,7 @@ internal fun ProviderDiscoveryRetryNotice(
             modifier = Modifier
                 .heightIn(min = 48.dp)
                 .testTag("provider-discovery-retry"),
+            shapes = ButtonDefaults.shapes(),
         ) {
             Text(stringResource(string.feat_setting_provider_discovery_retry))
         }

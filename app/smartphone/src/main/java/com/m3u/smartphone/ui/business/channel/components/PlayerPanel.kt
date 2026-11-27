@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.business.channel.components
 
+import androidx.compose.material3.IconButtonDefaults
 import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -248,7 +249,8 @@ internal fun PlayerPanel(
                                             if (inReminder) onCancelRemindProgramme(currentProgramme)
                                             else onRemindProgramme(currentProgramme)
                                         },
-                                        modifier = Modifier.align(Alignment.CenterVertically)
+                                        modifier = Modifier.align(Alignment.CenterVertically),
+                                        shapes = IconButtonDefaults.shapes(),
                                     ) {
                                         Icon(
                                             imageVector = if (!inReminder) Icons.Outlined.Notifications
@@ -348,6 +350,7 @@ fun PlayerPanelImpl(
             }
             IconButton(
                 onClick = onRequestClosed,
+                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
                 imageVector = Icons.Rounded.Close,

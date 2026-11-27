@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -67,7 +68,8 @@ internal fun DPadContent(
             onClick = forgetTvCodeOnSmartphone,
             modifier = Modifier
                 .heightIn(min = 48.dp)
-                .padding(top = 4.dp)
+                .padding(top = 4.dp),
+            shapes = ButtonDefaults.shapes(),
         ) {
             Text(stringResource(string.ui_remote_control_disconnect))
         }

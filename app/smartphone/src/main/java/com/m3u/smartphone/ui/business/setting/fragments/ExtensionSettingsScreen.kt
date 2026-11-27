@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.business.setting.fragments
 
+import androidx.compose.material3.ButtonDefaults
 import com.m3u.smartphone.ui.material.components.SecretTextField
 import com.m3u.smartphone.ui.material.components.AppSwitch
 import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
@@ -290,6 +291,7 @@ private fun ExtensionSettingsStatus(
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .testTag("extension-settings-retry"),
+                    shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(string.ui_action_refresh))
                 }
@@ -616,6 +618,7 @@ private fun ExtensionSettingControl(
                                 .semantics {
                                     contentDescription = saveDescription
                                 },
+                            shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(saveLabel)
                         }
@@ -630,6 +633,7 @@ private fun ExtensionSettingControl(
                                 .semantics {
                                     contentDescription = clearDescription
                                 },
+                            shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(clearLabel)
                         }

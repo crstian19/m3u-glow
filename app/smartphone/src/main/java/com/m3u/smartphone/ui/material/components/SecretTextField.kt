@@ -10,6 +10,7 @@ import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
@@ -82,7 +83,7 @@ fun SecretTextField(
             TextObfuscationMode.RevealLastTyped
         },
         trailingIcon = {
-            IconButton(onClick = { revealed = !revealed }, enabled = enabled) {
+            IconButton(onClick = { revealed = !revealed }, enabled = enabled, shapes = IconButtonDefaults.shapes()) {
                 Icon(
                     imageVector = if (revealed) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                     contentDescription = stringResource(

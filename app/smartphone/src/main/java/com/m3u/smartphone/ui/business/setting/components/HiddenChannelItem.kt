@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.business.setting.components
 
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.foundation.layout.Column
@@ -130,6 +131,7 @@ private fun ShowButton(
             .semantics {
                 this.contentDescription = contentDescription
             },
+        shapes = ButtonDefaults.shapes(),
     ) {
         Text(label)
     }

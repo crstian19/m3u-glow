@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.Button
@@ -101,7 +102,8 @@ internal fun PrepareContent(
                 modifier = Modifier
                     .padding(top = 4.dp)
                     .widthIn(min = 120.dp)
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = 48.dp),
+                shapes = ButtonDefaults.shapes(),
             ) {
                 Text(
                     when {

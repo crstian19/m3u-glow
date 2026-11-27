@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.material.components
 
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.AddToHomeScreen
@@ -243,7 +244,8 @@ private fun RowScope.ForyouScreenMediaSheetHeaderImpl(
             }
 
             IconButton(
-                onClick = { onPlaylistConfiguration(playlist) }
+                onClick = { onPlaylistConfiguration(playlist) },
+                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Edit,

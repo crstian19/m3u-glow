@@ -44,6 +44,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarState
@@ -507,6 +508,7 @@ private fun AppContent(
                                 searchBarState.animateToCollapsed()
                             }
                         },
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
                             Icons.AutoMirrored.Default.ArrowBack,
@@ -535,7 +537,7 @@ private fun AppContent(
                 },
                 navigationIcon = {
                     Metadata.fob?.let { backAction ->
-                        IconButton(onClick = backAction.onClick) {
+                        IconButton(onClick = backAction.onClick, shapes = IconButtonDefaults.shapes()) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(
@@ -550,6 +552,7 @@ private fun AppContent(
                         IconButton(
                             onClick = action.onClick,
                             enabled = action.enabled,
+                            shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
                                 imageVector = action.icon,
@@ -571,6 +574,7 @@ private fun AppContent(
                         IconButton(
                             onClick = action.onClick,
                             enabled = action.enabled,
+                            shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
                                 imageVector = action.icon,

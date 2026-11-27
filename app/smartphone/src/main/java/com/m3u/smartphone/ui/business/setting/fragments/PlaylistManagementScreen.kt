@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.business.setting.fragments
 
+import androidx.compose.material3.ButtonDefaults
 import com.m3u.smartphone.ui.material.components.ListSegment
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.foundation.clickable
@@ -561,6 +562,7 @@ private fun PlaylistSubscriptionStatusCard(
                             modifier = Modifier.testTag(
                                 "playlist-subscription-retry"
                             ),
+                            shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(stringResource(string.ui_action_retry))
                         }
@@ -574,6 +576,7 @@ private fun PlaylistSubscriptionStatusCard(
                             "playlist-subscription-dismiss"
                         }
                     ),
+                    shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(
                         stringResource(
@@ -837,12 +840,13 @@ internal fun EpgSourceListScreen(
                     },
                     modifier = Modifier.testTag("playlist-delete-epg-confirm"),
                     enabled = enabled,
+                    shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(string.ui_action_delete_epg))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDeletion = null }) {
+                TextButton(onClick = { pendingDeletion = null }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(android.R.string.cancel))
                 }
             },

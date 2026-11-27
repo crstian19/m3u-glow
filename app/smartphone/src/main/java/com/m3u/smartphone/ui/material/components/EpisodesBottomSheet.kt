@@ -1,6 +1,7 @@
 package com.m3u.smartphone.ui.material.components
 
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.SegmentedListItem
 import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
@@ -87,7 +88,8 @@ fun EpisodesBottomSheet(
 
                     else -> {
                         IconButton(
-                            onClick = onRefresh
+                            onClick = onRefresh,
+                            shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Refresh,

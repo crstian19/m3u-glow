@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.business.setting.components
 
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.foundation.layout.Column
@@ -119,6 +120,7 @@ private fun DeleteButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.size(48.dp),
+        shapes = IconButtonDefaults.shapes(),
     ) {
         Icon(
             imageVector = Icons.Rounded.Delete,
