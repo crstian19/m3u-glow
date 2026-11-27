@@ -31,6 +31,10 @@ interface PlaylistRepository {
         callback: (count: Int) -> Unit = {}
     )
 
+    /**
+     * Imports an Xtream account and returns the URLs of the playlists it saved. They use the
+     * protocol and port the server reports, so they can differ from [basicUrl].
+     */
     suspend fun xtreamOrThrow(
         title: String,
         basicUrl: String,
@@ -38,7 +42,7 @@ interface PlaylistRepository {
         password: String,
         type: String?,
         callback: (count: Int) -> Unit = {}
-    )
+    ): List<String>
 
     suspend fun insertEpgAsPlaylist(title: String, epg: String)
 

@@ -49,12 +49,16 @@ class InsecureTlsHosts internal constructor(
      * Skips certificate checks for the hosts of [urls] while [block] runs. A new playlist is
      * downloaded before it is saved, so its own switch cannot cover that first download;
      * [block] must save the switch on the playlist before it returns.
+     *
+     * The saved switch is read back before the exception ends: the database observer catches
+     * up a moment later, and work started by the import (a guide on the same server) could
+     * otherwise hit the host in between and fail the check.
      */
     suspend fun <T> allowingWhile(urls: List<String>, block: suspend () -> T): T {
         val added = urls.mapNotNull { it.toHttpUrlOrNull()?.host?.lowercase() }.distinct()
         added.forEach { host -> pending.merge(host, 1, Int::plus) }
         try {
-            return block()
+            return block().also { hosts = insecureTlsHosts(load()) }
         } finally {
             added.forEach { host ->
                 pending.computeIfPresent(host) { _, count -> (count - 1).takeIf { it > 0 } }

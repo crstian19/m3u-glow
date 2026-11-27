@@ -351,7 +351,7 @@ internal class PlaylistRepositoryImpl @Inject constructor(
         password: String,
         type: String?,
         callback: (count: Int) -> Unit
-    ): Unit = PlaylistDataMaintenanceCoordinator.withExclusive {
+    ): List<String> = PlaylistDataMaintenanceCoordinator.withExclusive {
         val input = XtreamInput(basicUrl, username, password, type)
         val (
             liveCategories,
@@ -384,17 +384,18 @@ internal class PlaylistRepositoryImpl @Inject constructor(
             port = port
         )
 
+        val requiredLives = type == null || type == DataSource.Xtream.TYPE_LIVE
+        val requiredVods = type == null || type == DataSource.Xtream.TYPE_VOD
+        val requiredSeries = type == null || type == DataSource.Xtream.TYPE_SERIES
+        val requiredPlaylistUrls = buildList {
+            if (requiredLives) add(livePlaylistUrl)
+            if (requiredVods) add(vodPlaylistUrl)
+            if (requiredSeries) add(seriesPlaylistUrl)
+        }
+
         extensionContributionRunCoordinator.withPlaylists(
             listOf(livePlaylistUrl, vodPlaylistUrl, seriesPlaylistUrl)
         ) {
-            val requiredLives = type == null || type == DataSource.Xtream.TYPE_LIVE
-            val requiredVods = type == null || type == DataSource.Xtream.TYPE_VOD
-            val requiredSeries = type == null || type == DataSource.Xtream.TYPE_SERIES
-            val requiredPlaylistUrls = buildList {
-                if (requiredLives) add(livePlaylistUrl)
-                if (requiredVods) add(vodPlaylistUrl)
-                if (requiredSeries) add(seriesPlaylistUrl)
-            }
             callback(0)
             val stagedChannels = xtreamParser.parse(input).map { current ->
                 when (current) {
@@ -500,6 +501,7 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                 staging.close()
             }
         }
+        requiredPlaylistUrls
     }
 
     private suspend fun stageChannels(

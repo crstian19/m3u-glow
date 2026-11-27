@@ -109,7 +109,7 @@ class SubscriptionWorker @AssistedInject constructor(
                             Result.failure()
                         } else {
                             var total = 0
-                            withInsecureTlsIfAllowed(hostUrls = listOf(url), playlistUrls = listOf(url)) {
+                            withInsecureTlsIfAllowed(hostUrls = listOf(url)) {
                                 playlistRepository.m3uOrThrow(title, url) { count ->
                                     total = count
                                     val notification = createN10nBuilder()
@@ -119,6 +119,7 @@ class SubscriptionWorker @AssistedInject constructor(
                                         .build()
                                     notificationManager.notify(notificationId, notification)
                                 }
+                                listOf(url)
                             }
 
                             createN10nBuilder()
@@ -195,10 +196,7 @@ class SubscriptionWorker @AssistedInject constructor(
                         try {
                         val type = url?.let { XtreamInput.decodeFromPlaylistUrlOrNull(it)?.type }
                         var total = 0
-                        withInsecureTlsIfAllowed(
-                            hostUrls = listOf(basicUrl),
-                            playlistUrls = xtreamPlaylistUrls(url.orEmpty(), basicUrl, username, password),
-                        ) {
+                        withInsecureTlsIfAllowed(hostUrls = listOf(basicUrl)) {
                             playlistRepository.xtreamOrThrow(
                                 effectiveTitle, basicUrl, username, password, type
                             ) { count ->
@@ -241,13 +239,14 @@ class SubscriptionWorker @AssistedInject constructor(
      */
     private suspend fun withInsecureTlsIfAllowed(
         hostUrls: List<String>,
-        playlistUrls: List<String>,
-        block: suspend () -> Unit,
+        importPlaylists: suspend () -> List<String>,
     ) {
-        if (!allowInsecureTls) return block()
+        if (!allowInsecureTls) {
+            importPlaylists()
+            return
+        }
         insecureTlsHosts.allowingWhile(hostUrls) {
-            block()
-            playlistUrls.forEach { playlistRepository.onUpdatePlaylistAllowInsecureTls(it, true) }
+            importPlaylists().forEach { playlistRepository.onUpdatePlaylistAllowInsecureTls(it, true) }
         }
     }
 
@@ -584,7 +583,10 @@ fun playlistRefreshWorkTag(
 fun playlistWorkTag(url: String): String =
     hashedWorkTag(namespace = "playlist-work", value = url)
 
-/** The playlists an Xtream subscription creates: one per type, or only the type in [url]. */
+/**
+ * The playlists an Xtream subscription is expected to create, used to tag its work. The saved
+ * URLs can differ (the server reports its own protocol and port); xtreamOrThrow returns those.
+ */
 internal fun xtreamPlaylistUrls(
     url: String,
     basicUrl: String,

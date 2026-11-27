@@ -120,6 +120,24 @@ class InsecureTlsTest {
         assertEquals(999, client.fetch(), "the exception ends with the download")
     }
 
+    /**
+     * The import saves the switch inside the window, but the database observer applies it a
+     * moment later. Before this, a guide download on the same server that started in between
+     * failed the check.
+     */
+    @Test
+    fun theSavedSwitchCoversTheHostAsSoonAsTheWindowEnds() = runBlocking {
+        val saved = mutableListOf<Playlist>()
+        val hosts = InsecureTlsHosts { saved.toList() }
+        assertFalse(hosts.allows("provider.example"), "nothing saved yet")
+
+        hosts.allowingWhile(listOf("https://provider.example/list.m3u")) {
+            saved += playlist("https://provider.example/list.m3u", allowInsecureTls = true)
+        }
+
+        assertTrue(hosts.allows("provider.example"))
+    }
+
     @Test
     fun theExceptionEndsEvenWhenTheDownloadFails() = runBlocking {
         val hosts = InsecureTlsHosts { emptyList() }

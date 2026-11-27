@@ -342,6 +342,34 @@ class PlaylistRepositoryProviderRestoreTest {
         }
     }
 
+    /**
+     * The subscription worker turns on "allow invalid certificates" for the playlists the
+     * import saved. It used to rebuild their URLs from the address the user typed, which on a
+     * server that reports https and its own port matched no saved row, so the switch was lost.
+     */
+    @Test
+    fun xtreamImportReturnsTheUrlsItSaved() = runBlocking {
+        withTestRepository(xtreamParser = EmptyHttpsXtreamParser) { database, repository, _ ->
+            val saved = repository.xtreamOrThrow(
+                title = "Provider",
+                basicUrl = "http://provider.example",
+                username = "viewer",
+                password = "secret",
+                type = null,
+                callback = {},
+            )
+
+            assertEquals(3, saved.size)
+            saved.forEach { url ->
+                assertNotNull("$url must be a saved playlist", database.playlistDao().get(url))
+            }
+            val guessed = com.m3u.data.worker.xtreamPlaylistUrls(
+                "", "http://provider.example", "viewer", "secret",
+            )
+            assertTrue(guessed.none { database.playlistDao().get(it) != null })
+        }
+    }
+
     @Test
     fun unsubscribeByContentUriRemovesItsMigratedCanonicalPlaylist() = runBlocking {
         val scheduler = RecordingExtensionContributionScheduler()
@@ -999,6 +1027,23 @@ class PlaylistRepositoryProviderRestoreTest {
         override suspend fun cancel(playlistUrl: String) {
             cancelledPlaylistUrls += playlistUrl
         }
+    }
+
+    private data object EmptyHttpsXtreamParser : XtreamParser {
+        override suspend fun getSeriesInfoOrThrow(
+            input: XtreamInput,
+            seriesId: Int,
+        ): XtreamChannelInfo = error("Not used")
+
+        override fun parse(input: XtreamInput): Flow<XtreamData> = emptyFlow()
+
+        override suspend fun getInfo(input: XtreamInput): XtreamInfo = error("Not used")
+
+        override suspend fun getXtreamOutput(input: XtreamInput): XtreamOutput = XtreamOutput(
+            allowedOutputFormats = listOf("ts"),
+            serverProtocol = "https",
+            port = 8443,
+        )
     }
 
     private data object FailingXtreamParser : XtreamParser {
