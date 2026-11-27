@@ -124,9 +124,16 @@ Done on stacked branches `refactor/coil-3` → `refactor/haze-2` → `refactor/d
       trades it for a random bearer token, every other route and the WebSocket require it,
       the pin is single use and rotates after 5 wrong guesses, CORS is gone.
       Tests: `PairingAuthorityTest`, `TvServerModuleTest`.
+- [x] Rotating the pin did not slow a guesser (same odds every guess), so a LAN device could
+      pair within minutes. After 5 wrong pins every attempt is now refused for 30 s, doubling
+      up to 15 min; a successful pairing resets it. Test: `PairingAuthorityTest`.
 - [ ] Known limits of the LAN protocol: plain HTTP, so a LAN sniffer can read the token and
       Xtream credentials sent to the TV; tokens live in memory (re-pair after the TV app
-      restarts); a LAN device can keep rotating the pin by sending wrong guesses.
+      restarts); a LAN device can keep the TV locked out of pairing by sending wrong pins.
+- [ ] The phone sends the pin to the first `_m3u-server._tcp` service that answers and never
+      checks it is the real TV, so a rogue LAN device can take the pin or receive pushed
+      playlists (Xtream credentials). Fix: the TV proves it knows the pin (HMAC of a phone
+      nonce, or a PAKE), and the phone shows the TV name before sending anything.
 - [x] **TLS verification was off app-wide** (trust-all `X509TrustManager`, any hostname)
       for playlists, Xtream, EPG and playback. Fixed on `fix/tls-verification`: certificates
       are verified by default; a per-playlist "Allow invalid certificates" switch (DB v27,
@@ -139,6 +146,16 @@ Done on stacked branches `refactor/coil-3` → `refactor/haze-2` → `refactor/d
       (`InsecureTlsHosts.allowingWhile`) and saves the flag on the playlists it creates. The
       phone sends `allow_insecure_tls` with `/playlists/subscribe`, which covers the TV.
       Still no TV screen to change it later for an existing playlist.
+- [x] Review fixes on the switch: EPG links from a playlist's `url-tvg` header no longer join
+      the bypass (the header can be forged when the playlist itself is unverified); HTTPS
+      Xtream playlists keep the switch (the worker flagged URLs rebuilt with `http`, not the
+      saved ones); the player reads the switch from the playback it started, not from a
+      lagging flow; plain `rtsp://` no longer gets a TLS socket.
+- [ ] Cancelling a request to an opted-in host does not cancel the inner call
+      `InsecureTlsRouting` makes on the insecure client, and the insecure client follows
+      redirects to other hosts without checks.
+- [ ] `channel_media_info` rows are only removed with their playlist; prune rows whose channel
+      left the playlist after a refresh.
 - [ ] Crash reports: set `crashReportEmail` (Gradle property) or leave them off.
 - [ ] Install an emulator (AVD) and run the androidTest suites at least once, including
       `SubscriptionWorkerSchedulingTest`.
