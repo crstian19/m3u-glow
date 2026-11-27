@@ -309,17 +309,21 @@ class SubscriptionWorker @AssistedInject constructor(
         )
             .build()
     }
+    /** Runs this subscription again with the same input (see [SubscriptionRetryReceiver]). */
     private val retryAction: Notification.Action by lazy {
+        val intent = Intent(context, SubscriptionRetryReceiver::class.java)
+            .putExtras(retryExtras(inputData.keyValueMap))
+            .putExtra(SubscriptionRetryReceiver.EXTRA_NOTIFICATION_ID, notificationId)
         Notification.Action.Builder(
             Icon.createWithResource(
                 context,
                 R.drawable.round_refresh_24
             ),
             findRetryActionTitle(),
-            PendingIntent.getForegroundService(
+            PendingIntent.getBroadcast(
                 context,
-                1234,
-                Intent(),
+                notificationId,
+                intent,
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
         )
@@ -327,6 +331,53 @@ class SubscriptionWorker @AssistedInject constructor(
     }
 
     companion object {
+        /** Enqueues [request] again through the same builder, so it keeps its unique work name. */
+        internal fun retry(workManager: WorkManager, request: RetryRequest): UUID? =
+            when (request.source) {
+                DataSource.M3U -> m3u(
+                    workManager = workManager,
+                    title = request.title ?: return null,
+                    url = request.url ?: return null,
+                    requireExistingPlaylist = request.requireExistingPlaylist,
+                    allowInsecureTls = request.allowInsecureTls,
+                )
+                DataSource.Xtream -> xtream(
+                    workManager = workManager,
+                    title = request.title ?: return null,
+                    url = request.url.orEmpty(),
+                    basicUrl = request.basicUrl ?: return null,
+                    username = request.username ?: return null,
+                    password = request.password ?: return null,
+                    requireExistingPlaylist = request.requireExistingPlaylist,
+                    allowInsecureTls = request.allowInsecureTls,
+                )
+                DataSource.EPG -> epg(
+                    workManager = workManager,
+                    playlistUrl = request.epgPlaylistUrl ?: return null,
+                    ignoreCache = request.epgIgnoreCache,
+                )
+                else -> null
+            }
+
+        /** Reads a request back from the extras of the retry intent; null if it is not one. */
+        internal fun retryRequestOf(values: Map<String, Any?>): RetryRequest? {
+            val source = (values[INPUT_STRING_DATA_SOURCE_VALUE] as? String)
+                ?.let { DataSource.ofOrNull(it) } ?: return null
+            return RetryRequest(
+                source = source,
+                title = values[INPUT_STRING_TITLE] as? String,
+                url = values[INPUT_STRING_URL] as? String,
+                basicUrl = values[INPUT_STRING_BASIC_URL] as? String,
+                username = values[INPUT_STRING_USERNAME] as? String,
+                password = values[INPUT_STRING_PASSWORD] as? String,
+                epgPlaylistUrl = values[INPUT_STRING_EPG_PLAYLIST_URL] as? String,
+                epgIgnoreCache = values[INPUT_BOOLEAN_EPG_IGNORE_CACHE] as? Boolean ?: false,
+                requireExistingPlaylist =
+                    values[INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST] as? Boolean ?: false,
+                allowInsecureTls = values[INPUT_BOOLEAN_ALLOW_INSECURE_TLS] as? Boolean ?: false,
+            )
+        }
+
         private const val CHANNEL_ID = "subscribe_channel"
         private const val INPUT_STRING_TITLE = "title"
         private const val INPUT_STRING_URL = "url"
@@ -552,3 +603,27 @@ internal fun xtreamPlaylistUrls(
     )
     return types.map { type -> XtreamInput.encodeToPlaylistUrl(xtreamInput.copy(type = type)) }
 }
+
+internal data class RetryRequest(
+    val source: DataSource,
+    val title: String?,
+    val url: String?,
+    val basicUrl: String?,
+    val username: String?,
+    val password: String?,
+    val epgPlaylistUrl: String?,
+    val epgIgnoreCache: Boolean,
+    val requireExistingPlaylist: Boolean,
+    val allowInsecureTls: Boolean,
+)
+
+/** Worker input as intent extras; only the String and Boolean values the worker uses. */
+internal fun retryExtras(values: Map<String, Any?>): android.os.Bundle =
+    android.os.Bundle().apply {
+        values.forEach { (key, value) ->
+            when (value) {
+                is String -> putString(key, value)
+                is Boolean -> putBoolean(key, value)
+            }
+        }
+    }
