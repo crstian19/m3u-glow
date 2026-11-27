@@ -1,8 +1,10 @@
 package com.m3u.smartphone.ui.material.components
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.SegmentedListItem
 import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -18,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -115,7 +116,7 @@ fun EpisodesBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                verticalArrangement = Arrangement.spacedBy(spacing.small)
+                verticalArrangement = SegmentedListArrangement,
             ) {
                 if (loading) {
                     stickyHeader {
@@ -127,9 +128,10 @@ fun EpisodesBottomSheet(
                 item { Spacer(modifier = Modifier.height(spacing.small)) }
                 when (episodes) {
                     is Resource.Success -> {
-                        items(episodes.data) { episode ->
+                        itemsIndexed(episodes.data) { index, episode ->
                             XtreamEpisodeItem(
                                 episode = episode,
+                                segment = ListSegment(index, episodes.data.size),
                                 onClick = { onEpisodeClick(episode) },
                                 modifier = Modifier.padding(horizontal = spacing.medium)
                             )
@@ -148,45 +150,45 @@ fun EpisodesBottomSheet(
 @Composable
 private fun XtreamEpisodeItem(
     episode: XtreamEpisodeInfo,
+    segment: ListSegment,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val spacing = LocalSpacing.current
-    OutlinedCard(
-        shape = AbsoluteSmoothCornerShape(spacing.medium, 65),
-        modifier = modifier
-    ) {
-        ListItem(
-            trailingContent = {
-                Box(
-                    modifier = Modifier
-                        .clip(AbsoluteSmoothCornerShape(spacing.medium, 65))
-                        .background(MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        text = episode.episodeNum.toString(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(
-                            start = spacing.small,
-                            end = spacing.small,
-                            bottom = 2.dp,
-                        ),
-                        softWrap = false,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            },
-            headlineContent = {
+    SegmentedListItem(
+        onClick = onClick,
+        shapes = ListItemDefaults.segmentedShapes(index = segment.index, count = segment.count),
+        colors = ListItemDefaults.segmentedColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ),
+        leadingContent = {
+            Box(
+                modifier = Modifier
+                    .clip(AbsoluteSmoothCornerShape(spacing.medium, 65))
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center
+            ) {
                 Text(
-                    text = episode.title.orEmpty(),
-                    style = MaterialTheme.typography.bodyMedium
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    text = episode.episodeNum.toString(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(
+                        start = spacing.small,
+                        end = spacing.small,
+                        bottom = 2.dp,
+                    ),
+                    softWrap = false,
+                    textAlign = TextAlign.Center
                 )
-            },
-            modifier = Modifier.clickable { onClick() }
+            }
+        },
+        modifier = modifier,
+    ) {
+        Text(
+            text = episode.title.orEmpty(),
+            style = MaterialTheme.typography.bodyMedium
         )
     }
 }
