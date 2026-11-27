@@ -14,6 +14,8 @@ class SettingProperties(
     val uriState: MutableState<Uri> = mutableStateOf(Uri.EMPTY),
     val localStorageState: MutableState<Boolean> = mutableStateOf(false),
     val forTvState: MutableState<Boolean> = mutableStateOf(false),
+    /** Skip certificate checks for this playlist's server (self-signed certificates). */
+    val allowInsecureTlsState: MutableState<Boolean> = mutableStateOf(false),
     val basicUrlState: MutableState<String> = playlistInputState(PlaylistInputKind.BASE_URL),
     val usernameState: MutableState<String> = playlistInputState(PlaylistInputKind.USERNAME),
     val passwordState: MutableState<String> = playlistInputState(PlaylistInputKind.PASSWORD),

@@ -12,6 +12,9 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 
 class InsecureTlsTest {
     private val server = MockWebServer()
@@ -30,8 +33,11 @@ class InsecureTlsTest {
     @AfterTest
     fun tearDown() = server.close()
 
-    private fun client(vararg playlists: Playlist): OkHttpClient = ApiModule.provideOkhttpClient(
-        insecureTlsHosts = InsecureTlsHosts { playlists.toList() },
+    private fun client(vararg playlists: Playlist): OkHttpClient =
+        client(InsecureTlsHosts { playlists.toList() })
+
+    private fun client(hosts: InsecureTlsHosts): OkHttpClient = ApiModule.provideOkhttpClient(
+        insecureTlsHosts = hosts,
         insecureClient = ApiModule.provideInsecureOkhttpClient(),
     )
 
@@ -79,5 +85,44 @@ class InsecureTlsTest {
             )
         )
         assertEquals(setOf("provider.example", "epg.example"), hosts)
+    }
+
+    /**
+     * A new playlist is downloaded before it is saved, so its switch is not in the database
+     * yet. Before this, a playlist on a self-signed server could not be added at all.
+     */
+    @Test
+    fun aNewPlaylistIsDownloadedWithTheSwitchBeforeItIsSaved() = runBlocking {
+        val hosts = InsecureTlsHosts { emptyList() }
+        val client = client(hosts)
+        val url = server.url("/playlist.m3u").toString()
+
+        assertEquals(999, client.fetch())
+        val inside = hosts.allowingWhile(listOf(url)) { client.fetch() }
+        assertEquals(200, inside)
+        assertEquals(999, client.fetch(), "the exception ends with the download")
+    }
+
+    @Test
+    fun theExceptionEndsEvenWhenTheDownloadFails() = runBlocking {
+        val hosts = InsecureTlsHosts { emptyList() }
+        runCatching {
+            hosts.allowingWhile(listOf("https://provider.example/list.m3u")) {
+                assertTrue(hosts.allows("provider.example"))
+                error("download failed")
+            }
+        }
+        assertFalse(hosts.allows("provider.example"))
+    }
+
+    @Test
+    fun overlappingDownloadsOfTheSameHostKeepTheExceptionUntilTheLastEnds() = runBlocking {
+        val hosts = InsecureTlsHosts { emptyList() }
+        val url = "https://provider.example/live"
+        hosts.allowingWhile(listOf(url)) {
+            hosts.allowingWhile(listOf("$url/vod")) {}
+            assertTrue(hosts.allows("PROVIDER.example"))
+        }
+        assertFalse(hosts.allows("provider.example"))
     }
 }

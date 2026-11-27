@@ -1,5 +1,6 @@
 package com.m3u.data.worker
 
+import com.m3u.data.api.InsecureTlsHosts
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -45,6 +46,7 @@ class SubscriptionWorker @AssistedInject constructor(
     private val programmeRepository: ProgrammeRepository,
     private val notificationManager: NotificationManager,
     private val workManager: WorkManager,
+    private val insecureTlsHosts: InsecureTlsHosts,
 ) : CoroutineWorker(context, params) {
     private val dataSource = inputData
         .getString(INPUT_STRING_DATA_SOURCE_VALUE)
@@ -59,6 +61,7 @@ class SubscriptionWorker @AssistedInject constructor(
     private val epgIgnoreCache = inputData.getBoolean(INPUT_BOOLEAN_EPG_IGNORE_CACHE, false)
     private val requireExistingPlaylist =
         inputData.getBoolean(INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST, false)
+    private val allowInsecureTls = inputData.getBoolean(INPUT_BOOLEAN_ALLOW_INSECURE_TLS, false)
     private val notificationId: Int by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         ATOMIC_NOTIFICATION_ID.incrementAndGet()
     }
@@ -106,14 +109,16 @@ class SubscriptionWorker @AssistedInject constructor(
                             Result.failure()
                         } else {
                             var total = 0
-                            playlistRepository.m3uOrThrow(title, url) { count ->
-                                total = count
-                                val notification = createN10nBuilder()
-                                    .setContentText(findChannelProgressContentText(count))
-                                    .setActions(cancelAction)
-                                    .setOngoing(true)
-                                    .build()
-                                notificationManager.notify(notificationId, notification)
+                            withInsecureTlsIfAllowed(hostUrls = listOf(url), playlistUrls = listOf(url)) {
+                                playlistRepository.m3uOrThrow(title, url) { count ->
+                                    total = count
+                                    val notification = createN10nBuilder()
+                                        .setContentText(findChannelProgressContentText(count))
+                                        .setActions(cancelAction)
+                                        .setOngoing(true)
+                                        .build()
+                                    notificationManager.notify(notificationId, notification)
+                                }
                             }
 
                             createN10nBuilder()
@@ -190,15 +195,20 @@ class SubscriptionWorker @AssistedInject constructor(
                         try {
                         val type = url?.let { XtreamInput.decodeFromPlaylistUrlOrNull(it)?.type }
                         var total = 0
-                        playlistRepository.xtreamOrThrow(
-                            effectiveTitle, basicUrl, username, password, type
-                        ) { count ->
-                            total = count
-                            val notification = createN10nBuilder()
-                                .setContentText(findChannelProgressContentText(count))
-                                .setActions(cancelAction)
-                                .build()
-                            notificationManager.notify(notificationId, notification)
+                        withInsecureTlsIfAllowed(
+                            hostUrls = listOf(basicUrl),
+                            playlistUrls = xtreamPlaylistUrls(url.orEmpty(), basicUrl, username, password),
+                        ) {
+                            playlistRepository.xtreamOrThrow(
+                                effectiveTitle, basicUrl, username, password, type
+                            ) { count ->
+                                total = count
+                                val notification = createN10nBuilder()
+                                    .setContentText(findChannelProgressContentText(count))
+                                    .setActions(cancelAction)
+                                    .build()
+                                notificationManager.notify(notificationId, notification)
+                            }
                         }
                         createN10nBuilder()
                             .setContentText(findCompleteContentText(total))
@@ -222,6 +232,22 @@ class SubscriptionWorker @AssistedInject constructor(
                 // do nothing
                 Result.failure()
             }
+        }
+    }
+
+    /**
+     * With "allow invalid certificates" on, the first download of a new playlist skips the
+     * certificate check for its host, and the playlists it creates keep the switch on.
+     */
+    private suspend fun withInsecureTlsIfAllowed(
+        hostUrls: List<String>,
+        playlistUrls: List<String>,
+        block: suspend () -> Unit,
+    ) {
+        if (!allowInsecureTls) return block()
+        insecureTlsHosts.allowingWhile(hostUrls) {
+            block()
+            playlistUrls.forEach { playlistRepository.onUpdatePlaylistAllowInsecureTls(it, true) }
         }
     }
 
@@ -306,6 +332,7 @@ class SubscriptionWorker @AssistedInject constructor(
         private const val INPUT_STRING_URL = "url"
         private const val INPUT_STRING_EPG_PLAYLIST_URL = "epg"
         private const val INPUT_BOOLEAN_EPG_IGNORE_CACHE = "ignore_cache"
+        private const val INPUT_BOOLEAN_ALLOW_INSECURE_TLS = "allow-insecure-tls"
         private const val INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST =
             "require-existing-playlist"
         private const val INPUT_STRING_BASIC_URL = "basic_url"
@@ -320,6 +347,7 @@ class SubscriptionWorker @AssistedInject constructor(
             url: String,
             requireExistingPlaylist: Boolean = false,
             policy: ExistingWorkPolicy = ExistingWorkPolicy.REPLACE,
+            allowInsecureTls: Boolean = false,
         ): UUID {
             val uri = Uri.parse(url)
             val localSource = url.isLocalM3uSource()
@@ -331,6 +359,7 @@ class SubscriptionWorker @AssistedInject constructor(
                         INPUT_STRING_TITLE to title,
                         INPUT_STRING_URL to url,
                         INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST to requireExistingPlaylist,
+                        INPUT_BOOLEAN_ALLOW_INSECURE_TLS to allowInsecureTls,
                         INPUT_STRING_DATA_SOURCE_VALUE to DataSource.M3U.value
                     )
                 )
@@ -418,6 +447,7 @@ class SubscriptionWorker @AssistedInject constructor(
             password: String,
             requireExistingPlaylist: Boolean = false,
             policy: ExistingWorkPolicy = ExistingWorkPolicy.REPLACE,
+            allowInsecureTls: Boolean = false,
         ): UUID {
             val workTag = hashedWorkTag(
                 namespace = "subscription-xtream",
@@ -432,6 +462,7 @@ class SubscriptionWorker @AssistedInject constructor(
                         INPUT_STRING_USERNAME to username,
                         INPUT_STRING_PASSWORD to password,
                         INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST to requireExistingPlaylist,
+                        INPUT_BOOLEAN_ALLOW_INSECURE_TLS to allowInsecureTls,
                         INPUT_STRING_DATA_SOURCE_VALUE to DataSource.Xtream.value
                     )
                 )
@@ -442,29 +473,7 @@ class SubscriptionWorker @AssistedInject constructor(
                         addTag(xtreamPlaylistWorkTag(url))
                         addTag(playlistWorkTag(url))
                     }
-                    val xtreamInput = XtreamInput.decodeFromPlaylistUrlOrNull(url) ?: XtreamInput(
-                        basicUrl = basicUrl,
-                        username = username,
-                        password = password
-                    )
-                    val type = xtreamInput.type
-                    val playlistUrls = if (type == null) {
-                        listOf(
-                            DataSource.Xtream.TYPE_LIVE,
-                            DataSource.Xtream.TYPE_SERIES,
-                            DataSource.Xtream.TYPE_VOD,
-                        ).map { playlistType ->
-                            XtreamInput.encodeToPlaylistUrl(
-                                xtreamInput.copy(type = playlistType)
-                            )
-                        }
-                    } else {
-                        listOf(
-                            XtreamInput.encodeToPlaylistUrl(
-                                xtreamInput.copy(type = type)
-                            )
-                        )
-                    }
+                    val playlistUrls = xtreamPlaylistUrls(url, basicUrl, username, password)
                     playlistUrls.forEach { playlistUrl ->
                         addTag(xtreamPlaylistWorkTag(playlistUrl))
                         addTag(playlistWorkTag(playlistUrl))
@@ -523,3 +532,23 @@ fun playlistRefreshWorkTag(
 
 fun playlistWorkTag(url: String): String =
     hashedWorkTag(namespace = "playlist-work", value = url)
+
+/** The playlists an Xtream subscription creates: one per type, or only the type in [url]. */
+internal fun xtreamPlaylistUrls(
+    url: String,
+    basicUrl: String,
+    username: String,
+    password: String,
+): List<String> {
+    val xtreamInput = XtreamInput.decodeFromPlaylistUrlOrNull(url) ?: XtreamInput(
+        basicUrl = basicUrl,
+        username = username,
+        password = password
+    )
+    val types = xtreamInput.type?.let(::listOf) ?: listOf(
+        DataSource.Xtream.TYPE_LIVE,
+        DataSource.Xtream.TYPE_SERIES,
+        DataSource.Xtream.TYPE_VOD,
+    )
+    return types.map { type -> XtreamInput.encodeToPlaylistUrl(xtreamInput.copy(type = type)) }
+}

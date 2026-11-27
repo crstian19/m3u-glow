@@ -37,6 +37,7 @@ data class Playlists @Inject constructor(
                 val basicUrl = call.queryParameters["address"]
                 val username = call.queryParameters["username"]
                 val password = call.queryParameters["password"]
+                val allowInsecureTls = call.queryParameters["allow_insecure_tls"].toBoolean()
 
                 when (dataSource) {
                     DataSource.M3U -> {
@@ -44,7 +45,12 @@ data class Playlists @Inject constructor(
                             call.respond(DefRep(false, "Both title and url are required."))
                             return@post
                         }
-                        SubscriptionWorker.m3u(workManager, title, url)
+                        SubscriptionWorker.m3u(
+                            workManager = workManager,
+                            title = title,
+                            url = url,
+                            allowInsecureTls = allowInsecureTls,
+                        )
                     }
 
                     DataSource.Xtream -> {
@@ -58,7 +64,8 @@ data class Playlists @Inject constructor(
                             url = url,
                             basicUrl = basicUrl.orEmpty(),
                             username = username.orEmpty(),
-                            password = password.orEmpty()
+                            password = password.orEmpty(),
+                            allowInsecureTls = allowInsecureTls,
                         )
                     }
 

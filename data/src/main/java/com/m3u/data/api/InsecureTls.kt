@@ -13,6 +13,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Response
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -34,9 +35,31 @@ class InsecureTlsHosts internal constructor(
     @Volatile
     private var hosts: Set<String>? = null
 
+    /** Hosts of playlists being added with the switch on; they are not in the database yet. */
+    private val pending = ConcurrentHashMap<String, Int>()
+
     fun allows(host: String): Boolean {
+        val lowercase = host.lowercase()
+        if (pending.containsKey(lowercase)) return true
         val current = hosts ?: runBlocking { insecureTlsHosts(load()) }.also { hosts = it }
-        return host.lowercase() in current
+        return lowercase in current
+    }
+
+    /**
+     * Skips certificate checks for the hosts of [urls] while [block] runs. A new playlist is
+     * downloaded before it is saved, so its own switch cannot cover that first download;
+     * [block] must save the switch on the playlist before it returns.
+     */
+    suspend fun <T> allowingWhile(urls: List<String>, block: suspend () -> T): T {
+        val added = urls.mapNotNull { it.toHttpUrlOrNull()?.host?.lowercase() }.distinct()
+        added.forEach { host -> pending.merge(host, 1, Int::plus) }
+        try {
+            return block()
+        } finally {
+            added.forEach { host ->
+                pending.computeIfPresent(host) { _, count -> (count - 1).takeIf { it > 0 } }
+            }
+        }
     }
 }
 

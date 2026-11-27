@@ -906,6 +906,7 @@ class SettingViewModel @Inject constructor(
         val selected = properties.selectedState.value
         val localStorage = properties.localStorageState.value
         val forTv = properties.forTvState.value
+        val allowInsecureTls = properties.allowInsecureTlsState.value
         properties.titleState.value = title
         properties.urlState.value = url
         properties.basicUrlState.value = inputBasicUrl
@@ -955,7 +956,8 @@ class SettingViewModel @Inject constructor(
                 basicUrl = basicUrl,
                 username = username,
                 password = password,
-                epg = epg
+                epg = epg,
+                allowInsecureTls = allowInsecureTls,
             )
             return
         }
@@ -989,6 +991,7 @@ class SettingViewModel @Inject constructor(
                             workManager = workManager,
                             title = title,
                             url = m3uUrlOrUri,
+                            allowInsecureTls = allowInsecureTls && !localStorage,
                         )
                     }.getOrElse {
                         messager.emit(SettingMessage.PlaylistOperationFailed)
@@ -1048,6 +1051,7 @@ class SettingViewModel @Inject constructor(
                             basicUrl = basicUrl,
                             username = username,
                             password = password,
+                            allowInsecureTls = allowInsecureTls,
                         )
                     }.getOrElse {
                         messager.emit(SettingMessage.PlaylistOperationFailed)
@@ -1192,7 +1196,8 @@ class SettingViewModel @Inject constructor(
         basicUrl: String,
         username: String,
         password: String,
-        epg: String
+        epg: String,
+        allowInsecureTls: Boolean,
     ) {
         if (tvRepository.connected.value == null) {
             messager.emit(SettingMessage.RemoteTvNotConnected)
@@ -1248,7 +1253,8 @@ class SettingViewModel @Inject constructor(
                     username = username,
                     password = password,
                     epg = epg.ifBlank { null },
-                    dataSource = selected
+                    dataSource = selected,
+                    allowInsecureTls = allowInsecureTls && selected != DataSource.EPG,
                 )
             }.getOrNull()
             if (result?.result == true) {
@@ -1348,6 +1354,7 @@ class SettingViewModel @Inject constructor(
             passwordState.value = ""
             epgState.value = ""
             xtreamPlaylistTypeState.value = null
+            allowInsecureTlsState.value = false
         }
         _providerSubscriptionForm.value = _providerSubscriptionForm.value?.let { form ->
             val descriptor = currentSubscriptionProviders().firstOrNull { provider ->

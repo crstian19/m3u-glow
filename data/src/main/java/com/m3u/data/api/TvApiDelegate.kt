@@ -42,7 +42,8 @@ interface TvApi {
         @Query("username") username: String,
         @Query("password") password: String,
         @Query("epg") epg: String?,
-        @Query("data_source") dataSource: DataSource
+        @Query("data_source") dataSource: DataSource,
+        @Query("allow_insecure_tls") allowInsecureTls: Boolean,
     ): DefRep?
 
     @POST("/remotes/{direction}")
@@ -145,8 +146,11 @@ class TvApiDelegate @Inject constructor(
         username: String,
         password: String,
         epg: String?,
-        dataSource: DataSource
-    ): DefRep? = requireApi().subscribe(title, url, basicUrl, username, password, epg, dataSource)
+        dataSource: DataSource,
+        allowInsecureTls: Boolean,
+    ): DefRep? = requireApi().subscribe(
+        title, url, basicUrl, username, password, epg, dataSource, allowInsecureTls
+    )
 
     override suspend fun remoteDirection(remoteDirectionValue: Int): DefRep? =
         requireApi().remoteDirection(remoteDirectionValue)

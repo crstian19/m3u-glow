@@ -104,6 +104,7 @@ import com.m3u.extension.api.ExtensionSettingType
 import com.m3u.i18n.R.string
 import com.m3u.smartphone.benchmark.DebugBenchmarkSettings
 import com.m3u.smartphone.ui.business.setting.components.LocalStorageButton
+import com.m3u.smartphone.ui.business.configuration.components.AllowInsecureTlsSwitch
 import com.m3u.smartphone.ui.business.setting.components.LocalStorageSwitch
 import com.m3u.smartphone.ui.business.setting.components.RemoteControlSubscribeSwitch
 import com.m3u.smartphone.ui.common.helper.LocalHelper
@@ -251,6 +252,8 @@ internal fun SubscriptionEditorScreen(
     val showsLocalStorageOption = editorSource == DataSource.M3U
     val showsRemoteTvOption =
         remoteControl && editorSource in REMOTE_TV_SUBSCRIPTION_SOURCES
+    val showsInsecureTlsOption = editorSource == DataSource.Xtream ||
+        (editorSource == DataSource.M3U && !properties.localStorageState.value)
     val localFileReady =
         !properties.localStorageState.value || properties.uriState.value != Uri.EMPTY
     val editorInputReady = properties.titleState.value.isNotBlank() && when (editorSource) {
@@ -380,7 +383,7 @@ internal fun SubscriptionEditorScreen(
             }
         }
 
-        if (showsLocalStorageOption || showsRemoteTvOption) {
+        if (showsLocalStorageOption || showsRemoteTvOption || showsInsecureTlsOption) {
             item(key = "options") {
                 SubscriptionEditorPageContent {
                     SubscriptionEditorSection {
@@ -391,6 +394,16 @@ internal fun SubscriptionEditorScreen(
                                     onChanged = { properties.localStorageState.value = it },
                                     enabled = !properties.forTvState.value &&
                                         !operationInProgress,
+                                )
+                            }
+                            if (showsInsecureTlsOption) {
+                                AllowInsecureTlsSwitch(
+                                    checked = properties.allowInsecureTlsState.value,
+                                    onCheckedChange = {
+                                        properties.allowInsecureTlsState.value = it
+                                    },
+                                    enabled = !operationInProgress,
+                                    testTag = "subscription-allow-insecure-tls",
                                 )
                             }
                             if (showsRemoteTvOption) {

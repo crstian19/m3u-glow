@@ -28,10 +28,13 @@ internal fun AllowInsecureTlsSwitch(
     onCheckedChange: (Boolean) -> Unit,
     segment: ListSegment = ListSegment(0, 1),
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    testTag: String = "playlist-configuration-allow-insecure-tls",
 ) {
     SegmentedListItem(
         checked = checked,
         onCheckedChange = onCheckedChange,
+        enabled = enabled,
         shapes = ListItemDefaults.segmentedShapes(index = segment.index, count = segment.count),
         content = {
             Text(text = stringResource(R.string.feat_playlist_configuration_allow_insecure_tls))
@@ -62,6 +65,6 @@ internal fun AllowInsecureTlsSwitch(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .testTag("playlist-configuration-allow-insecure-tls"),
+            .testTag(testTag),
     )
 }
