@@ -1,5 +1,8 @@
 package com.m3u.tv
 
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import com.m3u.data.database.model.ChannelMediaInfo
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -108,6 +111,11 @@ class TvHomeViewModel @Inject constructor(
     val isPlaying: StateFlow<Boolean> = playerManager.isPlaying
     val playbackState: StateFlow<Int> = playerManager.playbackState
     val remoteControlCode: StateFlow<Int?> = tvRepository.broadcastCodeOnTv
+
+    /** Codec and height last seen per (playlist url, channel url), for the channel badges. */
+    val mediaInfo: StateFlow<Map<Pair<String, String>, ChannelMediaInfo>> = channelRepository
+        .observeMediaInfo()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
     val remoteDirections = dPadReactionService.incoming
     private var loadChannelsJob: Job? = null
     private var providerDiscoveryJob: Job? = null

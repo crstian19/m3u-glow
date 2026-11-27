@@ -1,5 +1,8 @@
 package com.m3u.tv
 
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.m3u.data.database.model.channelCodecBadge
+import com.m3u.data.database.model.ChannelMediaInfo
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -463,6 +466,10 @@ fun ChannelCard(
     onFocused: () -> Unit = {},
     compact: Boolean = false
 ) {
+    val mediaInfo = LocalChannelMediaInfo.current[channel.playlistUrl to channel.url]
+    val codecBadge = remember(mediaInfo, channel.title, channel.url) {
+        channelCodecBadge(mediaInfo, channel.title, channel.url)
+    }
     FocusFrame(
         onClick = onPlay,
         modifier = modifier,
@@ -488,6 +495,7 @@ fun ChannelCard(
                             .fillMaxSize()
                             .clip(RoundedCornerShape(8.dp))
                     )
+                    codecBadge?.let { TvCodecBadge(it, Modifier.align(Alignment.TopStart).padding(4.dp)) }
                 }
                 Box(
                     contentAlignment = Alignment.CenterStart,
@@ -519,6 +527,7 @@ fun ChannelCard(
                             .aspectRatio(2f / 3f)
                             .clip(RoundedCornerShape(8.dp))
                     )
+                    codecBadge?.let { TvCodecBadge(it, Modifier.align(Alignment.TopStart).padding(6.dp)) }
                 }
                 Text(
                     text = channel.title.title(),
@@ -678,6 +687,27 @@ fun PosterArt(
             )
         }
     }
+}
+
+/** Codec and height last seen per (playlist url, channel url). */
+val LocalChannelMediaInfo =
+    staticCompositionLocalOf<Map<Pair<String, String>, ChannelMediaInfo>> { emptyMap() }
+
+/** "HEVC 1080p" over the top corner of a channel poster. */
+@Composable
+fun TvCodecBadge(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        color = TvColors.OnFocus,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        fontFamily = TvFonts.Body,
+        maxLines = 1,
+        modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(TvColors.Focus)
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+    )
 }
 
 @Composable
