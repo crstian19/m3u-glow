@@ -1,5 +1,11 @@
 package com.m3u.smartphone.ui.business.configuration.components
 
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.runtime.remember
+import java.util.TimeZone
+import java.util.Locale
+import java.util.Date
+import java.text.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -52,7 +58,7 @@ internal fun XtreamPanel(
     Surface(
         modifier = modifier.testTag("playlist-configuration-xtream"),
         shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         when (info) {
             Resource.Loading -> {
@@ -141,7 +147,10 @@ private fun XtreamAccountContent(
         .safeDisplayText()
         .takeIf(String::isNotBlank)
         ?: stringResource(DataSource.Xtream.resId)
-    val createdAt = userInfo.createdAt.toDisplayInstant()
+    val locale = LocalLocale.current.platformLocale
+    val createdAt = remember(userInfo.createdAt, locale) {
+        xtreamDisplayDate(userInfo.createdAt, locale, TimeZone.getDefault())
+    }
     val status = userInfo.status
         .orEmpty()
         .safeDisplayText()
@@ -278,9 +287,10 @@ private fun XtreamInformationPill(
     }
 }
 
-private fun String?.toDisplayInstant(): String? {
-    val epochSeconds = this?.toLongOrNull()?.takeIf { it >= 0L } ?: return null
-    return runCatching {
-        Instant.fromEpochSeconds(epochSeconds).toString()
-    }.getOrNull()
+/** Xtream sends dates as epoch seconds in a string; show them as a localized date. */
+internal fun xtreamDisplayDate(epochSeconds: String?, locale: Locale, timeZone: TimeZone): String? {
+    val seconds = epochSeconds?.toLongOrNull()?.takeIf { it >= 0L } ?: return null
+    return DateFormat.getDateInstance(DateFormat.MEDIUM, locale)
+        .apply { this.timeZone = timeZone }
+        .format(Date(seconds * 1_000L))
 }
