@@ -75,16 +75,33 @@ class InsecureTlsTest {
     }
 
     @Test
-    fun insecureHostsComeFromPlaylistAndEpgUrls() {
+    fun insecureHostsAreTheOptedInPlaylistAddresses() {
         val hosts = insecureTlsHosts(
             listOf(
-                playlist("https://Provider.Example:8443/get.php?u=a", allowInsecureTls = true)
-                    .copy(epgUrls = listOf("https://epg.example/guide.xml", "not a url")),
+                playlist("https://Provider.Example:8443/get.php?u=a", allowInsecureTls = true),
+                playlist("https://Provider.Example:8443/xmltv.php?u=a", allowInsecureTls = true)
+                    .copy(source = DataSource.EPG),
                 playlist("https://secure.example/list.m3u", allowInsecureTls = false),
                 playlist("file:///sdcard/list.m3u", allowInsecureTls = true),
+                playlist("not a url", allowInsecureTls = true),
             )
         )
-        assertEquals(setOf("provider.example", "epg.example"), hosts)
+        assertEquals(setOf("provider.example"), hosts)
+    }
+
+    /**
+     * An opted-in playlist is downloaded without checks, so its `url-tvg` header can be forged.
+     * Before this, that header put any host, such as a bank or the real provider, on the list.
+     */
+    @Test
+    fun epgLinksFromThePlaylistHeaderDoNotSwitchOffChecksForOtherHosts() {
+        val hosts = insecureTlsHosts(
+            listOf(
+                playlist("https://self-signed.example/list.m3u", allowInsecureTls = true)
+                    .copy(epgUrls = listOf("https://victim.example/guide.xml")),
+            )
+        )
+        assertEquals(setOf("self-signed.example"), hosts)
     }
 
     /**

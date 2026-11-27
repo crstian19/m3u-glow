@@ -63,11 +63,16 @@ class InsecureTlsHosts internal constructor(
     }
 }
 
-/** The hosts of every playlist that opted out of certificate checks. */
+/**
+ * The hosts of every playlist that opted out of certificate checks. Only the playlist's own
+ * address counts: its EPG links can come from the `url-tvg` header of a file that was itself
+ * downloaded without checks, so whoever tampered with that download could otherwise switch
+ * off the checks for any host. EPG sources the app saved with the switch on count as playlists.
+ */
 internal fun insecureTlsHosts(playlists: List<Playlist>): Set<String> = playlists
     .asSequence()
     .filter { it.allowInsecureTls }
-    .flatMap { sequenceOf(it.url) + it.epgUrls.asSequence() }
+    .map { it.url }
     .mapNotNull { it.toHttpUrlOrNull()?.host?.lowercase() }
     .toSet()
 
