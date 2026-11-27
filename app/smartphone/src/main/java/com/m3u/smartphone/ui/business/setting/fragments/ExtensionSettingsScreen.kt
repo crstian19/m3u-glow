@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.business.setting.fragments
 
+import com.m3u.smartphone.ui.material.components.SecretTextField
 import com.m3u.smartphone.ui.material.components.AppSwitch
 import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
 import androidx.compose.animation.AnimatedVisibility
@@ -47,8 +48,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -488,98 +487,112 @@ private fun ExtensionSettingControl(
                     return true
                 }
                 SettingLabel(field, bidiFormatter)
-                OutlinedTextField(
-                    value = rawValue,
-                    onValueChange = onDraftChange,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("extension-setting-field:$qualifiedKey")
-                        .semantics {
-                            contentDescription = semanticFieldDescription
-                            inputErrorMessage?.let { message ->
-                                error(message)
-                            }
-                        },
-                    placeholder = if (field.type == ExtensionSettingType.SECRET && secretConfigured) {
-                        { Text(stringResource(string.feat_setting_extension_secret_configured)) }
-                    } else {
-                        null
-                    },
-                    visualTransformation = if (field.type == ExtensionSettingType.SECRET) {
-                        PasswordVisualTransformation()
-                    } else {
-                        VisualTransformation.None
-                    },
-                    textStyle = LocalTextStyle.current.copy(
-                        textDirection = textDirection,
-                    ),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = if (field.type == ExtensionSettingType.NUMBER) {
-                            KeyboardType.Decimal
-                        } else {
-                            KeyboardType.Text
-                        },
-                        imeAction = if (singleLineInput) {
-                            ImeAction.Done
-                        } else {
-                            ImeAction.Default
-                        },
-                    ),
-                    keyboardActions = if (singleLineInput) {
-                        KeyboardActions(
-                            onDone = {
-                                if (commitInput()) {
-                                    focusManager.clearFocus()
-                                }
-                            }
-                        )
-                    } else {
-                        KeyboardActions.Default
-                    },
-                    readOnly = updating,
-                    isError = inputErrorMessage != null,
-                    supportingText = when {
-                        inputErrorMessage != null -> {
-                            { ExtensionSettingErrorText(inputErrorMessage) }
+                val fieldModifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("extension-setting-field:$qualifiedKey")
+                    .semantics {
+                        contentDescription = semanticFieldDescription
+                        inputErrorMessage?.let { message ->
+                            error(message)
                         }
-                        field.networkOrigin -> {
-                            {
-                                Column(
-                                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                                ) {
-                                    networkOriginStateLabel?.let { stateLabel ->
-                                        Text(
-                                            text = stateLabel,
-                                            color = if (
-                                                networkOriginState.requiresUserAttention
-                                            ) {
-                                                MaterialTheme.colorScheme.error
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                            },
-                                            modifier = Modifier
-                                                .testTag(
-                                                    "extension-setting-origin-state:$qualifiedKey"
-                                                )
-                                                .semantics {
-                                                    liveRegion = LiveRegionMode.Polite
-                                                },
-                                        )
-                                    }
+                    }
+                val placeholder: (@Composable () -> Unit)? = if (field.type == ExtensionSettingType.SECRET && secretConfigured) {
+                    { Text(stringResource(string.feat_setting_extension_secret_configured)) }
+                } else {
+                    null
+                }
+                val supportingText: (@Composable () -> Unit)? = when {
+                    inputErrorMessage != null -> {
+                        { ExtensionSettingErrorText(inputErrorMessage) }
+                    }
+                    field.networkOrigin -> {
+                        {
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                networkOriginStateLabel?.let { stateLabel ->
                                     Text(
-                                        stringResource(
-                                            string.feat_setting_extension_network_origin_save_notice
-                                        )
+                                        text = stateLabel,
+                                        color = if (
+                                            networkOriginState.requiresUserAttention
+                                        ) {
+                                            MaterialTheme.colorScheme.error
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        modifier = Modifier
+                                            .testTag(
+                                                "extension-setting-origin-state:$qualifiedKey"
+                                            )
+                                            .semantics {
+                                                liveRegion = LiveRegionMode.Polite
+                                            },
                                     )
                                 }
+                                Text(
+                                    stringResource(
+                                        string.feat_setting_extension_network_origin_save_notice
+                                    )
+                                )
                             }
                         }
-                        else -> null
-                    },
-                    singleLine = singleLineInput,
-                    minLines = 1,
-                    maxLines = if (singleLineInput) 1 else 4,
-                )
+                    }
+                    else -> null
+                }
+                if (field.type == ExtensionSettingType.SECRET) {
+                    SecretTextField(
+                        value = rawValue,
+                        onValueChange = onDraftChange,
+                        modifier = fieldModifier,
+                        readOnly = updating,
+                        placeholder = placeholder,
+                        supportingText = supportingText,
+                        isError = inputErrorMessage != null,
+                        textStyle = LocalTextStyle.current.copy(textDirection = textDirection),
+                        onImeAction = {
+                            if (commitInput()) focusManager.clearFocus()
+                        },
+                    )
+                } else {
+                    OutlinedTextField(
+                        value = rawValue,
+                        onValueChange = onDraftChange,
+                        textStyle = LocalTextStyle.current.copy(
+                            textDirection = textDirection,
+                        ),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = if (field.type == ExtensionSettingType.NUMBER) {
+                                KeyboardType.Decimal
+                            } else {
+                                KeyboardType.Text
+                            },
+                            imeAction = if (singleLineInput) {
+                                ImeAction.Done
+                            } else {
+                                ImeAction.Default
+                            },
+                        ),
+                        keyboardActions = if (singleLineInput) {
+                            KeyboardActions(
+                                onDone = {
+                                    if (commitInput()) {
+                                        focusManager.clearFocus()
+                                    }
+                                }
+                            )
+                        } else {
+                            KeyboardActions.Default
+                        },
+                        readOnly = updating,
+                        isError = inputErrorMessage != null,
+                        modifier = fieldModifier,
+                        placeholder = placeholder,
+                        supportingText = supportingText,
+                        singleLine = singleLineInput,
+                        minLines = 1,
+                        maxLines = if (singleLineInput) 1 else 4,
+                    )
+                }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),

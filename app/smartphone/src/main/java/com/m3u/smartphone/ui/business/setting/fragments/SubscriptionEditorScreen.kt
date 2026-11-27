@@ -77,11 +77,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.m3u.smartphone.ui.material.components.SecretTextField
 import com.m3u.smartphone.ui.material.ktx.rememberRuntimePermission
 import com.m3u.business.setting.ProviderDiscoveryState
 import com.m3u.business.setting.ProviderOperationState
@@ -822,11 +821,32 @@ private fun PlaylistOutlinedTextField(
     modifier: Modifier = Modifier,
     errorMessage: String? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    secret: Boolean = false,
     textDirection: TextDirection = TextDirection.ContentOrLtr,
     imeAction: ImeAction = ImeAction.Done,
 ) {
     val focusManager = LocalFocusManager.current
+    val fieldModifier = modifier.semantics {
+        errorMessage?.let { message -> error(message) }
+    }
+    if (secret) {
+        SecretTextField(
+            value = value,
+            onValueChange = onValueChange,
+            enabled = enabled,
+            isError = errorMessage != null,
+            label = { Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            supportingText = errorMessage?.let { message -> { Text(text = message) } },
+            imeAction = imeAction,
+            onImeAction = {
+                if (imeAction == ImeAction.Next) focusManager.moveFocus(FocusDirection.Down)
+                else focusManager.clearFocus()
+            },
+            textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+            modifier = fieldModifier,
+        )
+        return
+    }
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -857,12 +877,9 @@ private fun PlaylistOutlinedTextField(
                 focusManager.clearFocus()
             },
         ),
-        visualTransformation = visualTransformation,
         textStyle = LocalTextStyle.current.copy(textDirection = textDirection),
         shape = MaterialTheme.shapes.large,
-        modifier = modifier.semantics {
-            errorMessage?.let { message -> error(message) }
-        },
+        modifier = fieldModifier,
     )
 }
 
@@ -1014,8 +1031,7 @@ private fun XtreamInputContent(
             onValueChange = { properties.passwordState.value = it },
             enabled = enabled,
             errorMessage = passwordError,
-            keyboardType = KeyboardType.Password,
-            visualTransformation = PasswordVisualTransformation(),
+            secret = true,
             modifier = Modifier.fillMaxWidth()
         )
         Warning(stringResource(string.feat_setting_warning_xtream_takes_much_more_time))
@@ -1226,55 +1242,65 @@ private fun ProviderFormField(
                 } else {
                     TextDirection.ContentOrLtr
                 }
-                OutlinedTextField(
-                    value = field.value.orEmpty(),
-                    onValueChange = onUpdate,
-                    enabled = enabled,
-                    isError = errorMessage != null,
-                    singleLine = true,
-                    minLines = 1,
-                    maxLines = 1,
-                    textStyle = LocalTextStyle.current.copy(
-                        textDirection = textDirection,
-                    ),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = when (definition.type) {
-                            ExtensionSettingType.NUMBER -> KeyboardType.Decimal
-                            ExtensionSettingType.SECRET -> KeyboardType.Password
-                            else -> KeyboardType.Text
+                val fieldModifier = Modifier
+                    .fillMaxWidth()
+                    .semantics {
+                        contentDescription = displayLabel
+                        if (definition.required) {
+                            stateDescription = requiredDescription
+                        }
+                        if (errorMessage != null) {
+                            error(errorMessage)
+                        }
+                    }
+                if (definition.type == ExtensionSettingType.SECRET) {
+                    SecretTextField(
+                        value = field.value.orEmpty(),
+                        onValueChange = onUpdate,
+                        enabled = enabled,
+                        isError = errorMessage != null,
+                        textStyle = LocalTextStyle.current.copy(textDirection = textDirection),
+                        imeAction = if (isLast) ImeAction.Done else ImeAction.Next,
+                        onImeAction = {
+                            if (isLast) focusManager.clearFocus()
+                            else focusManager.moveFocus(FocusDirection.Down)
                         },
-                        imeAction = when {
-                            isLast -> ImeAction.Done
-                            else -> ImeAction.Next
-                        },
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onNext = {
-                            focusManager.moveFocus(FocusDirection.Down)
-                        },
-                        onDone = {
-                            focusManager.clearFocus()
-                        },
-                    ),
-                    visualTransformation =
-                        if (definition.type == ExtensionSettingType.SECRET) {
-                            PasswordVisualTransformation()
-                        } else {
-                            VisualTransformation.None
-                        },
-                    shape = MaterialTheme.shapes.large,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .semantics {
-                            contentDescription = displayLabel
-                            if (definition.required) {
-                                stateDescription = requiredDescription
-                            }
-                            if (errorMessage != null) {
-                                error(errorMessage)
-                            }
-                        },
-                )
+                        modifier = fieldModifier,
+                    )
+                } else {
+                    OutlinedTextField(
+                        value = field.value.orEmpty(),
+                        onValueChange = onUpdate,
+                        enabled = enabled,
+                        isError = errorMessage != null,
+                        singleLine = true,
+                        minLines = 1,
+                        maxLines = 1,
+                        textStyle = LocalTextStyle.current.copy(
+                            textDirection = textDirection,
+                        ),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = when (definition.type) {
+                                ExtensionSettingType.NUMBER -> KeyboardType.Decimal
+                                else -> KeyboardType.Text
+                            },
+                            imeAction = when {
+                                isLast -> ImeAction.Done
+                                else -> ImeAction.Next
+                            },
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = {
+                                focusManager.moveFocus(FocusDirection.Down)
+                            },
+                            onDone = {
+                                focusManager.clearFocus()
+                            },
+                        ),
+                        shape = MaterialTheme.shapes.large,
+                        modifier = fieldModifier,
+                    )
+                }
             }
 
             ExtensionSettingType.BOOLEAN -> FlowRow(

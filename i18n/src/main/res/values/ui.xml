@@ -116,4 +116,6 @@
         <item quantity="other">%1$d days</item>
     </plurals>
     <string name="ui_never">Never</string>
+    <string name="ui_show_secret">Show password</string>
+    <string name="ui_hide_secret">Hide password</string>
 </resources>

@@ -40,4 +40,6 @@
     <string name="ui_action_refresh">Atualizar</string>
     <string name="ui_action_retry">Tentar novamente</string>
     <string name="ui_action_delete_epg">Excluir EPG</string>
+    <string name="ui_show_secret">Mostrar senha</string>
+    <string name="ui_hide_secret">Ocultar senha</string>
 </resources>

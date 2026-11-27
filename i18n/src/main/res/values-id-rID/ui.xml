@@ -42,4 +42,6 @@
     <string name="ui_action_refresh">Perbarui</string>
     <string name="ui_action_retry">Coba lagi</string>
     <string name="ui_action_delete_epg">Hapus EPG</string>
+    <string name="ui_show_secret">Tampilkan kata sandi</string>
+    <string name="ui_hide_secret">Sembunyikan kata sandi</string>
 </resources>

@@ -76,4 +76,6 @@
         <item quantity="other">%1$d 天</item>
     </plurals>
     <string name="ui_never">从不</string>
+    <string name="ui_show_secret">显示密码</string>
+    <string name="ui_hide_secret">隐藏密码</string>
 </resources>

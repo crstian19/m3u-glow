@@ -42,4 +42,6 @@
     <string name="ui_action_refresh">Actualiser</string>
     <string name="ui_action_retry">Réessayer</string>
     <string name="ui_action_delete_epg">Supprimer l’EPG</string>
+    <string name="ui_show_secret">Afficher le mot de passe</string>
+    <string name="ui_hide_secret">Masquer le mot de passe</string>
 </resources>

@@ -42,4 +42,6 @@
     <string name="ui_action_refresh">Uppdatera</string>
     <string name="ui_action_retry">Försök igen</string>
     <string name="ui_action_delete_epg">Ta bort EPG</string>
+    <string name="ui_show_secret">Visa lösenord</string>
+    <string name="ui_hide_secret">Dölj lösenord</string>
 </resources>

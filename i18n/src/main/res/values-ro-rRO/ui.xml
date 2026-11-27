@@ -40,4 +40,6 @@
     <string name="ui_action_refresh">Actualizează</string>
     <string name="ui_action_retry">Încearcă din nou</string>
     <string name="ui_action_delete_epg">Șterge EPG</string>
+    <string name="ui_show_secret">Afișează parola</string>
+    <string name="ui_hide_secret">Ascunde parola</string>
 </resources>
