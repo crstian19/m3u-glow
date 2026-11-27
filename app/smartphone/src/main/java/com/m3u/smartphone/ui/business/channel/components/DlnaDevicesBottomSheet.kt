@@ -1,5 +1,9 @@
 package com.m3u.smartphone.ui.business.channel.components
 
+import com.m3u.smartphone.ui.material.components.SegmentedListArrangement
+import com.m3u.smartphone.ui.material.components.Preference
+import com.m3u.smartphone.ui.material.components.ListSegment
+import androidx.compose.foundation.lazy.itemsIndexed
 import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
@@ -99,26 +103,27 @@ internal fun DlnaDevicesBottomSheet(
                         .sizeIn(
                             maxHeight = 320.dp
                         )
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = SegmentedListArrangement,
                 ) {
+                    val count = devices.size + 1
                     item {
-                        ListItem(
-                            headlineContent = {
-                                Text(openInExternalPlayerString.title())
-                            },
-                            trailingContent = {
+                        Preference(
+                            title = openInExternalPlayerString.title(),
+                            segment = ListSegment(0, count),
+                            onClick = openInExternalPlayer,
+                            trailing = {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                                     contentDescription = openInExternalPlayerString
                                 )
                             },
-                            modifier = Modifier.clickable {
-                                openInExternalPlayer()
-                            }
                         )
                     }
-                    items(devices) { device ->
+                    itemsIndexed(devices) { index, device ->
                         DlnaDeviceItem(
                             device = device,
+                            segment = ListSegment(index + 1, count),
                             onClick = { connectDlnaDevice(device) },
                         )
                     }
