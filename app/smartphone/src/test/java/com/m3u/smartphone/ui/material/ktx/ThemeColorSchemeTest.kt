@@ -80,6 +80,39 @@ class ThemeColorSchemeTest {
         }
     }
 
+    /**
+     * Material You builds the surface and the dim/bright surfaces from one neutral palette:
+     * the screen background is the bright surface in light mode and the dim one in dark mode.
+     * The old `Scheme` took the surface from a different palette and tone than the containers,
+     * so cards and the screen behind them did not match.
+     */
+    @Test
+    fun `surface is the bright surface in light mode and the dim one in dark mode`() {
+        listOf(ThemePreset.DEFAULT_MATERIAL_SEED, 0x6750A4, 0xCE5B73, 0x3F6FD8).forEach { seed ->
+            val light = createScheme(seed, isDark = false)
+            assertEquals(light.surfaceBright, light.surface, "light, seed ${seed.toString(16)}")
+            val dark = createScheme(seed, isDark = true)
+            assertEquals(dark.surfaceDim, dark.surface, "dark, seed ${seed.toString(16)}")
+        }
+    }
+
+    @Test
+    fun `surface containers step up in emphasis`() {
+        listOf(false, true).forEach { isDark ->
+            val scheme = createScheme(ThemePreset.DEFAULT_MATERIAL_SEED, isDark)
+            val ladder = listOf(
+                scheme.surfaceContainerLowest,
+                scheme.surfaceContainerLow,
+                scheme.surfaceContainer,
+                scheme.surfaceContainerHigh,
+                scheme.surfaceContainerHighest,
+            ).map { it.luminance() }
+            val expected = if (isDark) ladder.sorted() else ladder.sortedDescending()
+            assertEquals(expected, ladder, "dark=$isDark")
+            scheme.assertSemanticContrast()
+        }
+    }
+
     @Test
     fun `raw color preview always chooses contrast safe black or white`() {
         listOf(

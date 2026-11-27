@@ -1,13 +1,13 @@
 package com.m3u.smartphone.ui.material.ktx
 
 import android.annotation.SuppressLint
-import androidx.annotation.ColorInt
-import androidx.annotation.IntRange
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import com.google.android.material.color.utilities.Hct
-import com.google.android.material.color.utilities.Scheme
+import com.google.android.material.color.utilities.DynamicColor
+import com.google.android.material.color.utilities.MaterialDynamicColors
+import com.google.android.material.color.utilities.SchemeTonalSpot
 import com.m3u.core.foundation.architecture.preferences.ThemePreset
 import com.m3u.core.foundation.architecture.preferences.ThemeStyle
 
@@ -20,72 +20,67 @@ fun createAppColorScheme(
     else -> createScheme(argb, isDark)
 }
 
+/**
+ * Builds the app palette from [argb] with the same algorithm Android uses for wallpaper colors
+ * (Material "tonal spot"), so a picked color looks like Material You would.
+ */
 @SuppressLint("RestrictedApi")
 fun createScheme(
     argb: Int,
     isDark: Boolean
 ): ColorScheme {
-    val scheme = if (isDark) Scheme.dark(argb)
-    else Scheme.light(argb)
+    val scheme = SchemeTonalSpot(Hct.fromInt(argb), isDark, 0.0)
+    val roles = MaterialDynamicColors()
+    fun DynamicColor.color() = Color(getArgb(scheme))
     return ColorScheme(
-        primary = Color(scheme.primary),
-        onPrimary = Color(scheme.onPrimary),
-        primaryContainer = Color(scheme.primaryContainer),
-        onPrimaryContainer = Color(scheme.onPrimaryContainer),
-        inversePrimary = Color(scheme.inversePrimary),
-        secondary = Color(scheme.secondary),
-        onSecondary = Color(scheme.onSecondary),
-        secondaryContainer = Color(scheme.secondaryContainer),
-        onSecondaryContainer = Color(scheme.onSecondaryContainer),
-        tertiary = Color(scheme.tertiary),
-        onTertiary = Color(scheme.onTertiary),
-        tertiaryContainer = Color(scheme.tertiaryContainer),
-        onTertiaryContainer = Color(scheme.onTertiaryContainer),
-        background = Color(scheme.background),
-        onBackground = Color(scheme.onBackground),
-        surface = Color(scheme.surface),
-        onSurface = Color(scheme.onSurface),
-        surfaceVariant = Color(scheme.surfaceVariant),
-        onSurfaceVariant = Color(scheme.onSurfaceVariant),
-        surfaceTint = Color(scheme.primary),
-        inverseSurface = Color(scheme.inverseSurface),
-        inverseOnSurface = Color(scheme.inverseOnSurface),
-        error = Color(scheme.error),
-        onError = Color(scheme.onError),
-        errorContainer = Color(scheme.errorContainer),
-        onErrorContainer = Color(scheme.onErrorContainer),
-        outline = Color(scheme.outline),
-        outlineVariant = Color(scheme.outlineVariant),
-        scrim = Color(scheme.scrim),
-        /**
-         * Color Role                   Tone: Light	    Tone: Dark
-         * Surface Dim                  N-87	        N-6
-         * Surface Bright               N-98	        N-24
-         * Surface Container  Lowest    N-100	        N-4
-         * Surface Container  Low       N-96	        N-10
-         * Surface Container            N-94	        N-12
-         * Surface Container  High      N-92	        N-17
-         * Surface Container  Highest	N-90	        N-22
-         */
-        surfaceBright = getColor(argb, if (!isDark) 98 else 24, 6),
-        surfaceDim = getColor(argb, if (!isDark) 87 else 6, 6),
-        surfaceContainer = getColor(argb, if (!isDark) 94 else 12, 6),
-        surfaceContainerHigh = getColor(argb, if (!isDark) 92 else 17, 6),
-        surfaceContainerHighest = getColor(argb, if (!isDark) 90 else 22, 6),
-        surfaceContainerLow = getColor(argb, if (!isDark) 96 else 10, 6),
-        surfaceContainerLowest = getColor(argb, if (!isDark) 100 else 4, 6),
-        primaryFixed = Color(getColor(scheme.primary, 90)),
-        primaryFixedDim = Color(getColor(scheme.primary, 80)),
-        onPrimaryFixed = Color(getColor(scheme.primary, 10)),
-        onPrimaryFixedVariant = Color(getColor(scheme.primary, 30)),
-        secondaryFixed = Color(getColor(scheme.secondary, 90)),
-        secondaryFixedDim = Color(getColor(scheme.secondary, 80)),
-        onSecondaryFixed = Color(getColor(scheme.secondary, 10)),
-        onSecondaryFixedVariant = Color(getColor(scheme.secondary, 30)),
-        tertiaryFixed = Color(getColor(scheme.tertiary, 90)),
-        tertiaryFixedDim = Color(getColor(scheme.tertiary, 80)),
-        onTertiaryFixed = Color(getColor(scheme.tertiary, 10)),
-        onTertiaryFixedVariant = Color(getColor(scheme.tertiary, 30)),
+        primary = roles.primary().color(),
+        onPrimary = roles.onPrimary().color(),
+        primaryContainer = roles.primaryContainer().color(),
+        onPrimaryContainer = roles.onPrimaryContainer().color(),
+        inversePrimary = roles.inversePrimary().color(),
+        secondary = roles.secondary().color(),
+        onSecondary = roles.onSecondary().color(),
+        secondaryContainer = roles.secondaryContainer().color(),
+        onSecondaryContainer = roles.onSecondaryContainer().color(),
+        tertiary = roles.tertiary().color(),
+        onTertiary = roles.onTertiary().color(),
+        tertiaryContainer = roles.tertiaryContainer().color(),
+        onTertiaryContainer = roles.onTertiaryContainer().color(),
+        background = roles.background().color(),
+        onBackground = roles.onBackground().color(),
+        surface = roles.surface().color(),
+        onSurface = roles.onSurface().color(),
+        surfaceVariant = roles.surfaceVariant().color(),
+        onSurfaceVariant = roles.onSurfaceVariant().color(),
+        surfaceTint = roles.surfaceTint().color(),
+        inverseSurface = roles.inverseSurface().color(),
+        inverseOnSurface = roles.inverseOnSurface().color(),
+        error = roles.error().color(),
+        onError = roles.onError().color(),
+        errorContainer = roles.errorContainer().color(),
+        onErrorContainer = roles.onErrorContainer().color(),
+        outline = roles.outline().color(),
+        outlineVariant = roles.outlineVariant().color(),
+        scrim = roles.scrim().color(),
+        surfaceBright = roles.surfaceBright().color(),
+        surfaceDim = roles.surfaceDim().color(),
+        surfaceContainer = roles.surfaceContainer().color(),
+        surfaceContainerHigh = roles.surfaceContainerHigh().color(),
+        surfaceContainerHighest = roles.surfaceContainerHighest().color(),
+        surfaceContainerLow = roles.surfaceContainerLow().color(),
+        surfaceContainerLowest = roles.surfaceContainerLowest().color(),
+        primaryFixed = roles.primaryFixed().color(),
+        primaryFixedDim = roles.primaryFixedDim().color(),
+        onPrimaryFixed = roles.onPrimaryFixed().color(),
+        onPrimaryFixedVariant = roles.onPrimaryFixedVariant().color(),
+        secondaryFixed = roles.secondaryFixed().color(),
+        secondaryFixedDim = roles.secondaryFixedDim().color(),
+        onSecondaryFixed = roles.onSecondaryFixed().color(),
+        onSecondaryFixedVariant = roles.onSecondaryFixedVariant().color(),
+        tertiaryFixed = roles.tertiaryFixed().color(),
+        tertiaryFixedDim = roles.tertiaryFixedDim().color(),
+        onTertiaryFixed = roles.onTertiaryFixed().color(),
+        onTertiaryFixedVariant = roles.onTertiaryFixedVariant().color(),
     )
 }
 
@@ -188,28 +183,5 @@ internal fun contrastingContentColor(background: Color): Color =
     } else {
         Color.White
     }
-
-@ColorInt
-@SuppressLint("RestrictedApi")
-private fun getColor(
-    @ColorInt color: Int,
-    @IntRange(from = 0L, to = 100L) tone: Int
-): Int {
-    val hctColor = Hct.fromInt(color)
-    hctColor.tone = tone.toDouble()
-    return hctColor.toInt()
-}
-
-@ColorInt
-@SuppressLint("RestrictedApi")
-private fun getColor(
-    @ColorInt color: Int,
-    @IntRange(from = 0L, to = 100L) tone: Int,
-    chroma: Int
-): Color {
-    val hctColor = Hct.fromInt(getColor(color, tone))
-    hctColor.chroma = chroma.toDouble()
-    return Color(hctColor.toInt())
-}
 
 private const val DARK_CONTENT_LUMINANCE_THRESHOLD = 0.179f
