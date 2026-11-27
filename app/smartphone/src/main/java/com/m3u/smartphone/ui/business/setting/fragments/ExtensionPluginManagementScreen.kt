@@ -3,6 +3,7 @@ package com.m3u.smartphone.ui.business.setting.fragments
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.SegmentedListItem
+import com.m3u.smartphone.ui.material.components.ListSegment
 import com.m3u.smartphone.ui.material.components.AppSwitch
 import com.m3u.smartphone.ui.material.components.AppLoadingIndicator
 import androidx.compose.animation.AnimatedVisibility
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -83,6 +85,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -284,18 +287,21 @@ internal fun ExtensionPluginListScreen(
             }
 
             else -> {
-                items(
+                itemsIndexed(
                     items = plugins,
-                    key = { plugin -> plugin.stableKey },
-                ) { plugin ->
+                    key = { _, plugin -> plugin.stableKey },
+                ) { index, plugin ->
                     ExtensionPageContent {
                         ExtensionPluginListItem(
                             plugin = plugin,
+                            segment = ListSegment(index, plugins.size),
                             onClick = {
                                 onOpenDetails(plugin.packageName, plugin.serviceName)
                             },
+                            modifier = Modifier.padding(
+                                top = if (index == 0) 0.dp else ListItemDefaults.SegmentedGap
+                            ),
                         )
-                        HorizontalDivider(modifier = Modifier.padding(start = 72.dp))
                     }
                 }
             }
@@ -306,7 +312,9 @@ internal fun ExtensionPluginListScreen(
 @Composable
 private fun ExtensionPluginListItem(
     plugin: InstalledPlugin,
+    segment: ListSegment,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val bidiFormatter = rememberUiBidiFormatter()
     val hasWarning = plugin.hasVisibleWarning
@@ -327,17 +335,12 @@ private fun ExtensionPluginListItem(
             ?.let(::add)
     }.joinToString(separator = " · ")
 
-    ListItem(
-        headlineContent = {
-            Text(
-                plugin.displayName
-                    ?.takeIf(String::isNotBlank)
-                    ?.let(bidiFormatter::natural)
-                    ?: bidiFormatter.ltr(plugin.packageName),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
+    SegmentedListItem(
+        onClick = onClick,
+        shapes = ListItemDefaults.segmentedShapes(index = segment.index, count = segment.count),
+        colors = ListItemDefaults.segmentedColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ),
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (supportingText.isNotEmpty()) {
@@ -373,22 +376,26 @@ private fun ExtensionPluginListItem(
                 contentDescription = null,
             )
         },
-        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .clickable(
-                role = Role.Button,
-                onClick = onClick,
-            )
             .semantics(mergeDescendants = true) {
+                role = Role.Button
                 stateDescription = stateLabel
                 if (warningDescription.isNotEmpty()) {
                     error(warningDescription)
                 }
             }
             .testTag("extension-plugin-list-item:${plugin.stableKey}"),
-    )
+    ) {
+            Text(
+                plugin.displayName
+                    ?.takeIf(String::isNotBlank)
+                    ?.let(bidiFormatter::natural)
+                    ?: bidiFormatter.ltr(plugin.packageName),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+    }
 }
 
 @Composable
