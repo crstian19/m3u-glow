@@ -1,5 +1,8 @@
 package com.m3u.smartphone.ui.business.channel.components
 
+import com.m3u.smartphone.ui.material.components.SegmentedListArrangement
+import com.m3u.smartphone.ui.material.components.ListSegment
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -96,9 +99,12 @@ internal fun FormatsBottomSheet(
                 val currentTracks = tracksIndexed[page]
                 val selectedTrack = selectedTracksIndexed[page]
                 LazyColumn(
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = spacing.medium),
+                    verticalArrangement = SegmentedListArrangement,
                 ) {
-                    items(currentTracks) { track ->
+                    itemsIndexed(currentTracks) { index, track ->
                         val selected = selectedTrack != null &&
                                 track.group == selectedTrack.group &&
                                 track.index == selectedTrack.index
@@ -106,6 +112,7 @@ internal fun FormatsBottomSheet(
                             track = track,
                             type = type,
                             selected = selected,
+                            segment = ListSegment(index, currentTracks.size),
                             onClick = {
                                 if (selected) {
                                     onClearTrack(type)
