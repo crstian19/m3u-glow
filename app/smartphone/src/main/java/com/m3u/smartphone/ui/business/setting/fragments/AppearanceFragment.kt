@@ -50,6 +50,8 @@ import com.m3u.core.foundation.architecture.preferences.themePreferencesOf
 import com.m3u.core.foundation.ui.thenIf
 import com.m3u.core.foundation.util.basic.title
 import com.m3u.data.database.model.ColorScheme
+import com.m3u.smartphone.ui.business.setting.components.isCustom
+import com.m3u.smartphone.ui.material.components.ThemeAddSelection
 import com.m3u.i18n.R.string
 import com.m3u.smartphone.ui.business.setting.components.SwitchSharedPreference
 import com.m3u.smartphone.ui.material.components.MessageItem
@@ -209,29 +211,27 @@ internal fun AppearanceFragment(
                             selected = selected,
                             themeName = option.localizedName(),
                             onClick = { onSelectTheme(option.toPreference()) },
-                            onLongClick = option.colorScheme?.let { stored ->
+                            onLongClick = option.colorScheme?.takeIf { it.isCustom }?.let { stored ->
                                 { openColorScheme(stored) }
                             },
                             onLongClickLabel = editColorHint
-                                .takeIf { option.colorScheme != null },
+                                .takeIf { option.colorScheme?.isCustom == true },
                         )
                     }
-//                        item {
-//                            val inDarkTheme = isSystemInDarkTheme()
-//                            ThemeAddSelection {
-//                                openColorScheme(
-//                                    ColorScheme(
-//                                        argb = Color(
-//                                            red = (0..0xFF).random(),
-//                                            green = (0..0xFF).random(),
-//                                            blue = (0..0xFF).random()
-//                                        ).toArgb(),
-//                                        isDark = inDarkTheme,
-//                                        name = ColorScheme.NAME_TEMP
-//                                    )
-//                                )
-//                            }
-//                        }
+                    item(key = "custom-color") {
+                        ThemeAddSelection(
+                            label = stringResource(string.feat_setting_theme_custom),
+                            onClick = {
+                                openColorScheme(
+                                    ColorScheme(
+                                        argb = colorArgb,
+                                        isDark = if (followSystemTheme) systemUsesDarkTheme else isDarkMode,
+                                        name = ColorScheme.NAME_TEMP,
+                                    )
+                                )
+                            },
+                        )
+                    }
                 }
             }
 

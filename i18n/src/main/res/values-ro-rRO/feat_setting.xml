@@ -270,4 +270,12 @@
     <string name="feat_setting_extension_capability_granted">acordată</string>
     <string name="feat_setting_extension_capability_not_granted">neacordată</string>
     <string name="feat_setting_based_on">Bazat pe</string>
+    <string name="feat_setting_canvas_title_new">Temă de culoare nouă</string>
+    <string name="feat_setting_canvas_title_edit">Editează tema de culoare</string>
+    <string name="feat_setting_canvas_hue">Nuanță</string>
+    <string name="feat_setting_canvas_hex">Cod de culoare</string>
+    <string name="feat_setting_canvas_hex_invalid">Folosește șase cifre hexazecimale, de ex. #FF60FF</string>
+    <string name="feat_setting_canvas_delete">Șterge</string>
+    <string name="feat_setting_canvas_save">Salvează</string>
+    <string name="feat_setting_theme_custom">Culoare proprie</string>
 </resources>

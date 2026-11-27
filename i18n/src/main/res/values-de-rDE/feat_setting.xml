@@ -284,4 +284,12 @@
     <string name="feat_setting_placeholder_epg">EPG-URL</string>
     <string name="feat_setting_epg_added">Anschließend kannst Du die Playlist mit dem EPG verknüpfen</string>
     <string name="feat_setting_randomly_in_favourite">Zufällige Wiedergabe von Favoriten</string>
+    <string name="feat_setting_canvas_title_new">Neues Farbthema</string>
+    <string name="feat_setting_canvas_title_edit">Farbthema bearbeiten</string>
+    <string name="feat_setting_canvas_hue">Farbton</string>
+    <string name="feat_setting_canvas_hex">Farbcode</string>
+    <string name="feat_setting_canvas_hex_invalid">Sechs Hex-Ziffern verwenden, z. B. #FF60FF</string>
+    <string name="feat_setting_canvas_delete">Löschen</string>
+    <string name="feat_setting_canvas_save">Speichern</string>
+    <string name="feat_setting_theme_custom">Eigene Farbe</string>
 </resources>

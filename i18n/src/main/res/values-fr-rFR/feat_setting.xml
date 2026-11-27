@@ -287,4 +287,12 @@
     <string name="feat_setting_placeholder_epg">URL de l’EPG</string>
     <string name="feat_setting_epg_added">vous pouvez ensuite associer la playlist à l\'EPG</string>
     <string name="feat_setting_randomly_in_favourite">lecture aléatoire uniquement depuis les favoris</string>
+    <string name="feat_setting_canvas_title_new">Nouveau thème de couleur</string>
+    <string name="feat_setting_canvas_title_edit">Modifier le thème de couleur</string>
+    <string name="feat_setting_canvas_hue">Teinte</string>
+    <string name="feat_setting_canvas_hex">Code couleur</string>
+    <string name="feat_setting_canvas_hex_invalid">Utilisez six chiffres hexadécimaux, comme #FF60FF</string>
+    <string name="feat_setting_canvas_delete">Supprimer</string>
+    <string name="feat_setting_canvas_save">Enregistrer</string>
+    <string name="feat_setting_theme_custom">Couleur personnalisée</string>
 </resources>

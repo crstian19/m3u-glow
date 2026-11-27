@@ -84,6 +84,7 @@ import com.m3u.i18n.R.string
 import com.m3u.smartphone.ui.business.configuration.PlaylistConfigurationRoute
 import com.m3u.smartphone.ui.business.configuration.providerDisplayName
 import com.m3u.smartphone.ui.business.setting.components.CanvasBottomSheet
+import com.m3u.smartphone.ui.business.setting.components.isCustom
 import com.m3u.smartphone.ui.business.setting.fragments.AppearanceFragment
 import com.m3u.smartphone.ui.business.setting.fragments.ExtensionPluginAuthorizationScreen
 import com.m3u.smartphone.ui.business.setting.fragments.ExtensionPluginDetailScreen
@@ -164,7 +165,7 @@ fun SettingRoute(
         }
     }
 
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var colorScheme: ColorScheme? by remember { mutableStateOf(null) }
 
     val createDocumentLauncher =
@@ -290,6 +291,9 @@ fun SettingRoute(
         colorScheme = colorScheme,
         onApplyColor = { argb, isDark ->
             viewModel.applyColor(colorScheme, argb, isDark)
+        },
+        onDelete = colorScheme?.takeIf { it.isCustom }?.let { custom ->
+            { viewModel.deleteColorScheme(custom) }
         },
         onDismissRequest = {
             colorScheme = null

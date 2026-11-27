@@ -285,4 +285,12 @@
     <string name="feat_setting_extension_capability_optional">可选</string>
     <string name="feat_setting_extension_capability_granted">已授予</string>
     <string name="feat_setting_extension_capability_not_granted">未授予</string>
+    <string name="feat_setting_canvas_title_new">新建颜色主题</string>
+    <string name="feat_setting_canvas_title_edit">编辑颜色主题</string>
+    <string name="feat_setting_canvas_hue">色相</string>
+    <string name="feat_setting_canvas_hex">颜色代码</string>
+    <string name="feat_setting_canvas_hex_invalid">请输入六位十六进制数字，例如 #FF60FF</string>
+    <string name="feat_setting_canvas_delete">删除</string>
+    <string name="feat_setting_canvas_save">保存</string>
+    <string name="feat_setting_theme_custom">自定义颜色</string>
 </resources>

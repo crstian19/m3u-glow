@@ -1,5 +1,6 @@
 package com.m3u.smartphone.ui.material.components
 
+import androidx.compose.ui.platform.testTag
 import android.graphics.Matrix
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.Crossfade
@@ -222,42 +223,65 @@ fun ThemeSelection(
     }
 }
 
+/** The last tile of the theme row: opens the editor for a new color of your own. */
 @Composable
 fun ThemeAddSelection(
+    label: String,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    onClick: () -> Unit
 ) {
     val spacing = LocalSpacing.current
-    val addDescription = stringResource(string.ui_theme_add)
-    Box(
-        contentAlignment = Alignment.Center
+    val shape = RoundedCornerShape(24.dp)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .width(96.dp)
+            .testTag("appearance-custom-color"),
     ) {
         OutlinedCard(
-            shape = RoundedCornerShape(spacing.extraLarge),
-            colors = CardDefaults.outlinedCardColors(containerColor, contentColor),
-            elevation = CardDefaults.outlinedCardElevation(
-                defaultElevation = spacing.none
-            ),
-            modifier = modifier
-                .graphicsLayer {
-                    scaleX = 0.8f
-                    scaleY = 0.8f
-                }
-                .size(96.dp)
-                .padding(spacing.extraSmall)
-                .semantics(mergeDescendants = true) {
-                    contentDescription = addDescription
-                },
             onClick = onClick,
-            content = {}
-        )
-
-        Icon(
-            imageVector = Icons.Rounded.Add,
-            contentDescription = null,
-            tint = contentColor
+            shape = shape,
+            colors = CardDefaults.outlinedCardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier
+                .size(width = 88.dp, height = 76.dp)
+                .semantics { contentDescription = label },
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.sweepGradient(
+                            listOf(
+                                Color(0xFFFF6B6B), Color(0xFFFFD166), Color(0xFF6BD08F),
+                                Color(0xFF4CC9F0), Color(0xFF8E7CFF), Color(0xFFFF60FF),
+                                Color(0xFFFF6B6B),
+                            )
+                        ),
+                        alpha = 0.35f,
+                    ),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    contentDescription = null,
+                )
+            }
+        }
+        Text(
+            text = label,
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.labelMedium,
+            textAlign = TextAlign.Center,
+            minLines = 2,
+            maxLines = 2,
+            modifier = Modifier
+                .padding(top = spacing.extraSmall)
+                .width(96.dp)
+                .clearAndSetSemantics {},
         )
     }
 }
