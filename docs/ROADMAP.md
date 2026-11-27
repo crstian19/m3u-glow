@@ -172,9 +172,14 @@ Branch `feat/material3-expressive`.
       lists too).
 - [x] `MockServerSmokeTest` passes on a phone with `adb reverse tcp:8080 tcp:8080` and
       `-Pm3uMockServerUrl=http://127.0.0.1:8080`.
-- [ ] Still to do: extension plugin rows (need an installed extension), state-based text
-      fields, `Scheme` to `DynamicScheme`, `rememberModalBottomSheetState`, button shape
-      morphing; run the UI matrix script on an emulator.
+- [x] Fourth round: app palettes come from `DynamicScheme` (tonal spot, as Material You does)
+      instead of the deprecated `Scheme`; password and secret fields use the state-based
+      secure field with a show/hide button; every Material button morphs while pressed
+      (`ButtonShapesTest` keeps new ones in line); installed extension plugins are segmented
+      cards (checked with `:testing:extension-reference` installed on the phone).
+- [ ] Still to do: the other text fields still use the `String` API (fine, not deprecated);
+      `rememberModalBottomSheetState` stays on purpose; run the UI matrix script on an
+      emulator.
 - [ ] Codec badge on the TV app.
 
 ## Phase 6 — Publishing
