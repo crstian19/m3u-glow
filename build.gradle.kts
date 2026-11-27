@@ -24,6 +24,24 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
+/**
+ * The versionCode for an app version: 1.2.3 → 10203. Minor and patch stay below 100 so a
+ * newer version always gets a bigger code, which Android requires to install an update.
+ */
+fun appVersionCode(versionName: String): Int {
+    val parts = Regex("""(\d+)\.(\d+)\.(\d+)""").matchEntire(versionName)
+        ?: error("appVersionName must look like 1.2.3, got '$versionName'")
+    val (major, minor, patch) = parts.destructured.toList().map(String::toInt)
+    require(minor < 100 && patch < 100) {
+        "appVersionName minor and patch must be below 100, got '$versionName'"
+    }
+    return major * 10_000 + minor * 100 + patch
+}
+
+val appVersionName: String = providers.gradleProperty("appVersionName").get()
+extra["appVersionName"] = appVersionName
+extra["appVersionCode"] = appVersionCode(appVersionName)
+
 @CacheableTask
 abstract class CopyPublishedApks : DefaultTask() {
     @get:InputDirectory
@@ -144,8 +162,8 @@ subprojects {
     plugins.withId("com.android.application") {
         configureBuiltInAndroidKotlin()
         val publishedApkPrefix = when (path) {
-            ":app:smartphone" -> ""
-            ":app:tv" -> "tv-"
+            ":app:smartphone" -> "m3u-glow-"
+            ":app:tv" -> "m3u-glow-tv-"
             else -> null
         }
         if (publishedApkPrefix != null) {

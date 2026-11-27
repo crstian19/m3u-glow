@@ -33,8 +33,8 @@ android {
         applicationId = "me.crstian.m3uglow"
         minSdk = 26
         targetSdk = 36
-        versionCode = 145
-        versionName = "1.15.1"
+        versionCode = rootProject.extra["appVersionCode"] as Int
+        versionName = rootProject.extra["appVersionName"] as String
 
         buildConfigField("String", "CRASH_REPORT_EMAIL", "\"${crashReportEmail.get()}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

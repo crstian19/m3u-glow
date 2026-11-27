@@ -92,7 +92,11 @@ Done on `feat/target-sdk-36`: both apps target API 36.
       release APK is ~70 MB (~55 MB of it native code for 4 ABIs); an arm64-only APK is
       ~28 MB. ABI splits exist but only turn on for `richCodec` task names. Google Play gets
       an AAB, which it splits per device by itself.
-- [ ] Reset `versionCode`/`versionName` for M3U Glow (e.g. 1.0.0) and keep phone and TV in step.
+- [x] Reset the version for M3U Glow: both apps read `appVersionName` (1.0.0) from
+      `gradle.properties`; `versionCode` is major * 10000 + minor * 100 + patch (10000), above
+      the inherited 145, so test installs update in place. Published APKs are
+      `m3u-glow-<version>.apk` and `m3u-glow-tv-<version>.apk`. Test: `AppVersionTest`.
+- [ ] With per-ABI APKs, give each ABI its own versionCode (e.g. code * 10 + ABI index).
 - [ ] Note for testers: debug builds must be uninstalled once before installing a signed release.
 
 ## Phase 4 — Larger dependency changes (one PR each)
