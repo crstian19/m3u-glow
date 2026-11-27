@@ -1386,7 +1386,6 @@ class SettingViewModel @Inject constructor(
         }
     }
 
-    @OptIn(ExperimentalStdlibApi::class)
     fun applyColor(
         prev: ColorScheme?,
         argb: Int,
@@ -1394,11 +1393,11 @@ class SettingViewModel @Inject constructor(
     ) {
         viewModelScope.launch {
             colorSchemeDao.replace(
-                previous = prev,
+                previous = prev?.takeUnless { it.name == ColorScheme.NAME_TEMP },
                 replacement = ColorScheme(
                     argb = argb,
                     isDark = isDark,
-                    name = "#${argb.toHexString(HexFormat.UpperCase)}"
+                    name = customColorName(argb)
                 ),
             )
             settings.applyThemePreference(
@@ -1409,6 +1408,12 @@ class SettingViewModel @Inject constructor(
                     style = ThemeStyle.MATERIAL,
                 )
             )
+        }
+    }
+
+    fun deleteColorScheme(colorScheme: ColorScheme) {
+        viewModelScope.launch {
+            colorSchemeDao.delete(colorScheme)
         }
     }
 
@@ -1536,3 +1541,7 @@ private fun List<DiscoveredSubscriptionProvider>.providerFor(
     discovered.descriptor.providerId == account.providerId &&
         discovered.descriptor.variants.any { variant -> variant.kind == account.providerKind }
 }?.descriptor
+
+/** Colors made by the user are named after their six-digit hex code, like "#FF60FF". */
+internal fun customColorName(argb: Int): String =
+    "#%06X".format(java.util.Locale.ROOT, argb and 0xFFFFFF)
