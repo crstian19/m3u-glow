@@ -164,10 +164,17 @@ Branch `feat/material3-expressive`.
       density, font scale and RTL), `MockServerSmokeTest` needs the emulator host 10.0.2.2,
       `FloatingNavigationBehaviorTest` expects a taller landscape screen than this phone has,
       and `ExternalProviderEndToEndTest` timed out on the broker (to look at).
-- [ ] Still to do: Xtream panel (needs an Xtream account to check), extension plugin rows
-      (need an installed extension), episode, DLNA and format sheets (need playback),
-      state-based text fields, `Slider` with `SliderState`, `Scheme` to `DynamicScheme`,
-      `rememberModalBottomSheetState`, button shape morphing.
+- [x] Third round, checked against the mock server (`./gradlew :testing:mock-server:run`,
+      `adb reverse tcp:8080 tcp:8080`, Xtream user and password `m3u`): Xtream panel with a
+      localized account date, track sheet with readable labels ("H.264 · 1.9 Mbps" instead of
+      four identical "video/avc"), cast sheet and episode list as segmented groups, search
+      placeholder kept on one line next to screen actions (Sort and Refresh now show on Xtream
+      lists too).
+- [x] `MockServerSmokeTest` passes on a phone with `adb reverse tcp:8080 tcp:8080` and
+      `-Pm3uMockServerUrl=http://127.0.0.1:8080`.
+- [ ] Still to do: extension plugin rows (need an installed extension), state-based text
+      fields, `Scheme` to `DynamicScheme`, `rememberModalBottomSheetState`, button shape
+      morphing; run the UI matrix script on an emulator.
 - [ ] Codec badge on the TV app.
 
 ## Phase 6 — Publishing
