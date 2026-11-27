@@ -51,14 +51,12 @@ import com.m3u.core.foundation.architecture.preferences.PreferencesKeys
 import com.m3u.core.foundation.architecture.preferences.ReconnectMode
 import com.m3u.core.foundation.architecture.preferences.Settings
 import com.m3u.core.foundation.architecture.preferences.get
-import com.m3u.data.SSLs
 import com.m3u.data.database.dao.ChannelMediaInfoDao
 import com.m3u.data.database.model.ChannelMediaInfo
 import com.m3u.data.database.model.videoCodecLabel
 import androidx.media3.common.Format
 import com.m3u.data.api.InsecureOkhttpClient
 import com.m3u.data.api.OkhttpClient
-import javax.net.ssl.SSLSocketFactory
 import com.m3u.data.api.ProviderOkhttpClient
 import com.m3u.data.database.model.Channel
 import com.m3u.data.database.model.Playlist
@@ -144,6 +142,7 @@ class PlayerManagerImpl @Inject constructor(
     private var activeRequestHeaders: Map<String, String> = emptyMap()
     private var activeProviderPlayback = false
     private var activeProviderPlaybackAllowsCrossOrigin = false
+    private val activePlayback = ActivePlayback()
 
     override val playlist: StateFlow<Playlist?> = mediaCommand.flatMapLatest { command ->
         when (command) {
@@ -310,6 +309,7 @@ class PlayerManagerImpl @Inject constructor(
                 val userAgent = getUserAgent(channelUrl, playlist)
 
                 val chainAccepted = providerSessionState.runIfCurrent(generation) {
+                    activePlayback.start(generation, channel, playlist)
                     this.chain = channelPreference?.mineType
                         ?.let { MimetypeChain.Remembered(channelUrl, it) }
                         ?: MimetypeChain.Unspecified(channelUrl)
@@ -347,18 +347,18 @@ class PlayerManagerImpl @Inject constructor(
     private suspend fun tryPlay(
         generation: Long,
         url: String = chain.url,
-        userAgent: String? = getUserAgent(chain.url, playlist.value),
+        userAgent: String? = getUserAgent(chain.url, activePlayback.of(generation)?.playlist),
         requestHeaders: Map<String, String> = activeRequestHeaders,
         providerPlayback: Boolean = activeProviderPlayback,
         providerPlaybackAllowsCrossOrigin: Boolean = activeProviderPlaybackAllowsCrossOrigin,
-        licenseType: String = channel.value?.licenseType.orEmpty(),
-        licenseKey: String = channel.value?.licenseKey.orEmpty(),
+        licenseType: String = activePlayback.of(generation)?.channel?.licenseType.orEmpty(),
+        licenseKey: String = activePlayback.of(generation)?.channel?.licenseKey.orEmpty(),
         applyContinueWatching: Boolean
     ) {
         if (!providerSessionState.isCurrent(generation)) return
         val rtmp: Boolean = Url(url).protocol.name == "rtmp"
         // Streams may live on other hosts than the playlist, so follow the playlist's own choice.
-        val allowInsecureTls = playlist.value?.allowInsecureTls == true
+        val allowInsecureTls = activePlayback.of(generation)?.playlist?.allowInsecureTls == true
         val tunneling = settings[PreferencesKeys.TUNNELING]
 
         val mimeType = when (val chain = chain) {
@@ -415,10 +415,7 @@ class PlayerManagerImpl @Inject constructor(
             MimeTypes.APPLICATION_RTSP -> RtspMediaSource.Factory()
                 .setDebugLoggingEnabled(true)
                 .setForceUseRtpTcp(true)
-                .setSocketFactory(
-                    if (allowInsecureTls) SSLs.TLSTrustAll.socketFactory
-                    else SSLSocketFactory.getDefault()
-                )
+                .setSocketFactory(rtspSocketFactory(url, allowInsecureTls))
 
             else -> DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory)
         }
@@ -529,6 +526,7 @@ class PlayerManagerImpl @Inject constructor(
             activeRequestHeaders = emptyMap()
             activeProviderPlayback = false
             activeProviderPlaybackAllowsCrossOrigin = false
+            activePlayback.clear()
             mediaCommand.value = null
             size.value = Rect()
             playbackState.value = Player.STATE_IDLE
@@ -860,15 +858,14 @@ class PlayerManagerImpl @Inject constructor(
     ) {
         providerSessionState.runIfCurrent(generation) {
             tracksGroups.value = tracks.groups
+            activePlayback.of(generation)?.let { rememberVideoFormat(tracks, it.channel) }
         }
-        rememberVideoFormat(tracks)
     }
 
     private var lastRememberedMediaInfo: ChannelMediaInfo? = null
 
     /** Stores the playing video codec and height so the channel list can show them. */
-    private fun rememberVideoFormat(tracks: Tracks) {
-        val current = channel.value ?: return
+    private fun rememberVideoFormat(tracks: Tracks, current: Channel) {
         val format = tracks.groups
             .asSequence()
             .filter { it.type == C.TRACK_TYPE_VIDEO }
