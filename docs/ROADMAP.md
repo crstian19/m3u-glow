@@ -57,9 +57,9 @@ keeps the app eligible for F-Droid, which rejects apps that download code.
       (`MediaExtractorCompat` moved to the new `media3-inspector` module).
 - [ ] Test playback by hand in a release build: live channels, VOD, PiP, casting and the TV
       player (`docs/ai/playbooks/playback-pipeline.md`).
-- [ ] Clean up the Material3 1.5 deprecation warnings (`ListItem` content overload,
-      `TopSearchBar` → `AppBarWithSearch`, `rememberModalBottomSheetState`, tooltip position
-      provider).
+- [x] Clean up the Material3 1.5 deprecation warnings. Left on purpose:
+      `rememberModalBottomSheetState` (8 sheets) and the TV extension secret field, which
+      still uses `BasicTextField` with `PasswordVisualTransformation` for its D-pad handling.
 
 ## Phase 2 — Target Android 16 (required by Google Play)
 
@@ -77,8 +77,9 @@ Done on `feat/target-sdk-36`: both apps target API 36.
       restore, status/navigation bar insets on every screen, back gesture, TV remote back key.
 - [ ] Android 16 ignores orientation locks on large screens (≥600dp): check the player on a
       tablet/foldable.
-- [ ] Pre-existing bug: the "Retry" action on the playlist refresh error notification uses an
-      empty `Intent()` and does nothing (`SubscriptionWorker.retryAction`).
+- [x] Pre-existing bug, fixed: the "Retry" action on the playlist refresh error notification uses an
+      empty `Intent()` and does nothing (`SubscriptionWorker.retryAction`). Now a non-exported
+      `SubscriptionRetryReceiver` enqueues the same input again (`SubscriptionRetryTest`).
 - [ ] Optional: PiP auto-enter (`setAutoEnterEnabled`) as lint recommends for API 31+.
 
 ## Phase 3 — Release signing and builds
@@ -132,8 +133,12 @@ Done on stacked branches `refactor/coil-3` → `refactor/haze-2` → `refactor/d
       `allow_insecure_tls`) relaxes only that playlist's hosts, and the player follows the
       channel's playlist. Tests: `InsecureTlsTest` (self-signed HTTPS server),
       `Migration26To27Test` (device).
-- [ ] TV: there is no playlist settings screen, so the switch cannot be turned on from the
-      TV. Add one, or let the phone send the flag with `/playlists/subscribe`.
+- [x] The switch only existed for saved playlists, but a new playlist is downloaded before it
+      is saved, so a self-signed server could never be added (phone or TV). The add form now
+      has the switch; the worker relaxes that host only during the download
+      (`InsecureTlsHosts.allowingWhile`) and saves the flag on the playlists it creates. The
+      phone sends `allow_insecure_tls` with `/playlists/subscribe`, which covers the TV.
+      Still no TV screen to change it later for an existing playlist.
 - [ ] Crash reports: set `crashReportEmail` (Gradle property) or leave them off.
 - [ ] Install an emulator (AVD) and run the androidTest suites at least once, including
       `SubscriptionWorkerSchedulingTest`.
@@ -180,7 +185,7 @@ Branch `feat/material3-expressive`.
 - [ ] Still to do: the other text fields still use the `String` API (fine, not deprecated);
       `rememberModalBottomSheetState` stays on purpose; run the UI matrix script on an
       emulator.
-- [ ] Codec badge on the TV app.
+- [x] Codec badge on the TV app (channel cards; `ChannelCardCodecBadgeTest`).
 
 ## Phase 6 — Publishing
 
