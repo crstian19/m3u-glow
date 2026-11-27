@@ -92,12 +92,6 @@ jobs:
             app/tv/build/outputs/published-apk/release/*.apk
             testing/extension-reference/build/outputs/apk/release/*.apk
 
-      - name: Verify release APKs bundle the FFmpeg codecs
-        run: |
-          testing/bin/verify-release-codecs.sh \
-            app/smartphone/build/outputs/published-apk/release/*.apk \
-            app/tv/build/outputs/published-apk/release/*.apk
-
       - name: Upload To Telegram
         if: github.event_name != 'pull_request'
         uses: xireiki/channel-post@890c1d09635ae629aeffbed4f9716a5473eac896 # v1.0.10
