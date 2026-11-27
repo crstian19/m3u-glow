@@ -44,7 +44,7 @@ class NsdDeviceManagerImpl @Inject constructor(
                 val resolveListener = NsdResolveListener(
                     onResolved = { resolved ->
                         timber.d(
-                            "service resolved, name=${resolved?.serviceName}, host=${resolved?.host}, port=${resolved?.port}, attributes=${resolved?.attributes?.keys}"
+                            "service resolved, name=${resolved?.serviceName}, port=${resolved?.port}, attributes=${resolved?.attributes?.keys}"
                         )
                         if (resolved != null && resolved !in resolvedServices) {
                             resolvedServices += resolved

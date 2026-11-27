@@ -192,7 +192,7 @@ internal fun ChannelItem(
 
             else -> {
                 ListItem(
-                    headlineContent = {
+                    content = {
                         Text(
                             text = channel.title.trim(),
                             style = MaterialTheme.typography.titleSmall,

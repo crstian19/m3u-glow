@@ -690,7 +690,7 @@ private fun PlaylistRemovalRow(
         string.feat_playlist_configuration_remove_playlist
     )
     ListItem(
-        headlineContent = {
+        content = {
             Text(
                 text = actionLabel,
             )
@@ -776,7 +776,7 @@ private fun PlaylistDetailsSection(
     ) {
         Column {
             ListItem(
-                headlineContent = {
+                content = {
                     Text(
                         text = playlist.title.safeDisplayText(),
                         style = MaterialTheme.typography.titleMedium.copy(

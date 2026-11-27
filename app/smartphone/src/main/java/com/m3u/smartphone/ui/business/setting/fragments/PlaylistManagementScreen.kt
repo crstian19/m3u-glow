@@ -681,7 +681,7 @@ private fun PlaylistInlineEmptyState(
     modifier: Modifier = Modifier,
 ) {
     ListItem(
-        headlineContent = {
+        content = {
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodyLarge,
@@ -711,7 +711,7 @@ private fun PlaylistLoadingState(
 ) {
     val stateText = text ?: stringResource(string.ui_state_loading)
     ListItem(
-        headlineContent = {
+        content = {
             Text(
                 text = stateText,
                 style = MaterialTheme.typography.bodyLarge,

@@ -30,9 +30,11 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -264,10 +266,15 @@ private fun HueSlider(hue: Float, onHueChange: (Float) -> Unit) {
     val rainbow = remember {
         Brush.horizontalGradient((0..360 step 30).map { Color(seedForHue(it.toFloat())) })
     }
+    val state = remember { SliderState(hue, 0, 0f..359f) }
+    // The hex field also moves the hue; keep the thumb in step with it.
+    LaunchedEffect(hue) { if (state.value != hue) state.value = hue }
     Slider(
-        value = hue,
-        onValueChange = onHueChange,
-        valueRange = 0f..359f,
+        state = state,
+        onValueChange = { picked ->
+            state.value = picked
+            onHueChange(picked)
+        },
         colors = SliderDefaults.colors(
             thumbColor = Color(seedForHue(hue)),
             activeTrackColor = Color.Transparent,

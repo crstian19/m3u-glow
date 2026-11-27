@@ -34,7 +34,7 @@ internal object DatabaseModule {
         M3UDatabase::class.java,
         "m3u-database"
     )
-        .fallbackToDestructiveMigration()
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .addCallback(
             object : RoomDatabase.Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {

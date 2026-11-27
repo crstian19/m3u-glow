@@ -910,7 +910,7 @@ private fun ExtensionActionRow(
         else -> MaterialTheme.colorScheme.onSurface
     }
     ListItem(
-        headlineContent = {
+        content = {
             Text(
                 text = label,
                 color = contentColor,
@@ -1601,7 +1601,7 @@ private fun ExtensionDisclosureHeader(
         }
     )
     ListItem(
-        headlineContent = {
+        content = {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
@@ -1719,7 +1719,7 @@ private fun ExtensionTechnicalIdentity(
         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
         values.forEachIndexed { index, (key, label, value) ->
             ListItem(
-                headlineContent = {
+                content = {
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelLarge,
@@ -1795,7 +1795,7 @@ private fun ExtensionCapabilityList(
             }
             val permissionNeedsAttention = permission.required && !permission.granted
             ListItem(
-                headlineContent = {
+                content = {
                     Text(
                         text = capabilityName,
                         style = MaterialTheme.typography.titleSmall,
@@ -1879,7 +1879,7 @@ private fun ExtensionAuthorizationNetworkOrigins(
             }
             fixedOrigins.forEachIndexed { index, origin ->
                 ListItem(
-                    headlineContent = {
+                    content = {
                         ExtensionTechnicalValue(
                             value = origin.origin,
                             bidiFormatter = bidiFormatter,
@@ -1998,7 +1998,7 @@ private fun ExtensionAuthorizationSettingOriginRow(
     bidiFormatter: UiBidiFormatter,
 ) {
     ListItem(
-        headlineContent = {
+        content = {
             Text(
                 text = bidiFormatter.natural(
                     origin.label?.takeIf(String::isNotBlank)
@@ -2075,7 +2075,7 @@ private fun ExtensionNetworkOriginRow(
 ) {
     val needsAttention = state.requiresUserAttention
     ListItem(
-        headlineContent = headline,
+        content = headline,
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (origin != null && bidiFormatter != null) {

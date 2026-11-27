@@ -63,7 +63,7 @@ internal fun XtreamPanel(
         when (info) {
             Resource.Loading -> {
                 ListItem(
-                    headlineContent = {
+                    content = {
                         Text(
                             text = loadingDescription,
                         )
@@ -103,7 +103,7 @@ internal fun XtreamPanel(
 
             is Resource.Failure -> {
                 ListItem(
-                    headlineContent = {
+                    content = {
                         Text(
                             text = stringResource(DataSource.Xtream.resId),
                         )
@@ -171,7 +171,7 @@ private fun XtreamAccountContent(
 
     Column {
         ListItem(
-            headlineContent = {
+            content = {
                 Text(
                     text = username,
                     style = MaterialTheme.typography.titleMedium.copy(

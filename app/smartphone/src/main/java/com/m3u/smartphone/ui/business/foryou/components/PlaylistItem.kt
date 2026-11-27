@@ -52,7 +52,7 @@ internal fun PlaylistItem(
         modifier = modifier.semantics(mergeDescendants = true) { }
     ) {
         ListItem(
-            headlineContent = {
+            content = {
                 Text(
                     text = label,
                     style = MaterialTheme.typography.bodyMedium.copy(

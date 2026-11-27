@@ -76,7 +76,7 @@ internal fun EpgPlaylistItem(
     }
     ListItem(
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        headlineContent = {
+        content = {
             Text(
                 text = displayTitle,
                 style = MaterialTheme.typography.titleSmall.copy(

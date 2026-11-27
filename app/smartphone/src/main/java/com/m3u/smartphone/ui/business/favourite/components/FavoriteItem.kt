@@ -48,7 +48,7 @@ internal fun FavoriteItem(
         shape = AbsoluteSmoothCornerShape(spacing.medium, 65),
     ) {
         ListItem(
-            headlineContent = {
+            content = {
                 Text(
                     text = channel.title.trim(),
                     style = MaterialTheme.typography.titleSmall,

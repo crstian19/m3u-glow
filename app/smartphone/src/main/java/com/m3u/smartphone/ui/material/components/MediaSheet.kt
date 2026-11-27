@@ -3,7 +3,7 @@ package com.m3u.smartphone.ui.material.components
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.AddToHomeScreen
+import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Star
@@ -164,7 +164,7 @@ fun MediaSheet(
                                 }
                             )
                             MediaSheetItem(
-                                icon = Icons.Rounded.AddToHomeScreen,
+                                icon = Icons.AutoMirrored.Rounded.AddToHomeScreen,
                                 segment = ListSegment(2, 4),
                                 stringRes = string.feat_playlist_dialog_create_shortcut_title,
                                 onClick = {
@@ -197,7 +197,7 @@ fun MediaSheet(
                                 }
                             )
                             MediaSheetItem(
-                                icon = Icons.Rounded.AddToHomeScreen,
+                                icon = Icons.AutoMirrored.Rounded.AddToHomeScreen,
                                 segment = ListSegment(1, 2),
                                 stringRes = string.feat_playlist_dialog_create_shortcut_title,
                                 onClick = {

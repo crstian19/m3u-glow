@@ -507,7 +507,7 @@ private fun ChannelGalleryItem(
         }
     } else {
         ListItem(
-            headlineContent = {
+            content = {
                 text()
             },
             colors = ListItemDefaults.colors(
