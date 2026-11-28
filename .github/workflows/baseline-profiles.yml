@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   generate:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     # Real runs finish in 22-25 minutes; two emulator passes get room to spare.
     timeout-minutes: 60
 
