@@ -1,0 +1,7 @@
+# actionlint reads no config by default. `ubuntu-26.04` is a GitHub-hosted
+# runner label that Renovate already updated the workflows to; actionlint's
+# built-in label list is older, so it is declared here as a known label instead
+# of being reported as an unknown one.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
