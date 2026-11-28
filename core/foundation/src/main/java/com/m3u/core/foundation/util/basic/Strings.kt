@@ -13,17 +13,19 @@ fun String.title(): String {
 }
 
 /**
- * Capitalises the first letter of every sentence (start, after `. `, `! ` and `? `) and leaves
- * everything else untouched, so `URLs` and `HTTPS` keep their shape. Material 3 uses sentence
- * case for supporting text.
+ * Capitalises the first letter of every sentence (start, and after `.`, `!` or `?` followed by
+ * whitespace) and leaves everything else untouched, so `URLs`, `HTTPS` and `playlist.m3u` keep
+ * their shape. Material 3 uses sentence case for supporting text.
  */
 fun String.sentenceCase(): String {
     if (this.isEmpty()) return this
     val builder = StringBuilder(length)
     var sentenceStart = true
-    for (character in this) {
+    for ((index, character) in this.withIndex()) {
+        val endsSentence = (character == '.' || character == '!' || character == '?') &&
+            index + 1 < length && this[index + 1].isWhitespace()
         when {
-            character == '.' || character == '!' || character == '?' -> {
+            endsSentence -> {
                 builder.append(character)
                 sentenceStart = true
             }

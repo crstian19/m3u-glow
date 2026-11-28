@@ -37,6 +37,19 @@ class StringsTest {
     }
 
     @Test
+    fun `keeps dotted names lowercase after the first letter`() {
+        assertEquals("Open playlist.m3u files", "open playlist.m3u files".sentenceCase())
+        assertEquals(
+            "Example.test and crash.example.com",
+            "example.test and crash.example.com".sentenceCase(),
+        )
+        assertEquals(
+            "Version 1.2 is out. Update now",
+            "version 1.2 is out. update now".sentenceCase(),
+        )
+    }
+
+    @Test
     fun `keeps an empty string`() {
         assertEquals("", "".sentenceCase())
     }
