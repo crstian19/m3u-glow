@@ -237,8 +237,9 @@ Order: GitHub Releases → IzzyOnDroid → F-Droid → Google Play (optional).
 - In the EU Digital Services Act question on Play, declare **not a trader**.
 - Use a brand developer name and a dedicated contact email alias, never the personal one.
 - Donations, if any, only through external links (GitHub Sponsors, Ko-fi).
-- Store assets: the icon and the feature graphic are in
-  `fastlane/metadata/android/en-US/images/`.
+- Store assets: the icon (512x512) and the feature graphic (1024x500) are in
+  `fastlane/metadata/android/en-US/images/`; the TV banner ships as the app's launcher
+  banner resources (`app/tv/src/main/res/mipmap-*/ic_launcher.png`).
 
 ### Google Play removal risk
 
