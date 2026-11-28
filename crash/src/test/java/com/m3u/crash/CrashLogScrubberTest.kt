@@ -70,6 +70,31 @@ class CrashLogScrubberTest {
     }
 
     @Test
+    fun `redacts every credential parameter spelling`() {
+        val cases = mapOf(
+            "apikey=k1" to "apikey=<redacted>",
+            "api_key=k2" to "api_key=<redacted>",
+            "apiKey=k3" to "apiKey=<redacted>",
+            "authorization=a1" to "authorization=<redacted>",
+            "authToken=t1" to "authToken=<redacted>",
+            "auth_token=t2" to "auth_token=<redacted>",
+            "access_token=t3" to "access_token=<redacted>",
+            "refresh_token=t4" to "refresh_token=<redacted>",
+            "secret=s1" to "secret=<redacted>",
+            "client_secret=s2" to "client_secret=<redacted>",
+            "X-Auth-Token=h1" to "X-Auth-Token=<redacted>",
+            "passwd=p1" to "passwd=<redacted>",
+        )
+        for ((input, expected) in cases) {
+            assertEquals(expected, CrashLogScrubber.scrub(input), input)
+        }
+        assertEquals(
+            "api_key=<redacted>&refresh_token=<redacted>",
+            CrashLogScrubber.scrub("api_key=kk&refresh_token=tt"),
+        )
+    }
+
+    @Test
     fun `redacts the credentials in scheme-less xtream paths`() {
         val cases = mapOf(
             "/live/USER/PASS/123.ts" to "/live/<redacted>/<redacted>/123.ts",
@@ -126,6 +151,17 @@ class CrashLogScrubberTest {
                 "/series/$user/$password/${random.nextInt(100_000)}.mp4",
                 "/timeshift/$user/$password/60/2026-11-28:20-00/1.ts",
                 "$host:$port/live/$user/$password/1.m3u8",
+                "apikey=$key",
+                "api_key=$key",
+                "apiKey=$key",
+                "authorization=$auth",
+                "authToken=$token",
+                "auth_token=$token",
+                "access_token=$token",
+                "refresh_token=$token",
+                "secret=$password",
+                "client_secret=$password",
+                "X-Auth-Token=$token",
             )
             val prefix = random.prefix()
             val suffix = random.suffix()

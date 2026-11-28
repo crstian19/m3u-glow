@@ -10,9 +10,9 @@ package com.m3u.crash
  *
  * The rules are intentionally broad: any `scheme://...` token becomes [URL_PLACEHOLDER], the two
  * credential segments that follow `live`, `movie`, `series` or `timeshift` become
- * [REDACTED_PLACEHOLDER] (Xtream paths often arrive without a scheme), and any `user`, `username`,
- * `pass`, `password`, `token`, `key` or `auth` parameter loses its value. Over-redacting is
- * acceptable; leaking a credential is not.
+ * [REDACTED_PLACEHOLDER] (Xtream paths often arrive without a scheme), and any parameter whose
+ * name contains `user`, `pass`, `token`, `key`, `auth` or `secret` loses its value. Over-redacting
+ * is acceptable; leaking a credential is not.
  */
 object CrashLogScrubber {
     /** Values longer than this are truncated. 16 KB is the limit documented for crash payloads. */
@@ -33,8 +33,11 @@ object CrashLogScrubber {
         pattern = """(?i)(?<![a-z0-9])(live|movie|series|timeshift)/[^/?#&\s"'`<>]+/[^/?#&\s"'`<>]+""",
     )
 
+    // Any parameter name that contains a credential word, so the common spellings beyond the bare
+    // words are covered too: `api_key`, `apiKey`, `authorization`, `authToken`, `auth_token`,
+    // `access_token`, `refresh_token`, `client_secret`, `X-Auth-Token`. Over-redacting is fine.
     private val credentialParameter = Regex(
-        pattern = """(?i)(?<![a-z0-9])(username|password|token|auth|user|pass|key)=[^&\s"'`<>]*""",
+        pattern = """(?i)(?<![a-z0-9_\-])([a-z0-9_\-]*(?:user|pass|token|key|auth|secret)[a-z0-9_\-]*)=[^&\s"'`<>]*""",
     )
 
     private val trailingPunctuation = Regex("""[.,;:!?]+$""")
