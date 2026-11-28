@@ -98,10 +98,12 @@ jobs:
     needs: generate
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Pushing the update branch is the only write this workflow does, and it
-    # happens in its own job so the build job never holds a write token.
+    # Pushing the update branch is the workflow's write action; issues: write is
+    # only here because the same job tells a person about the new branch, since
+    # Actions cannot open the pull request itself.
     permissions:
       contents: write
+      issues: write
 
     steps:
       - name: Checkout
@@ -136,6 +138,38 @@ jobs:
           git push --set-upstream origin "$update_branch"
           echo "changed=true" >> "$GITHUB_OUTPUT"
           echo "branch=$update_branch" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the baseline profiles issue
+        if: steps.push.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATE_BRANCH: ${{ steps.push.outputs.branch }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Baseline profiles changed"
+          body="$(
+            printf '%s\n' \
+              "New baseline profiles were generated and pushed to \`$UPDATE_BRANCH\`." \
+              "" \
+              "- Open the pull request: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${DEFAULT_BRANCH}...${UPDATE_BRANCH}?expand=1" \
+              "- Workflow run: ${RUN_URL}" \
+              "- Branch: \`$UPDATE_BRANCH\`"
+          )"
+          # The title is a fixed string, so it is safe to embed in the jq filter.
+          existing="$(gh issue list \
+            --state open \
+            --limit 100 \
+            --search "in:title \"$title\"" \
+            --json number,title \
+            --jq "map(select(.title == \"$title\"))[0].number // empty")"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+            echo "Added a comment to issue #$existing."
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
 
       - name: Write the job summary
         env:
