@@ -14,6 +14,6 @@ jobs:
     if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Agent guides stay out of the public repository
         run: testing/bin/check-no-agent-guides.sh HEAD
