@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.m3u.data.database.dao.ChannelDao
 import com.m3u.data.database.model.Channel
 import com.m3u.data.database.model.ChannelMetadataBase
@@ -12,6 +13,7 @@ import com.m3u.data.database.model.Playlist
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,6 +22,13 @@ import org.junit.runner.RunWith
  * Imports a generated playlist of [CHANNEL_COUNT] channels and records how long the metadata
  * work takes, both in its pre-fix shape (one UPDATE per channel, no composite index) and with
  * the batched statement and the index. Timings go to logcat under [TAG].
+ *
+ * The run takes minutes on a device, so it is skipped unless explicitly enabled:
+ *
+ * ```
+ * ./gradlew :data:connectedDebugAndroidTest \
+ *     -Pandroid.testInstrumentationRunnerArguments.runImportBenchmark=true
+ * ```
  */
 @RunWith(AndroidJUnit4::class)
 class ChannelImportBenchmarkTest {
@@ -28,6 +37,11 @@ class ChannelImportBenchmarkTest {
 
     @Before
     fun setUp() {
+        assumeTrue(
+            "Enable the import benchmark with -e runImportBenchmark=true",
+            InstrumentationRegistry.getArguments()
+                .getString(BENCHMARK_ARGUMENT) == "true",
+        )
         val context = ApplicationProvider.getApplicationContext<Context>()
         database = Room.inMemoryDatabaseBuilder(context, M3UDatabase::class.java)
             .allowMainThreadQueries()
@@ -42,7 +56,7 @@ class ChannelImportBenchmarkTest {
 
     @After
     fun tearDown() {
-        database.close()
+        if (this::database.isInitialized) database.close()
     }
 
     @Test
@@ -126,6 +140,7 @@ class ChannelImportBenchmarkTest {
 
     private companion object {
         const val TAG = "ImportPerformance"
+        const val BENCHMARK_ARGUMENT = "runImportBenchmark"
         const val CHANNEL_COUNT = 20_000
         const val BATCH_SIZE = 500
         const val PLAYLIST_URL = "https://example.test/benchmark.m3u"
