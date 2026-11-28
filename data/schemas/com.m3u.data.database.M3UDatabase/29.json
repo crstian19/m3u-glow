@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 29,
-    "identityHash": "04e9a1c7f96551a07a6be94919dbe457",
+    "identityHash": "dca250305d29d6c0a17760b32ef12ac2",
     "entities": [
       {
         "tableName": "playlists",
@@ -170,15 +170,6 @@
             ],
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_streams_playlist_url_relation_id` ON `${TABLE_NAME}` (`playlist_url`, `relation_id`)"
-          },
-          {
-            "name": "index_streams_playlist_url",
-            "unique": false,
-            "columnNames": [
-              "playlist_url"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_streams_playlist_url` ON `${TABLE_NAME}` (`playlist_url`)"
           },
           {
             "name": "index_streams_favourite",
@@ -893,7 +884,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '04e9a1c7f96551a07a6be94919dbe457')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'dca250305d29d6c0a17760b32ef12ac2')"
     ]
   }
 }

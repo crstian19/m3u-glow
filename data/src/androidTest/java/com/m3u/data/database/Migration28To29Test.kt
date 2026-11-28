@@ -4,6 +4,7 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -52,6 +53,14 @@ class Migration28To29Test {
             while (cursor.moveToNext()) indexedColumns += cursor.getString(name)
         }
         assertEquals(listOf("playlist_url", "relation_id"), indexedColumns)
+        val indexNames = mutableListOf<String>()
+        migrated.query("PRAGMA index_list(`streams`)").use { cursor ->
+            val name = cursor.getColumnIndexOrThrow("name")
+            while (cursor.moveToNext()) indexNames += cursor.getString(name)
+        }
+        assertTrue(indexNames.contains("index_streams_playlist_url_relation_id"))
+        assertFalse(indexNames.contains("index_streams_playlist_url"))
+        assertTrue(indexNames.contains("index_streams_favourite"))
 
         migrated.query(
             "SELECT title, relation_id FROM streams WHERE playlist_url = '$PLAYLIST_URL'"

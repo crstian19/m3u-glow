@@ -35,7 +35,7 @@ data class Channel(
     val title: String,
     @ColumnInfo(name = "cover")
     val cover: String? = null,
-    @ColumnInfo(name = "playlist_url", index = true)
+    @ColumnInfo(name = "playlist_url")
     val playlistUrl: String,
     @ColumnInfo(name = "license_type", defaultValue = "NULL")
     val licenseType: String? = null,

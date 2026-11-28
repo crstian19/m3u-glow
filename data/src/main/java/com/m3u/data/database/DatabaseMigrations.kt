@@ -523,6 +523,9 @@ internal object DatabaseMigrations {
                 "CREATE INDEX IF NOT EXISTS `index_streams_playlist_url_relation_id` " +
                     "ON `streams` (`playlist_url`, `relation_id`)"
             )
+            // The composite index has playlist_url as its leading column, so the single-column
+            // index only adds write cost.
+            db.execSQL("DROP INDEX IF EXISTS `index_streams_playlist_url`")
         }
     }
 
