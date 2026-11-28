@@ -92,7 +92,6 @@ class ProviderRefreshWorker @AssistedInject constructor(
         )
 
     companion object {
-        private const val PROVIDER_NOTIFICATION_ID_BASE = 2_000_000
         internal const val INPUT_PLAYLIST_URL = "playlist-url"
         internal const val INPUT_REFRESH_REASON = "refresh-reason"
         private const val OUTPUT_CHANNEL_COUNT = "channel-count"
@@ -413,7 +412,6 @@ internal class ExtensionContributionRefreshWorker @AssistedInject constructor(
         )
 
     companion object {
-        private const val CONTRIBUTION_NOTIFICATION_ID_BASE = 3_000_000
         private const val OUTPUT_PROGRESS = "progress"
         private const val OUTPUT_METADATA_COUNT = "metadata-count"
         private const val OUTPUT_PROGRAMME_COUNT = "programme-count"

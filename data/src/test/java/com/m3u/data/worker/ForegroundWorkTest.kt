@@ -67,6 +67,27 @@ class ForegroundWorkTest {
     }
 
     @Test
+    fun `provider and contribution notification id ranges stay disjoint`() {
+        val seeds = (1..1_000).map { "https://example.test/playlist/$it.m3u" }
+
+        val providerIds = seeds.map {
+            playlistWorkNotificationId(it, PROVIDER_NOTIFICATION_ID_BASE)
+        }
+        val contributionIds = seeds.map {
+            playlistWorkNotificationId(it, CONTRIBUTION_NOTIFICATION_ID_BASE)
+        }
+
+        assertTrue(
+            providerIds.all {
+                it >= PROVIDER_NOTIFICATION_ID_BASE &&
+                    it < CONTRIBUTION_NOTIFICATION_ID_BASE
+            }
+        )
+        assertTrue(contributionIds.all { it >= CONTRIBUTION_NOTIFICATION_ID_BASE })
+        assertTrue(providerIds.toSet().intersect(contributionIds.toSet()).isEmpty())
+    }
+
+    @Test
     fun `long imports request foreground`() {
         assertTrue(DataSource.M3U.runsLongImport())
         assertTrue(DataSource.Xtream.runsLongImport())

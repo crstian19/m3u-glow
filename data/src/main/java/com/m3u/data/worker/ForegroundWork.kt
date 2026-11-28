@@ -88,8 +88,17 @@ internal object PlaylistWorkNotification {
 /**
  * Stable per-playlist notification id, so two imports of different playlists do not share the
  * foreground notification, and a retry of the same import reuses it.
+ *
+ * The id stays inside `[base, base + NOTIFICATION_ID_SPAN)`, which keeps the ranges of the
+ * workers disjoint as long as their bases are at least [NOTIFICATION_ID_SPAN] apart.
  */
 internal fun playlistWorkNotificationId(seed: String, base: Int): Int =
-    base + (seed.hashCode() and NOTIFICATION_ID_MASK)
+    base + seed.hashCode().mod(NOTIFICATION_ID_SPAN)
 
-private const val NOTIFICATION_ID_MASK = 0xFF_FFFF
+/** Leases the provider import notification range. */
+internal const val PROVIDER_NOTIFICATION_ID_BASE = 2_000_000
+
+/** Leases the extension contribution notification range. */
+internal const val CONTRIBUTION_NOTIFICATION_ID_BASE = 3_000_000
+
+private const val NOTIFICATION_ID_SPAN = 1_000_000
