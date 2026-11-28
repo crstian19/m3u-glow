@@ -4,7 +4,8 @@ name: PR title
 # outside contributor writes that title, so it gets the same shape as a local
 # commit message: a Conventional Commit with a scope.
 on:
-  pull_request:
+  # zizmor: ignore[dangerous-triggers] the base-branch definition must be the one that runs: with pull_request a fork can edit this workflow in its own PR and make the check pass. Safe here because the job never checks out PR code, the action is SHA-pinned and the token stays read-only, so the privileged trigger grants nothing an attacker can use.
+  pull_request_target:
     types:
       - opened
       - edited
@@ -12,10 +13,11 @@ on:
       # Runs again on every push, which required checks need.
       - synchronize
 
-# `pull_request` is enough for forks: the action only reads the title with the
-# read-only token a fork run receives, and there is no checkout. The workflow
-# definition comes from the pull request branch, so a contributor could edit it
-# for their own PR; the check is a helper, not a guarantee.
+# `pull_request_target` runs the workflow as defined on the base branch, so a
+# fork cannot edit this check away in its own PR. The privileges that make the
+# trigger dangerous are not used: there is no checkout, so no pull request code
+# runs; the action is pinned to a commit SHA; and the token only reads the pull
+# request title.
 permissions:
   pull-requests: read
 
@@ -26,6 +28,9 @@ concurrency:
 jobs:
   validate:
     name: Validate PR title
+    # An edit that leaves the title alone (body, base branch) would otherwise
+    # re-run the check for nothing.
+    if: github.event.action != 'edited' || github.event.changes.title != null
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
