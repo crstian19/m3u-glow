@@ -237,7 +237,9 @@ Order: GitHub Releases → IzzyOnDroid → F-Droid → Google Play (optional).
 - In the EU Digital Services Act question on Play, declare **not a trader**.
 - Use a brand developer name and a dedicated contact email alias, never the personal one.
 - Donations, if any, only through external links (GitHub Sponsors, Ko-fi).
-- Store assets are ready in `branding/` (icon-512, feature graphic, TV banner).
+- Store assets: the icon (512x512) and the feature graphic (1024x500) are in
+  `fastlane/metadata/android/en-US/images/`; the TV banner ships as the app's launcher
+  banner resources (`app/tv/src/main/res/mipmap-*/ic_launcher.png`).
 
 ### Google Play removal risk
 
@@ -259,5 +261,5 @@ Order: GitHub Releases → IzzyOnDroid → F-Droid → Google Play (optional).
 
 - [x] Cherry-picked fork fixes (crashes, stuck refresh, EPG from playlist header).
 - [x] Rebrand: name, application ids, extension permission, strings, credits, crash email.
-- [x] Logo: `#` + glowing play, generated from `branding/mark.py`.
+- [x] Logo: `#` + glowing play (the icon in `fastlane/metadata/android/en-US/images/`).
 - [x] Fixed the "recent channels" launcher shortcut.

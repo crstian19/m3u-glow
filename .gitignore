@@ -27,7 +27,9 @@ testing/mock-server/build/
 testing/extension-reference/build/
 samples/*/build/
 
-# Agent guides live in the private mirror only (testing/bin/check-no-agent-guides.sh).
+# Private files live in the mirror only (testing/bin/check-no-private-files.sh):
+# agent guides and the logo sources.
+/branding/
 AGENTS.md
 /docs/ai/
 /docs/plans/

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="branding/icon-512.png" width="112" alt="M3U Glow icon">
+<img src="fastlane/metadata/android/en-US/images/icon.png" width="112" alt="M3U Glow icon">
 
 # M3U Glow
 
@@ -42,11 +42,6 @@ M3U Glow is a fork of [M3UAndroid](https://github.com/oxyroid/M3UAndroid) by
 
 Extensions built for M3UAndroid must ask for the
 `me.crstian.m3uglow.permission.BIND_EXTENSION_HOST` permission to work with M3U Glow.
-
-## Branding
-
-The icons are generated from `branding/generate.py`. Edit the script and run
-`python3 branding/generate.py` from the repository root.
 
 ## License
 
