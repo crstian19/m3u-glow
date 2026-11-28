@@ -10,9 +10,9 @@ committed locally. Nothing is pushed yet.
 
 - [ ] Create `crstian19/m3u-glow` on GitHub (links in the app and README already point there).
 - [ ] Push `fix/fork-fixes` and `feat/rebrand-m3u-glow`, open one PR each, run `/code-review` first.
-- [ ] CI: remove the Telegram upload step in `.github/workflows/android.yml` (it posts to the
+- [x] CI: remove the Telegram upload step in `.github/workflows/android.yml` (it posts to the
       upstream channel with `BOT_TOKEN`, `CHAT_ID`, `API_ID`, `API_HASH`).
-- [ ] CI: point nightly/release links at the new repo.
+- [x] CI: point nightly/release links at the new repo, and run the workflows on `main`.
 
 ## Phase 1 — Safe dependency updates (low risk)
 

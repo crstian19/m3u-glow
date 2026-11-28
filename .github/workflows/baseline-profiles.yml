@@ -3,7 +3,7 @@ name: Baseline Profiles
 on:
   workflow_dispatch:
   push:
-    branches: [ "master" ]
+    branches: [ "main" ]
     paths:
       - 'build.gradle.kts'
       - 'gradle/libs.versions.toml'
