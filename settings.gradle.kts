@@ -22,6 +22,7 @@ include(
     ":app:tv"
 )
 include(":core", ":core:foundation")
+include(":crash")
 include(
     ":extension:api",
     ":extension:runtime",

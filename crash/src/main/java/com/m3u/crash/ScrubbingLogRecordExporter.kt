@@ -1,0 +1,82 @@
+package com.m3u.crash
+
+import io.opentelemetry.api.common.AttributeKey
+import io.opentelemetry.api.common.Attributes
+import io.opentelemetry.api.common.Value
+import io.opentelemetry.sdk.common.CompletableResultCode
+import io.opentelemetry.sdk.logs.data.Body
+import io.opentelemetry.sdk.logs.data.LogRecordData
+import io.opentelemetry.sdk.logs.export.LogRecordExporter
+
+/**
+ * Scrubs every exported log record, so nothing sensitive leaves the device even if a future
+ * caller adds a log record that does not go through the crash instrumentation.
+ *
+ * The OTel Java SDK copies a record when the batch processor receives it, which happens before
+ * any log processor added through [io.opentelemetry.android.OpenTelemetryRumBuilder] runs.
+ * Scrubbing at the exporter is therefore the only reliable hook.
+ */
+internal class ScrubbingLogRecordExporter(
+    private val delegate: LogRecordExporter,
+) : LogRecordExporter {
+    override fun export(logRecords: Collection<LogRecordData>): CompletableResultCode =
+        delegate.export(logRecords.map(::scrub))
+
+    override fun flush(): CompletableResultCode = delegate.flush()
+
+    override fun shutdown(): CompletableResultCode = delegate.shutdown()
+
+    private fun scrub(record: LogRecordData): LogRecordData =
+        if (record is ScrubbingLogRecordData) record else ScrubbingLogRecordData(record)
+}
+
+@Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+internal class ScrubbingLogRecordData(
+    private val delegate: LogRecordData,
+) : LogRecordData {
+    override fun getResource() = delegate.resource
+
+    override fun getInstrumentationScopeInfo() = delegate.instrumentationScopeInfo
+
+    override fun getTimestampEpochNanos() = delegate.timestampEpochNanos
+
+    override fun getObservedTimestampEpochNanos() = delegate.observedTimestampEpochNanos
+
+    override fun getSpanContext() = delegate.spanContext
+
+    override fun getSeverity() = delegate.severity
+
+    override fun getSeverityText() = delegate.severityText
+
+    // Kotlin's interface delegation does not forward Java default methods, and both of these
+    // defaults return null, so they must be forwarded explicitly.
+    override fun getEventName(): String? = delegate.eventName
+
+    override fun getBodyValue(): Value<*>? = delegate.bodyValue
+
+    override fun getBody(): Body {
+        val body = delegate.body
+        if (body.type != Body.Type.STRING) return body
+        val scrubbed = CrashLogScrubber.scrub(body.asString()) ?: return body
+        return Body.string(scrubbed)
+    }
+
+    override fun getTotalAttributeCount() = delegate.totalAttributeCount
+
+    override fun getAttributes(): Attributes {
+        val attributes = delegate.attributes
+        if (attributes.isEmpty) return attributes
+        val builder = Attributes.builder()
+        attributes.asMap().forEach { (key, value) ->
+            @Suppress("UNCHECKED_CAST")
+            val typedKey = key as AttributeKey<Any>
+            builder.put(typedKey, scrubValue(value))
+        }
+        return builder.build()
+    }
+
+    private fun scrubValue(value: Any): Any {
+        if (value !is String) return value
+        return CrashLogScrubber.scrub(value) ?: value
+    }
+}
