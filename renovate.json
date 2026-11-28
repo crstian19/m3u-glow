@@ -1,15 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "github>crstian19/.github:renovate-config",
-    "helpers:pinGitHubActionDigestsToSemver"
+    "github>crstian19/.github:renovate-config"
   ],
-  "description": "Keeps dependencies and workflow actions current. The shared preset adds config:recommended, osvVulnerabilityAlerts, the Europe/Madrid timezone and turns the dependency dashboard off.",
-  "minimumReleaseAge": "3 days",
-  "vulnerabilityAlerts": {
-    "description": "Security updates must not wait for the release-age cushion: they ship as soon as OSV reports them.",
-    "minimumReleaseAge": null
-  },
+  "description": "Project-specific Renovate rules. The shared preset covers the generic ones: config:recommended, action digest pinning, the three-day release age with immediate security updates, the Europe/Madrid timezone and the GitHub Actions group.",
   "packageRules": [
     {
       "description": "Kotlin, KSP and the Compose compiler plugin share one Kotlin version; bumping them apart breaks compilation.",
@@ -58,19 +52,6 @@
         "io.opentelemetry.android.**",
         "io.opentelemetry:*",
         "io.opentelemetry.**"
-      ]
-    },
-    {
-      "description": "Minor, patch, pin and digest action updates share the pinning rules and are reviewed together; major action updates get their own pull request so a breaking bump is easy to isolate.",
-      "groupName": "GitHub Actions",
-      "matchManagers": [
-        "github-actions"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch",
-        "pin",
-        "digest"
       ]
     },
     {
