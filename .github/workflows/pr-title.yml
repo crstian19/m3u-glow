@@ -1,0 +1,58 @@
+name: PR title
+
+# Pull requests are squash-merged with the PR title as the commit title, and an
+# outside contributor writes that title, so it gets the same shape as a local
+# commit message: a Conventional Commit with a scope.
+on:
+  # zizmor: ignore[dangerous-triggers] the base-branch definition must be the one that runs: with pull_request a fork can edit this workflow in its own PR and make the check pass. Safe here because the job never checks out PR code, the action is SHA-pinned and the token stays read-only, so the privileged trigger grants nothing an attacker can use.
+  pull_request_target:
+    types:
+      - opened
+      - edited
+      - reopened
+      # Runs again on every push, which required checks need.
+      - synchronize
+
+# `pull_request_target` runs the workflow as defined on the base branch, so a
+# fork cannot edit this check away in its own PR. The privileges that make the
+# trigger dangerous are not used: there is no checkout, so no pull request code
+# runs; the action is pinned to a commit SHA; and the token only reads the pull
+# request title.
+permissions:
+  pull-requests: read
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate PR title
+    # An edit that leaves the title alone (body, base branch) would otherwise
+    # re-run the check for nothing.
+    if: github.event.action != 'edited' || github.event.changes.title != null
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check the title matches the repository convention
+        uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          # The types this repository uses in commit messages.
+          types: |
+            feat
+            fix
+            docs
+            chore
+            refactor
+            test
+            ci
+            build
+            perf
+            style
+            revert
+          # A scope is part of the convention (`feat(crash):`, `chore(deps):`,
+          # `ci(github):`); the allowed scopes are not restricted.
+          requireScope: true
