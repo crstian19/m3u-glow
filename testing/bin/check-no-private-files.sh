@@ -6,7 +6,7 @@
 # the private mirror, whose main branch merges this one. The check uses allowlists so it
 # does not need to name every tool.
 #
-# Usage: check-no-agent-guides.sh [commit]   (default: HEAD)
+# Usage: check-no-private-files.sh [commit]   (default: HEAD)
 set -euo pipefail
 
 commit="${1:-HEAD}"
