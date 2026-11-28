@@ -390,9 +390,10 @@ internal class SubscriptionProviderImporter @Inject constructor(
                 acceptedCount += accepted.size
             }
 
-        affectedReferences.forEach { reference ->
-            channelDao.recomputeEffectiveMetadata(playlistUrl, reference)
-        }
+        channelDao.recomputeEffectiveMetadata(
+            playlistUrl = playlistUrl,
+            channelReferences = affectedReferences,
+        )
         acceptedCount
     }
 
@@ -409,11 +410,12 @@ internal class SubscriptionProviderImporter @Inject constructor(
             if (previous.isEmpty()) return@withTransaction 0
             val removedCount = channelDao.deleteMetadataOverlays(extensionId.value)
             previous
-                .asSequence()
-                .map { overlay -> overlay.playlistUrl to overlay.channelReference }
-                .distinct()
-                .forEach { (playlistUrl, channelReference) ->
-                    channelDao.recomputeEffectiveMetadata(playlistUrl, channelReference)
+                .groupBy(
+                    ExtensionChannelMetadataOverlay::playlistUrl,
+                    ExtensionChannelMetadataOverlay::channelReference,
+                )
+                .forEach { (playlistUrl, references) ->
+                    channelDao.recomputeEffectiveMetadata(playlistUrl, references)
                 }
             removedCount
         }

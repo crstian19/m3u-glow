@@ -517,10 +517,25 @@ internal object DatabaseMigrations {
         }
     }
 
+    val MIGRATION_28_29 = object : Migration(28, 29) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_streams_playlist_url_relation_id` " +
+                    "ON `streams` (`playlist_url`, `relation_id`)"
+            )
+        }
+    }
+
     /**
      * Every manual migration after the credential-vault one (22 to 23), in order. The app and
      * the migration tests both use it, so adding a version cannot leave a test without a path.
      */
     val MIGRATIONS_SINCE_24: Array<Migration>
-        get() = arrayOf(MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28)
+        get() = arrayOf(
+            MIGRATION_24_25,
+            MIGRATION_25_26,
+            MIGRATION_26_27,
+            MIGRATION_27_28,
+            MIGRATION_28_29,
+        )
 }

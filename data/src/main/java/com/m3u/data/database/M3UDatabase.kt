@@ -40,7 +40,7 @@ import com.m3u.data.database.model.ProviderPlaybackSessionEntity
         ExtensionChannelMetadataOverlay::class,
         ChannelMediaInfo::class,
     ],
-    version = 28,
+    version = 29,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(
