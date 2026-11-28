@@ -27,6 +27,7 @@ class BackupWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         createChannel()
         uri ?: return Result.failure()
+        ForegroundPromotion { setForeground(getForegroundInfo()) }.promote()
         try {
             playlistRepository.backupOrThrow(uri)
         } catch (cancelled: CancellationException) {

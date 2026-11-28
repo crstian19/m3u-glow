@@ -28,6 +28,7 @@ class RestoreWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         createChannel()
         uri ?: return Result.failure()
+        ForegroundPromotion { setForeground(getForegroundInfo()) }.promote()
         try {
             playlistRepository.restoreOrThrow(uri)
         } catch (cancelled: CancellationException) {

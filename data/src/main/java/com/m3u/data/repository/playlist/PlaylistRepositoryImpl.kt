@@ -98,6 +98,7 @@ import javax.inject.Inject
 
 private const val BUFFER_M3U_CAPACITY = 500
 private const val BUFFER_XTREAM_CAPACITY = 100
+private const val IMPORT_TRANSACTION_BATCH_SIZE = 500
 private const val MAX_STAGED_CHANNELS = 200_000
 private const val MAX_STAGED_CHANNEL_BYTES = 256L * 1024L * 1024L
 private const val MAX_STAGED_CHANNEL_RECORD_BYTES = 1024 * 1024
@@ -144,6 +145,13 @@ private data class ProviderChannelRestoreEntry(
 private data class M3uSourceLocation(
     val internalUrl: String,
     val destinationFile: File? = null,
+)
+
+/** What the import setup transaction resolved that the later insert batches need. */
+private data class ImportPreparation(
+    val favOrHiddenRelationIds: Set<String>,
+    val favOrHiddenUrls: Set<String>,
+    val isFirstImport: Boolean,
 )
 
 @Serializable
@@ -234,7 +242,7 @@ internal class PlaylistRepositoryImpl @Inject constructor(
             val playlistStrategy = settings[PreferencesKeys.PLAYLIST_STRATEGY]
             var newEpgSources = emptyList<String>()
             val commitDatabase: suspend () -> Unit = {
-                database.withTransaction {
+                val preparation = database.withTransaction {
                     val favOrHiddenRelationIds = when (playlistStrategy) {
                         PlaylistStrategy.ALL -> emptySet()
                         PlaylistStrategy.KEEP ->
@@ -264,28 +272,39 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                     ) ?: Playlist(title, internalUrl, source = DataSource.M3U)
                     deleteChannelsForImport(internalUrl, playlistStrategy)
                     playlistDao.insertOrReplace(playlist)
-                    staging.forEachBatch(BUFFER_M3U_CAPACITY) { staged ->
-                        val channelsToInsert = staged
-                            .asSequence()
-                            .filterNot { record ->
-                                val relationId = record.preservationRelationId
-                                playlistStrategy == PlaylistStrategy.KEEP &&
-                                    (
-                                        if (relationId == null) {
-                                            record.channel.url in favOrHiddenUrls
-                                        } else {
-                                            relationId in favOrHiddenRelationIds
-                                        }
-                                    )
-                            }
-                            .map(StagedChannel::channel)
-                            .toList()
-                        if (channelsToInsert.isNotEmpty()) {
+                    ImportPreparation(
+                        favOrHiddenRelationIds = favOrHiddenRelationIds,
+                        favOrHiddenUrls = favOrHiddenUrls,
+                        isFirstImport = isFirstImport,
+                    )
+                }
+                // One transaction per bounded batch: a long import keeps the write lock for
+                // milliseconds at a time, so readers keep getting turns.
+                staging.forEachBatch(IMPORT_TRANSACTION_BATCH_SIZE) { staged ->
+                    val channelsToInsert = staged
+                        .asSequence()
+                        .filterNot { record ->
+                            val relationId = record.preservationRelationId
+                            playlistStrategy == PlaylistStrategy.KEEP &&
+                                (
+                                    if (relationId == null) {
+                                        record.channel.url in preparation.favOrHiddenUrls
+                                    } else {
+                                        relationId in preparation.favOrHiddenRelationIds
+                                    }
+                                )
+                        }
+                        .map(StagedChannel::channel)
+                        .toList()
+                    if (channelsToInsert.isNotEmpty()) {
+                        database.withTransaction {
                             channelDao.insertOrReplaceAll(*channelsToInsert.toTypedArray())
                         }
                     }
+                }
+                database.withTransaction {
                     channelDao.deleteOrphanedMetadata(internalUrl)
-                    if (isFirstImport) {
+                    if (preparation.isFirstImport) {
                         newEpgSources = registerHeaderEpgSources(internalUrl, headerEpgUrls)
                     }
                 }
@@ -451,7 +470,7 @@ internal class PlaylistRepositoryImpl @Inject constructor(
             )
             try {
                 val playlistStrategy = settings[PreferencesKeys.PLAYLIST_STRATEGY]
-                database.withTransaction {
+                val preserved = database.withTransaction {
                     val favOrHiddenRelationIdsByPlaylistUrl: Map<String, Set<String>> =
                         when (playlistStrategy) {
                             PlaylistStrategy.ALL -> emptyMap()
@@ -471,26 +490,32 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                         deleteChannelsForImport(playlist.url, playlistStrategy)
                         playlistDao.insertOrReplace(playlist)
                     }
-                    staging.forEachBatch(BUFFER_XTREAM_CAPACITY) { staged ->
-                        val channelsToInsert = staged
-                            .asSequence()
-                            .filterNot { record ->
-                                playlistStrategy == PlaylistStrategy.KEEP &&
-                                    isXtreamRelationPreserved(
-                                        playlistUrl = record.channel.playlistUrl,
-                                        relationId = record.preservationRelationId,
-                                        preservedRelationIdsByPlaylistUrl =
-                                            favOrHiddenRelationIdsByPlaylistUrl,
-                                    )
-                            }
-                            .map(StagedChannel::channel)
-                            .toList()
-                        if (channelsToInsert.isNotEmpty()) {
+                    favOrHiddenRelationIdsByPlaylistUrl
+                }
+                // One transaction per bounded batch, so a long import does not hold the write
+                // lock while the whole playlist is inserted.
+                staging.forEachBatch(IMPORT_TRANSACTION_BATCH_SIZE) { staged ->
+                    val channelsToInsert = staged
+                        .asSequence()
+                        .filterNot { record ->
+                            playlistStrategy == PlaylistStrategy.KEEP &&
+                                isXtreamRelationPreserved(
+                                    playlistUrl = record.channel.playlistUrl,
+                                    relationId = record.preservationRelationId,
+                                    preservedRelationIdsByPlaylistUrl = preserved,
+                                )
+                        }
+                        .map(StagedChannel::channel)
+                        .toList()
+                    if (channelsToInsert.isNotEmpty()) {
+                        database.withTransaction {
                             channelDao.insertOrReplaceAll(*channelsToInsert.toTypedArray())
                         }
                     }
-                    requiredPlaylists.forEach { playlist ->
-                        channelDao.deleteOrphanedMetadata(playlist.url)
+                }
+                database.withTransaction {
+                    requiredPlaylistUrls.forEach { playlistUrl ->
+                        channelDao.deleteOrphanedMetadata(playlistUrl)
                     }
                 }
                 replaceExtensionContributions(

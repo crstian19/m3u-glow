@@ -109,6 +109,16 @@ internal fun playlistTitleInLocalizedSentence(
     bidiFormatter: UiBidiFormatter,
 ): String = bidiFormatter.natural(title.safeDisplayText())
 
+/**
+ * Only operations that own the playlist data block the add action. A loading playlist list and
+ * a subscription already running do not: the editor gates a second submission on its own, and
+ * the list keeps loading independently.
+ */
+internal fun playlistAddActionEnabled(
+    dataOperationInProgress: Boolean,
+    providerOperationInProgress: Boolean,
+): Boolean = !dataOperationInProgress && !providerOperationInProgress
+
 @Composable
 internal fun PlaylistManagementOverviewScreen(
     backingUpOrRestoring: BackingUpAndRestoringState,
@@ -204,11 +214,10 @@ internal fun PlaylistManagementOverviewScreen(
                     icon = Icons.Rounded.Add,
                     onClick = onAddPlaylist,
                     emphasized = true,
-                    enabled =
-                        !dataOperationInProgress &&
-                            !operationInProgress &&
-                            !subscriptionInProgress &&
-                            !subscriptionStatusVisible,
+                    enabled = playlistAddActionEnabled(
+                        dataOperationInProgress = dataOperationInProgress,
+                        providerOperationInProgress = operationInProgress,
+                    ),
                     modifier = Modifier.testTag("playlist-add-action"),
                 )
             }

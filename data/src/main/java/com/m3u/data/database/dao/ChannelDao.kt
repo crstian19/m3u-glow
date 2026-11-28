@@ -14,6 +14,58 @@ import com.m3u.data.database.model.ChannelMetadataBase
 import com.m3u.data.database.model.ExtensionChannelMetadataOverlay
 import kotlinx.coroutines.flow.Flow
 
+/** Upper bound for one `IN (...)` list; stays below SQLite's bound-parameter limit. */
+private const val METADATA_RECOMPUTE_BATCH_SIZE = 500
+
+/**
+ * Recomputes the effective title and category of every channel in the batch.
+ *
+ * Each correlated subquery reads `streams.relation_id` of the row being updated, and the outer
+ * filter is covered by `index_streams_playlist_url_relation_id`, so SQLite searches the batch's
+ * rows instead of scanning the playlist once per channel.
+ */
+internal const val RECOMPUTE_EFFECTIVE_METADATA_SQL = """
+    UPDATE streams
+    SET title = COALESCE(
+            (
+                SELECT overlay.title
+                FROM extension_channel_metadata_overlays AS overlay
+                WHERE overlay.playlist_url = :playlistUrl
+                AND overlay.channel_reference = streams.relation_id
+                AND overlay.title IS NOT NULL
+                ORDER BY overlay.extension_id ASC
+                LIMIT 1
+            ),
+            (
+                SELECT base.title
+                FROM channel_metadata_bases AS base
+                WHERE base.playlist_url = :playlistUrl
+                AND base.channel_reference = streams.relation_id
+            ),
+            title
+        ),
+        `group` = COALESCE(
+            (
+                SELECT overlay.category
+                FROM extension_channel_metadata_overlays AS overlay
+                WHERE overlay.playlist_url = :playlistUrl
+                AND overlay.channel_reference = streams.relation_id
+                AND overlay.category IS NOT NULL
+                ORDER BY overlay.extension_id ASC
+                LIMIT 1
+            ),
+            (
+                SELECT base.category
+                FROM channel_metadata_bases AS base
+                WHERE base.playlist_url = :playlistUrl
+                AND base.channel_reference = streams.relation_id
+            ),
+            `group`
+        )
+    WHERE playlist_url = :playlistUrl
+    AND relation_id IN (:channelReferences)
+    """
+
 @Dao
 interface ChannelDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -93,53 +145,33 @@ interface ChannelDao {
     )
     suspend fun deleteMetadataOverlays(extensionId: String): Int
 
-    @Query(
-        """
-        UPDATE streams
-        SET title = COALESCE(
-                (
-                    SELECT overlay.title
-                    FROM extension_channel_metadata_overlays AS overlay
-                    WHERE overlay.playlist_url = :playlistUrl
-                    AND overlay.channel_reference = :channelReference
-                    AND overlay.title IS NOT NULL
-                    ORDER BY overlay.extension_id ASC
-                    LIMIT 1
-                ),
-                (
-                    SELECT base.title
-                    FROM channel_metadata_bases AS base
-                    WHERE base.playlist_url = :playlistUrl
-                    AND base.channel_reference = :channelReference
-                ),
-                title
-            ),
-            `group` = COALESCE(
-                (
-                    SELECT overlay.category
-                    FROM extension_channel_metadata_overlays AS overlay
-                    WHERE overlay.playlist_url = :playlistUrl
-                    AND overlay.channel_reference = :channelReference
-                    AND overlay.category IS NOT NULL
-                    ORDER BY overlay.extension_id ASC
-                    LIMIT 1
-                ),
-                (
-                    SELECT base.category
-                    FROM channel_metadata_bases AS base
-                    WHERE base.playlist_url = :playlistUrl
-                    AND base.channel_reference = :channelReference
-                ),
-                `group`
-            )
-        WHERE playlist_url = :playlistUrl
-        AND relation_id = :channelReference
-        """
-    )
+    @Query(RECOMPUTE_EFFECTIVE_METADATA_SQL)
+    suspend fun recomputeEffectiveMetadataBatch(
+        playlistUrl: String,
+        channelReferences: List<String>,
+    ): Int
+
+    /**
+     * Applies the stored base and extension overlays to the given channels in bounded batches,
+     * and leaves channels without any of them untouched.
+     *
+     * The statement correlates on `streams.relation_id`, so one UPDATE covers a whole batch
+     * instead of one UPDATE per channel. See [RECOMPUTE_EFFECTIVE_METADATA_SQL].
+     *
+     * @return how many channels the batches updated.
+     */
+    @Transaction
     suspend fun recomputeEffectiveMetadata(
         playlistUrl: String,
-        channelReference: String,
-    ): Int
+        channelReferences: Collection<String>,
+    ): Int = channelReferences
+        .asSequence()
+        .filter(String::isNotBlank)
+        .distinct()
+        .chunked(METADATA_RECOMPUTE_BATCH_SIZE)
+        .fold(0) { updated, batch ->
+            updated + recomputeEffectiveMetadataBatch(playlistUrl, batch)
+        }
 
     @Query(
         """
@@ -174,9 +206,14 @@ interface ChannelDao {
             .toTypedArray()
         if (bases.isEmpty()) return
         upsertMetadataBases(*bases)
-        bases.forEach { base ->
-            recomputeEffectiveMetadata(base.playlistUrl, base.channelReference)
-        }
+        bases
+            .groupBy(ChannelMetadataBase::playlistUrl)
+            .forEach { (playlistUrl, playlistBases) ->
+                recomputeEffectiveMetadata(
+                    playlistUrl = playlistUrl,
+                    channelReferences = playlistBases.map(ChannelMetadataBase::channelReference),
+                )
+            }
     }
 
     @Query(
