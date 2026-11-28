@@ -10,6 +10,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.Icon
 import android.net.Uri
+import android.os.SystemClock
 import androidx.hilt.work.HiltWorker
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -38,6 +39,8 @@ import kotlinx.coroutines.flow.onEach
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.UUID
 
+private const val PROGRESS_NOTIFICATION_INTERVAL_MILLIS = 1_000L
+
 @HiltWorker
 class SubscriptionWorker @AssistedInject constructor(
     @Assisted private val context: Context,
@@ -65,6 +68,10 @@ class SubscriptionWorker @AssistedInject constructor(
     private val notificationId: Int by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         ATOMIC_NOTIFICATION_ID.incrementAndGet()
     }
+    private val progressNotificationThrottle = ProgressNotificationThrottle(
+        minimumIntervalMillis = PROGRESS_NOTIFICATION_INTERVAL_MILLIS,
+        nowMillis = SystemClock::elapsedRealtime,
+    )
 
     override suspend fun doWork(): Result = coroutineScope {
         dataSource ?: return@coroutineScope Result.failure()
@@ -112,12 +119,14 @@ class SubscriptionWorker @AssistedInject constructor(
                             withInsecureTlsIfAllowed(hostUrls = listOf(url)) {
                                 playlistRepository.m3uOrThrow(title, url) { count ->
                                     total = count
-                                    val notification = createN10nBuilder()
-                                        .setContentText(findChannelProgressContentText(count))
-                                        .setActions(cancelAction)
-                                        .setOngoing(true)
-                                        .build()
-                                    notificationManager.notify(notificationId, notification)
+                                    if (progressNotificationThrottle.shouldPost()) {
+                                        val notification = createN10nBuilder()
+                                            .setContentText(findChannelProgressContentText(count))
+                                            .setActions(cancelAction)
+                                            .setOngoing(true)
+                                            .build()
+                                        notificationManager.notify(notificationId, notification)
+                                    }
                                 }
                                 listOf(url)
                             }
@@ -145,11 +154,13 @@ class SubscriptionWorker @AssistedInject constructor(
                         ignoreCache = ignoreCache
                     )
                         .onEach { count ->
-                            val notification = createN10nBuilder()
-                                .setContentText(findProgrammeProgressContentText(count))
-                                .setActions(cancelAction)
-                                .build()
-                            notificationManager.notify(notificationId, notification)
+                            if (progressNotificationThrottle.shouldPost()) {
+                                val notification = createN10nBuilder()
+                                    .setContentText(findProgrammeProgressContentText(count))
+                                    .setActions(cancelAction)
+                                    .build()
+                                notificationManager.notify(notificationId, notification)
+                            }
                         }
                         .collect()
                     Result.success()
@@ -201,11 +212,13 @@ class SubscriptionWorker @AssistedInject constructor(
                                 effectiveTitle, basicUrl, username, password, type
                             ) { count ->
                                 total = count
-                                val notification = createN10nBuilder()
-                                    .setContentText(findChannelProgressContentText(count))
-                                    .setActions(cancelAction)
-                                    .build()
-                                notificationManager.notify(notificationId, notification)
+                                if (progressNotificationThrottle.shouldPost()) {
+                                    val notification = createN10nBuilder()
+                                        .setContentText(findChannelProgressContentText(count))
+                                        .setActions(cancelAction)
+                                        .build()
+                                    notificationManager.notify(notificationId, notification)
+                                }
                             }
                         }
                         createN10nBuilder()
