@@ -24,6 +24,8 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-22.04
+    # Real runs finish in 22-25 minutes; two emulator passes get room for one retry.
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
