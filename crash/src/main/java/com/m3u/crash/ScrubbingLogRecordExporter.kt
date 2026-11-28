@@ -3,6 +3,7 @@ package com.m3u.crash
 import io.opentelemetry.api.common.AttributeKey
 import io.opentelemetry.api.common.Attributes
 import io.opentelemetry.api.common.Value
+import io.opentelemetry.api.common.ValueType
 import io.opentelemetry.sdk.common.CompletableResultCode
 import io.opentelemetry.sdk.logs.data.Body
 import io.opentelemetry.sdk.logs.data.LogRecordData
@@ -52,7 +53,13 @@ internal class ScrubbingLogRecordData(
     // defaults return null, so they must be forwarded explicitly.
     override fun getEventName(): String? = delegate.eventName
 
-    override fun getBodyValue(): Value<*>? = delegate.bodyValue
+    // The OTLP exporter serialises the body from here, not from getBody(), so it is scrubbed too.
+    override fun getBodyValue(): Value<*>? {
+        val value = delegate.bodyValue ?: return null
+        if (value.type != ValueType.STRING) return value
+        val scrubbed = CrashLogScrubber.scrub(value.value as String) ?: return value
+        return Value.of(scrubbed)
+    }
 
     override fun getBody(): Body {
         val body = delegate.body

@@ -164,6 +164,8 @@ class CrashLogScrubberTest {
 
         assertEquals("main", scrubbed.attributes.get(threadKey))
         assertEquals("token=<redacted>", scrubbed.body.asString())
+        // The OTLP exporter serialises the body through getBodyValue(), not getBody().
+        assertEquals("token=<redacted>", scrubbed.bodyValue?.asString())
         provider.shutdown()
     }
 
