@@ -70,6 +70,23 @@ class CrashLogScrubberTest {
     }
 
     @Test
+    fun `redacts the credentials in scheme-less xtream paths`() {
+        val cases = mapOf(
+            "/live/USER/PASS/123.ts" to "/live/<redacted>/<redacted>/123.ts",
+            "/movie/USER/PASS/456.mkv" to "/movie/<redacted>/<redacted>/456.mkv",
+            "/series/USER/PASS/789.mp4" to "/series/<redacted>/<redacted>/789.mp4",
+            "/timeshift/USER/PASS/60/2026-11-28:20-00/1.ts" to
+                "/timeshift/<redacted>/<redacted>/60/2026-11-28:20-00/1.ts",
+            "host.example:8080/live/USER/PASS/1.m3u8" to
+                "host.example:8080/live/<redacted>/<redacted>/1.m3u8",
+            "/LIVE/USER/PASS/1.ts" to "/LIVE/<redacted>/<redacted>/1.ts",
+        )
+        for ((input, expected) in cases) {
+            assertEquals(expected, CrashLogScrubber.scrub(input), input)
+        }
+    }
+
+    @Test
     fun `truncates long values`() {
         val long = "a".repeat(CrashLogScrubber.MAX_VALUE_LENGTH) + "b".repeat(1_000)
         val scrubbed = assertNotNull(CrashLogScrubber.scrub(long))
@@ -104,6 +121,11 @@ class CrashLogScrubberTest {
                 "http://$host:$port/api?token=$token&key=$key&auth=$auth",
                 "username=$user&password=$password",
                 "password=$password token=$token",
+                "/live/$user/$password/${random.nextInt(100_000)}.ts",
+                "/movie/$user/$password/${random.nextInt(100_000)}.mkv",
+                "/series/$user/$password/${random.nextInt(100_000)}.mp4",
+                "/timeshift/$user/$password/60/2026-11-28:20-00/1.ts",
+                "$host:$port/live/$user/$password/1.m3u8",
             )
             val prefix = random.prefix()
             val suffix = random.suffix()

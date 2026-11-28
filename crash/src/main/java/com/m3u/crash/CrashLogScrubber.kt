@@ -8,9 +8,11 @@ package com.m3u.crash
  * `http://host:8080/get.php?username=U&password=P`, `http://host/live/U/P/123.ts` and
  * `https://user:pass@host/`. Stack traces routinely embed those URLs in exception messages.
  *
- * The rules are intentionally broad: any `scheme://...` token becomes [URL_PLACEHOLDER], and any
- * `user`, `username`, `pass`, `password`, `token`, `key` or `auth` parameter loses its value.
- * Over-redacting is acceptable; leaking a credential is not.
+ * The rules are intentionally broad: any `scheme://...` token becomes [URL_PLACEHOLDER], the two
+ * credential segments that follow `live`, `movie`, `series` or `timeshift` become
+ * [REDACTED_PLACEHOLDER] (Xtream paths often arrive without a scheme), and any `user`, `username`,
+ * `pass`, `password`, `token`, `key` or `auth` parameter loses its value. Over-redacting is
+ * acceptable; leaking a credential is not.
  */
 object CrashLogScrubber {
     /** Values longer than this are truncated. 16 KB is the limit documented for crash payloads. */
@@ -22,6 +24,13 @@ object CrashLogScrubber {
 
     private val schemeUrl = Regex(
         pattern = """(?i)\b[a-z][a-z0-9+.\-]*://[^\s"'`<>\\]+""",
+    )
+
+    // Xtream path credentials without a scheme, for example `/live/USER/PASS/1.ts` or
+    // `host.example:8080/movie/USER/PASS/1.mkv`. Only the two credential segments are replaced;
+    // the host and the rest of the path stay readable.
+    private val xtreamPath = Regex(
+        pattern = """(?i)(?<![a-z0-9])(live|movie|series|timeshift)/[^/?#&\s"'`<>]+/[^/?#&\s"'`<>]+""",
     )
 
     private val credentialParameter = Regex(
@@ -37,7 +46,10 @@ object CrashLogScrubber {
         val withoutUrls = schemeUrl.replace(value) { match ->
             URL_PLACEHOLDER + trailingPunctuation.find(match.value)?.value.orEmpty()
         }
-        val withoutCredentials = credentialParameter.replace(withoutUrls) { match ->
+        val withoutXtreamPaths = xtreamPath.replace(withoutUrls) { match ->
+            "${match.groupValues[1]}/$REDACTED_PLACEHOLDER/$REDACTED_PLACEHOLDER"
+        }
+        val withoutCredentials = credentialParameter.replace(withoutXtreamPaths) { match ->
             "${match.groupValues[1]}=$REDACTED_PLACEHOLDER"
         }
         return truncate(withoutCredentials)
