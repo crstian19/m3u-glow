@@ -1,0 +1,60 @@
+# Local mirror of the planned cluster pipeline:
+# otlp receiver -> memory_limiter -> crash-only filter -> scrub -> batch -> VictoriaLogs.
+#
+# The Android crash instrumentation sets the OTLP `event_name` field to `app.crash`; it is not
+# duplicated as an attribute. OTTL exposes it as `log.event_name`.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+        max_request_body_size: 262144
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+    spike_limit_mib: 64
+
+  # Drop every log record that is not an `app.crash` event from one of the two apps.
+  filter/drop_non_crash:
+    error_mode: ignore
+    logs:
+      log_record:
+        - 'log.event_name != "app.crash" or not (resource.attributes["service.name"] == "m3u-glow" or resource.attributes["service.name"] == "m3u-glow-tv")'
+
+  # Second line of defence. The app already scrubs before sending; this repeats the rules in case
+  # a client is tampered with or a future one forgets.
+  transform/scrub:
+    error_mode: ignore
+    log_statements:
+      - context: log
+        statements:
+          - >-
+            replace_pattern(log.attributes["exception.message"], "(?i)\\b[a-z][a-z0-9+.-]*://[^\\s]+", "<url>")
+          - >-
+            replace_pattern(log.attributes["exception.stacktrace"], "(?i)\\b[a-z][a-z0-9+.-]*://[^\\s]+", "<url>")
+          - >-
+            replace_pattern(log.attributes["exception.message"], "(?i)(username|password|token|auth|user|pass|key)=[^&\\s]*", "$1=<redacted>")
+          - >-
+            replace_pattern(log.attributes["exception.stacktrace"], "(?i)(username|password|token|auth|user|pass|key)=[^&\\s]*", "$1=<redacted>")
+
+  batch:
+    timeout: 2s
+
+exporters:
+  otlp_http/victorialogs:
+    logs_endpoint: http://victorialogs:9428/insert/opentelemetry/v1/logs
+    headers:
+      VL-Stream-Fields: service.name,service.version
+      VL-Msg-Field: exception.message
+
+service:
+  pipelines:
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/drop_non_crash, transform/scrub, batch]
+      exporters: [otlp_http/victorialogs]
+  telemetry:
+    logs:
+      level: info
