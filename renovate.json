@@ -61,10 +61,16 @@
       ]
     },
     {
-      "description": "Workflow action updates share the pinning rules and are reviewed together, so one pull request covers all of them.",
+      "description": "Minor, patch, pin and digest action updates share the pinning rules and are reviewed together; major action updates get their own pull request so a breaking bump is easy to isolate.",
       "groupName": "GitHub Actions",
       "matchManagers": [
         "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
       ]
     },
     {
