@@ -97,10 +97,27 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           if-no-files-found: error
+          # The R8 mappings deobfuscate release crash stack traces, so they ship
+          # with the APKs they belong to.
           path: |
             app/smartphone/build/outputs/published-apk/release/*.apk
             app/tv/build/outputs/published-apk/release/*.apk
             testing/extension-reference/build/outputs/apk/release/*.apk
+            app/smartphone/build/outputs/mapping/release/**/mapping.txt
+            app/tv/build/outputs/mapping/release/**/mapping.txt
+
+      - name: Upload failing test reports
+        # Gradle already prints the failure; the HTML and XML reports carry the
+        # rest, and they only matter when something failed.
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: failing-test-reports
+          if-no-files-found: ignore
+          retention-days: 7
+          path: |
+            **/build/reports/tests/**
+            **/build/test-results/**
 
   dependency-review:
     # The dependency graph diff only exists for pull_request events.
