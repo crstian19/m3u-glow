@@ -8,6 +8,7 @@ import androidx.work.ForegroundInfo
 import com.m3u.data.R
 import com.m3u.data.database.model.DataSource
 import com.m3u.i18n.R.string
+import kotlinx.coroutines.CancellationException
 import timber.log.Timber
 
 /**
@@ -29,6 +30,10 @@ internal class ForegroundPromotion(
     suspend fun promote(): Boolean = try {
         startForeground()
         true
+    } catch (cancellation: CancellationException) {
+        // CancellationException is an IllegalStateException; it must stop the work instead of
+        // being mistaken for a refused foreground start.
+        throw cancellation
     } catch (exception: IllegalStateException) {
         onRefused(exception)
         false

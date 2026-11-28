@@ -7,6 +7,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 
 class ForegroundWorkTest {
@@ -47,6 +48,22 @@ class ForegroundWorkTest {
         assertFailsWith<IllegalArgumentException> {
             runBlocking { promotion.promote() }
         }
+    }
+
+    @Test
+    fun `cancellation passes through without being treated as a refusal`() {
+        val cancellation = CancellationException("worker stopped")
+        var refused: IllegalStateException? = null
+        val promotion = ForegroundPromotion(
+            startForeground = { throw cancellation },
+            onRefused = { refused = it },
+        )
+
+        val thrown = assertFailsWith<CancellationException> {
+            runBlocking { promotion.promote() }
+        }
+        assertEquals(cancellation, thrown)
+        assertNull(refused)
     }
 
     @Test
