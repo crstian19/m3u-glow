@@ -157,22 +157,21 @@ interface ChannelDao {
      *
      * The statement correlates on `streams.relation_id`, so one UPDATE covers a whole batch
      * instead of one UPDATE per channel. See [RECOMPUTE_EFFECTIVE_METADATA_SQL].
+     *
+     * @return how many channels the batches updated.
      */
     @Transaction
     suspend fun recomputeEffectiveMetadata(
         playlistUrl: String,
         channelReferences: Collection<String>,
-    ) {
-        if (channelReferences.isEmpty()) return
-        channelReferences
-            .asSequence()
-            .filter(String::isNotBlank)
-            .distinct()
-            .chunked(METADATA_RECOMPUTE_BATCH_SIZE)
-            .forEach { batch ->
-                recomputeEffectiveMetadataBatch(playlistUrl, batch)
-            }
-    }
+    ): Int = channelReferences
+        .asSequence()
+        .filter(String::isNotBlank)
+        .distinct()
+        .chunked(METADATA_RECOMPUTE_BATCH_SIZE)
+        .fold(0) { updated, batch ->
+            updated + recomputeEffectiveMetadataBatch(playlistUrl, batch)
+        }
 
     @Query(
         """
