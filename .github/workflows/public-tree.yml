@@ -1,0 +1,19 @@
+name: Public tree
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  no-agent-guides:
+    # The private mirror keeps the agent guides on purpose; only the public repository checks.
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Agent guides stay out of the public repository
+        run: testing/bin/check-no-agent-guides.sh HEAD

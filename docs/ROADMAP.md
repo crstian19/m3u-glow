@@ -56,7 +56,7 @@ keeps the app eligible for F-Droid, which rejects apps that download code.
 - [x] Media3 1.9.1 → 1.11.1 together with `nextLib` 1.9.1-0.10.1 → 1.11.1-0.19.0
       (`MediaExtractorCompat` moved to the new `media3-inspector` module).
 - [ ] Test playback by hand in a release build: live channels, VOD, PiP, casting and the TV
-      player (`docs/ai/playbooks/playback-pipeline.md`).
+      player.
 - [x] Clean up the Material3 1.5 deprecation warnings. Left on purpose:
       `rememberModalBottomSheetState` (8 sheets) and the TV extension secret field, which
       still uses `BasicTextField` with `PasswordVisualTransformation` for its D-pad handling.

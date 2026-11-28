@@ -1,13 +1,10 @@
 ## Summary
 
 
-## AI Agent Checklist
+## Checklist
 
 Before submitting this PR, confirm:
 
-- [ ] I identified the task type.
-- [ ] I read the root `AGENTS.md`.
-- [ ] I read all relevant directory-level `AGENTS.md` files.
 - [ ] I avoided unrelated refactors.
 - [ ] I respected module dependency boundaries.
 - [ ] I did not move low-level data access into UI.
@@ -15,13 +12,6 @@ Before submitting this PR, confirm:
 - [ ] I ran the smallest relevant validation command.
 - [ ] I documented any validation that could not be run.
 - [ ] I listed risks or compatibility concerns.
-
-## Instructions Read
-
-List the instruction files read for this change:
-
-- `AGENTS.md`
-- `...`
 
 ## Validation
 
