@@ -26,6 +26,16 @@ class M3UApplication : Application(), Configuration.Provider {
     lateinit var startupTasks: Set<@JvmSuppressWildcards ApplicationStartupTask>
 
     override fun onCreate() {
+        // First, before super.onCreate(): it installs the uncaught-exception handler, so a crash
+        // during Hilt initialisation or the work below is still reported. It needs no Hilt state.
+        CrashReports.installIfEnabled(
+            context = this,
+            config = CrashReportConfig(
+                endpoint = BuildConfig.CRASH_REPORT_ENDPOINT,
+                serviceName = "m3u-glow",
+                serviceVersion = BuildConfig.VERSION_NAME,
+            ),
+        )
         super.onCreate()
         if (BuildConfig.DEBUG) {
             Timber.plant(DebugTree())
@@ -41,14 +51,6 @@ class M3UApplication : Application(), Configuration.Provider {
         )
         ExtensionPluginBootstrapWorker.enqueue(workManager)
         startupTasks.forEach { task -> task.enqueue(workManager) }
-        CrashReports.installIfEnabled(
-            context = this,
-            config = CrashReportConfig(
-                endpoint = BuildConfig.CRASH_REPORT_ENDPOINT,
-                serviceName = "m3u-glow",
-                serviceVersion = BuildConfig.VERSION_NAME,
-            ),
-        )
     }
 
     override val workManagerConfiguration: Configuration by lazy {

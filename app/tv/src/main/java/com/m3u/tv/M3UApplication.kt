@@ -20,6 +20,16 @@ class M3UApplication : Application(), Configuration.Provider {
     lateinit var workerFactory: HiltWorkerFactory
 
     override fun onCreate() {
+        // First, before super.onCreate(): it installs the uncaught-exception handler, so a crash
+        // during Hilt initialisation or the work below is still reported. It needs no Hilt state.
+        CrashReports.installIfEnabled(
+            context = this,
+            config = CrashReportConfig(
+                endpoint = BuildConfig.CRASH_REPORT_ENDPOINT,
+                serviceName = "m3u-glow-tv",
+                serviceVersion = BuildConfig.VERSION_NAME,
+            ),
+        )
         super.onCreate()
         initializePersistedUriPermissionLeases(this)
         PersistedUriPermissionCleanupWorker.enqueueRecovery(
@@ -30,14 +40,6 @@ class M3UApplication : Application(), Configuration.Provider {
             workManager = WorkManager.getInstance(this),
         )
         ExtensionPluginBootstrapWorker.enqueue(WorkManager.getInstance(this))
-        CrashReports.installIfEnabled(
-            context = this,
-            config = CrashReportConfig(
-                endpoint = BuildConfig.CRASH_REPORT_ENDPOINT,
-                serviceName = "m3u-glow-tv",
-                serviceVersion = BuildConfig.VERSION_NAME,
-            ),
-        )
     }
 
     override val workManagerConfiguration: Configuration by lazy {
