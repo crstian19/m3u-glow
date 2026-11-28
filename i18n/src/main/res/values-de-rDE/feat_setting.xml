@@ -292,4 +292,6 @@
     <string name="feat_setting_canvas_delete">Löschen</string>
     <string name="feat_setting_canvas_save">Speichern</string>
     <string name="feat_setting_theme_custom">Eigene Farbe</string>
+    <string name="feat_setting_crash_reports">Absturzberichte senden</string>
+    <string name="feat_setting_crash_reports_description">standardmäßig deaktiviert. Berichte werden vor dem Senden von URLs und Zugangsdaten befreit. die Änderung gilt beim nächsten App-Start</string>
 </resources>

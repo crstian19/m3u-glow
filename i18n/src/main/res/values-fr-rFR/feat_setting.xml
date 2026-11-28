@@ -295,4 +295,6 @@
     <string name="feat_setting_canvas_delete">Supprimer</string>
     <string name="feat_setting_canvas_save">Enregistrer</string>
     <string name="feat_setting_theme_custom">Couleur personnalisée</string>
+    <string name="feat_setting_crash_reports">envoyer les rapports de plantage</string>
+    <string name="feat_setting_crash_reports_description">désactivé par défaut. les rapports sont nettoyés des URL et des identifiants avant de quitter l\'appareil. le changement s\'applique au prochain démarrage de l\'application</string>
 </resources>

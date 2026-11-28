@@ -292,4 +292,6 @@
     <string name="feat_setting_canvas_delete">Sil</string>
     <string name="feat_setting_canvas_save">Kaydet</string>
     <string name="feat_setting_theme_custom">Özel renk</string>
+    <string name="feat_setting_crash_reports">çökme raporlarını gönder</string>
+    <string name="feat_setting_crash_reports_description">varsayılan olarak kapalı. raporlar cihazdan ayrılmadan önce URL\'lerden ve kimlik bilgilerinden temizlenir. değişiklik uygulamanın bir sonraki açılışında geçerli olur</string>
 </resources>

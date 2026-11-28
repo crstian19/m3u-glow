@@ -133,6 +133,7 @@ fun App(
                         surface = TvSurface.Player
                     },
                     onExternalExtensionsEnabled = viewModel::setExternalExtensionsEnabled,
+                    onCrashReportsEnabled = viewModel::setCrashReportsEnabled,
                     onEnableExtension = viewModel::enableExtensionPlugin,
                     onReauthorizeExtension = viewModel::reauthorizeExtensionPlugin,
                     onDisableExtension = viewModel::disableExtensionPlugin,

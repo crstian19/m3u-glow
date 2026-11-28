@@ -186,6 +186,7 @@ private val PREFERENCES: Map<Preferences.Key<*>, Any> = buildMap {
     put(PreferencesKeys.PLAYER_PANEL, true)
     put(PreferencesKeys.COMPACT_DIMENSION, false)
     put(PreferencesKeys.EXTERNAL_EXTENSIONS, false)
+    put(PreferencesKeys.CRASH_REPORTS, false)
 }
 
 suspend fun Settings.applyDefaultValues() {
@@ -244,4 +245,7 @@ object PreferencesKeys {
 
     val COMPACT_DIMENSION = booleanPreferencesKey("compact-dimension")
     val EXTERNAL_EXTENSIONS = booleanPreferencesKey("external-extensions")
+
+    /** Opt-in for sending crash reports. Off unless the user turns it on. */
+    val CRASH_REPORTS = booleanPreferencesKey("crash-reports")
 }

@@ -287,4 +287,6 @@
     <string name="feat_setting_canvas_delete">Excluir</string>
     <string name="feat_setting_canvas_save">Salvar</string>
     <string name="feat_setting_theme_custom">Cor personalizada</string>
+    <string name="feat_setting_crash_reports">enviar relatórios de falhas</string>
+    <string name="feat_setting_crash_reports_description">desativado por padrão. os relatórios são limpos de URLs e credenciais antes de sair do dispositivo. a alteração vale no próximo início do app</string>
 </resources>

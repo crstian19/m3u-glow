@@ -38,6 +38,7 @@ import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
@@ -133,6 +134,7 @@ fun TvBrowsePane(
     onPlay: (Channel) -> Unit,
     onPlayRecent: () -> Unit,
     onExternalExtensionsEnabled: (Boolean) -> Unit,
+    onCrashReportsEnabled: (Boolean) -> Unit,
     onEnableExtension: (String, String, PluginAuthorizationToken) -> Unit,
     onReauthorizeExtension: (String, String, PluginAuthorizationToken) -> Unit,
     onDisableExtension: (String) -> Unit,
@@ -185,6 +187,7 @@ fun TvBrowsePane(
                 TvDestination.Status -> StatusScreen(
                     state = state,
                     onExternalExtensionsEnabled = onExternalExtensionsEnabled,
+                    onCrashReportsEnabled = onCrashReportsEnabled,
                     onEnableExtension = onEnableExtension,
                     onReauthorizeExtension = onReauthorizeExtension,
                     onDisableExtension = onDisableExtension,
@@ -662,6 +665,7 @@ private sealed interface TvStatusReturnFocusTarget {
 private fun StatusScreen(
     state: TvUiState,
     onExternalExtensionsEnabled: (Boolean) -> Unit,
+    onCrashReportsEnabled: (Boolean) -> Unit,
     onEnableExtension: (String, String, PluginAuthorizationToken) -> Unit,
     onReauthorizeExtension: (String, String, PluginAuthorizationToken) -> Unit,
     onDisableExtension: (String) -> Unit,
@@ -1336,6 +1340,20 @@ private fun StatusScreen(
                     onExportDiagnostics = {
                         plugin.extensionId?.let(onExportExtensionDiagnostics)
                     },
+                )
+            }
+        }
+        if (BuildConfig.CRASH_REPORT_ENDPOINT.isNotBlank()) {
+            item(key = "privacy:crash-reports") {
+                TvActionButton(
+                    text = stringResource(string.feat_setting_crash_reports),
+                    supportingText = stringResource(
+                        string.feat_setting_crash_reports_description
+                    ),
+                    icon = Icons.Rounded.BugReport,
+                    checked = state.crashReportsEnabled,
+                    semanticRole = Role.Switch,
+                    onClick = { onCrashReportsEnabled(!state.crashReportsEnabled) },
                 )
             }
         }
