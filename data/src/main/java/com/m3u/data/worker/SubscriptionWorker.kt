@@ -2,7 +2,6 @@ package com.m3u.data.worker
 
 import com.m3u.data.api.InsecureTlsHosts
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -75,7 +74,12 @@ class SubscriptionWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result = coroutineScope {
         dataSource ?: return@coroutineScope Result.failure()
-        createChannel()
+        PlaylistWorkNotification.ensureChannel(context, notificationManager)
+        // Imports of large playlists take longer than a background job may run, and the system
+        // would stop and restart them. Run as a dataSync foreground service instead.
+        if (dataSource.runsLongImport()) {
+            foregroundPromotion.promote()
+        }
         coroutineContext[Job]?.invokeOnCompletion { cause ->
             when (cause) {
                 null -> {}
@@ -263,30 +267,22 @@ class SubscriptionWorker @AssistedInject constructor(
         }
     }
 
-    private fun createChannel() {
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            context.getString(string.data_worker_subscription_notification_channel_name),
-            NotificationManager.IMPORTANCE_LOW
-        )
-        channel.description =
-            context.getString(string.data_worker_subscription_notification_channel_description)
-        notificationManager.createNotificationChannel(channel)
-    }
-
     private fun Notification.Builder.buildThenNotify() {
         if (isStopped) return
         notificationManager.notify(notificationId, build())
     }
 
+    private val foregroundPromotion = ForegroundPromotion {
+        setForeground(getForegroundInfo())
+    }
+
     override suspend fun getForegroundInfo(): ForegroundInfo {
-        createChannel()
+        PlaylistWorkNotification.ensureChannel(context, notificationManager)
         return dataSyncForegroundInfo(notificationId, createN10nBuilder().build())
     }
 
     private fun createN10nBuilder(): Notification.Builder =
-        Notification.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.round_file_download_24)
+        PlaylistWorkNotification.builder(context)
             .setContentTitle(
                 when (dataSource) {
                     DataSource.EPG ->
@@ -390,7 +386,6 @@ class SubscriptionWorker @AssistedInject constructor(
             )
         }
 
-        private const val CHANNEL_ID = "subscribe_channel"
         private const val INPUT_STRING_TITLE = "title"
         private const val INPUT_STRING_URL = "url"
         private const val INPUT_STRING_EPG_PLAYLIST_URL = "epg"

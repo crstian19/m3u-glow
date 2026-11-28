@@ -1,10 +1,12 @@
 package com.m3u.data.worker
 
+import android.app.NotificationManager
 import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.Data
+import androidx.work.ForegroundInfo
 import androidx.work.ExistingWorkPolicy
 import androidx.work.ListenableWorker
 import androidx.work.NetworkType
@@ -32,6 +34,7 @@ import com.m3u.extension.api.ExtensionId
 import com.m3u.extension.api.HookResult
 import com.m3u.extension.api.HostHookSpecs
 import com.m3u.extension.runtime.ExtensionRuntime
+import com.m3u.i18n.R.string
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit
@@ -44,10 +47,12 @@ class ProviderRefreshWorker @AssistedInject constructor(
     @Assisted params: WorkerParameters,
     private val repository: SubscriptionProviderRepository,
     private val pluginRepository: ExtensionPluginRepository,
+    private val notificationManager: NotificationManager,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val playlistUrl = inputData.getString(INPUT_PLAYLIST_URL) ?: return Result.failure()
         val reason = inputData.providerRefreshReasonOrNull() ?: return Result.failure()
+        ForegroundPromotion { setForeground(createForegroundInfo(playlistUrl)) }.promote()
         return try {
             setProgress(workDataOf(OUTPUT_PROGRESS to 0))
             pluginRepository.restoreEnabled()
@@ -73,7 +78,21 @@ class ProviderRefreshWorker @AssistedInject constructor(
         }
     }
 
+    private fun createForegroundInfo(playlistUrl: String): ForegroundInfo =
+        PlaylistWorkNotification.foregroundInfo(
+            context = applicationContext,
+            notificationManager = notificationManager,
+            notificationId = playlistWorkNotificationId(
+                seed = playlistUrl,
+                base = PROVIDER_NOTIFICATION_ID_BASE,
+            ),
+            title = applicationContext.getString(
+                string.data_worker_subscription_notification_channel_name
+            ),
+        )
+
     companion object {
+        private const val PROVIDER_NOTIFICATION_ID_BASE = 2_000_000
         internal const val INPUT_PLAYLIST_URL = "playlist-url"
         internal const val INPUT_REFRESH_REASON = "refresh-reason"
         private const val OUTPUT_CHANNEL_COUNT = "channel-count"
@@ -321,6 +340,7 @@ internal class ExtensionContributionRefreshWorker @AssistedInject constructor(
     private val importer: SubscriptionProviderImporter,
     private val runCoordinator: ExtensionContributionRunCoordinator,
     private val playlistDao: PlaylistDao,
+    private val notificationManager: NotificationManager,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val workKey = inputData.getString(EXTENSION_CONTRIBUTION_INPUT_WORK_KEY)
@@ -332,6 +352,7 @@ internal class ExtensionContributionRefreshWorker @AssistedInject constructor(
             .filter(String::isNotBlank)
             .singleOrNull { url -> extensionContributionWorkKey(url) == workKey }
             ?: return Result.success()
+        ForegroundPromotion { setForeground(createForegroundInfo(playlistUrl)) }.promote()
         return try {
             runCoordinator.withPlaylist(playlistUrl) {
                 pluginRepository.restoreEnabled()
@@ -378,7 +399,21 @@ internal class ExtensionContributionRefreshWorker @AssistedInject constructor(
         }
     }
 
+    private fun createForegroundInfo(playlistUrl: String): ForegroundInfo =
+        PlaylistWorkNotification.foregroundInfo(
+            context = applicationContext,
+            notificationManager = notificationManager,
+            notificationId = playlistWorkNotificationId(
+                seed = playlistUrl,
+                base = CONTRIBUTION_NOTIFICATION_ID_BASE,
+            ),
+            title = applicationContext.getString(
+                string.data_worker_subscription_notification_channel_name
+            ),
+        )
+
     companion object {
+        private const val CONTRIBUTION_NOTIFICATION_ID_BASE = 3_000_000
         private const val OUTPUT_PROGRESS = "progress"
         private const val OUTPUT_METADATA_COUNT = "metadata-count"
         private const val OUTPUT_PROGRAMME_COUNT = "programme-count"

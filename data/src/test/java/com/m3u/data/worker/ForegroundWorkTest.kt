@@ -1,0 +1,62 @@
+package com.m3u.data.worker
+
+import com.m3u.data.database.model.DataSource
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+
+class ForegroundWorkTest {
+    @Test
+    fun `promotion reports success`() = runBlocking {
+        var refused: IllegalStateException? = null
+        var promoted = false
+        val promotion = ForegroundPromotion(
+            startForeground = { promoted = true },
+            onRefused = { refused = it },
+        )
+
+        assertTrue(promotion.promote())
+        assertTrue(promoted)
+        assertNull(refused)
+    }
+
+    @Test
+    fun `a refused start keeps the work running`() = runBlocking {
+        val refusal = IllegalStateException("foreground service start not allowed")
+        var refused: IllegalStateException? = null
+        val promotion = ForegroundPromotion(
+            startForeground = { throw refusal },
+            onRefused = { refused = it },
+        )
+
+        assertFalse(promotion.promote())
+        assertEquals(refusal, refused)
+    }
+
+    @Test
+    fun `an unexpected failure still propagates`() {
+        val promotion = ForegroundPromotion(
+            startForeground = { throw IllegalArgumentException("broken notification") },
+            onRefused = {},
+        )
+
+        assertFailsWith<IllegalArgumentException> {
+            runBlocking { promotion.promote() }
+        }
+    }
+
+    @Test
+    fun `long imports request foreground`() {
+        assertTrue(DataSource.M3U.runsLongImport())
+        assertTrue(DataSource.Xtream.runsLongImport())
+        assertTrue(DataSource.EPG.runsLongImport())
+        assertTrue(DataSource.Provider.runsLongImport())
+        assertFalse(DataSource.Emby.runsLongImport())
+        assertFalse(DataSource.Jellyfin.runsLongImport())
+        assertFalse(DataSource.Dropbox.runsLongImport())
+    }
+}
