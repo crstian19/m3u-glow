@@ -36,8 +36,10 @@ object CrashLogScrubber {
     // Any parameter name that contains a credential word, so the common spellings beyond the bare
     // words are covered too: `api_key`, `apiKey`, `authorization`, `authToken`, `auth_token`,
     // `access_token`, `refresh_token`, `client_secret`, `X-Auth-Token`. Over-redacting is fine.
+    // Both sides are bounded: an unbounded `*` backtracks quadratically on a long keyword-heavy
+    // token with no `=` (crash messages run on the crashing thread).
     private val credentialParameter = Regex(
-        pattern = """(?i)(?<![a-z0-9_\-])([a-z0-9_\-]*(?:user|pass|token|key|auth|secret)[a-z0-9_\-]*)=[^&\s"'`<>]*""",
+        pattern = """(?i)(?<![a-z0-9_\-])([a-z0-9_\-]{0,64}(?:user|pass|token|key|auth|secret)[a-z0-9_\-]{0,64})=[^&\s"'`<>]*""",
     )
 
     private val trailingPunctuation = Regex("""[.,;:!?]+$""")

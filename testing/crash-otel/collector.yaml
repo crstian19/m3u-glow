@@ -43,8 +43,8 @@ processors:
           # 2. Credential parameters: any name containing a credential word (api_key, authToken,
           #    access_token, client_secret, X-Auth-Token...). RE2 has no lookbehind, so the left
           #    boundary is a capture group and is written back.
-          - replace_all_patterns(log.attributes, "value", "(?i)(^|[^a-z0-9_-])([a-z0-9_-]*(?:user|pass|token|key|auth|secret)[a-z0-9_-]*)=[^&\\s]*", "$$1$$2=<redacted>")
-          - replace_pattern(log.body.string, "(?i)(^|[^a-z0-9_-])([a-z0-9_-]*(?:user|pass|token|key|auth|secret)[a-z0-9_-]*)=[^&\\s]*", "$$1$$2=<redacted>") where IsString(log.body)
+          - replace_all_patterns(log.attributes, "value", "(?i)(^|[^a-z0-9_-])([a-z0-9_-]{0,64}(?:user|pass|token|key|auth|secret)[a-z0-9_-]{0,64})=[^&\\s]*", "$$1$$2=<redacted>")
+          - replace_pattern(log.body.string, "(?i)(^|[^a-z0-9_-])([a-z0-9_-]{0,64}(?:user|pass|token|key|auth|secret)[a-z0-9_-]{0,64})=[^&\\s]*", "$$1$$2=<redacted>") where IsString(log.body)
           # 3. Xtream path credentials without a scheme: the two segments after the keyword.
           - replace_all_patterns(log.attributes, "value", "(?i)(^|[^a-z0-9])(live|movie|series|timeshift)/[^/?#&\\s\"'`<>]+/[^/?#&\\s\"'`<>]+", "$$1$$2/<redacted>/<redacted>")
           - replace_pattern(log.body.string, "(?i)(^|[^a-z0-9])(live|movie|series|timeshift)/[^/?#&\\s\"'`<>]+/[^/?#&\\s\"'`<>]+", "$$1$$2/<redacted>/<redacted>") where IsString(log.body)

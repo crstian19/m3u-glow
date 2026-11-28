@@ -95,6 +95,25 @@ class CrashLogScrubberTest {
     }
 
     @Test
+    fun `bounds the work on a long keyword token without a value`() {
+        // 2300 repeats is 16 100 chars: with an unbounded name class the keyword alternation
+        // backtracks quadratically here (measured ~330 ms on a desktop JVM), and this runs on the
+        // crashing thread. The bounded pattern stays linear.
+        val input = "userkey".repeat(2_300)
+        var fastestNanos = Long.MAX_VALUE
+        repeat(5) {
+            val start = System.nanoTime()
+            val scrubbed = CrashLogScrubber.scrub(input)
+            fastestNanos = minOf(fastestNanos, System.nanoTime() - start)
+            assertEquals(input, scrubbed)
+        }
+        assertTrue(
+            fastestNanos < 50_000_000,
+            "scrubbing 16.1 KB of keyword-heavy text took ${fastestNanos / 1_000_000} ms",
+        )
+    }
+
+    @Test
     fun `redacts the credentials in scheme-less xtream paths`() {
         val cases = mapOf(
             "/live/USER/PASS/123.ts" to "/live/<redacted>/<redacted>/123.ts",
