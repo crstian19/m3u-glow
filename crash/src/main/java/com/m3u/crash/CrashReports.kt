@@ -3,6 +3,7 @@ package com.m3u.crash
 import android.content.Context
 import android.os.Build
 import com.m3u.core.foundation.architecture.preferences.PreferencesKeys
+import com.m3u.core.foundation.architecture.preferences.Settings
 import com.m3u.core.foundation.architecture.preferences.settings
 import io.opentelemetry.android.OpenTelemetryRum
 import io.opentelemetry.android.RumBuilder
@@ -12,6 +13,7 @@ import io.opentelemetry.exporter.otlp.http.logs.OtlpHttpLogRecordExporter
 import io.opentelemetry.sdk.resources.Resource
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import timber.log.Timber
 
 /**
@@ -36,6 +38,12 @@ data class CrashReportConfig(
  * the next app start.
  */
 object CrashReports {
+    /**
+     * Upper bound for the opt-in read at start-up. A stuck DataStore must not keep the app from
+     * starting, so a read that takes longer counts as "off".
+     */
+    internal const val STARTUP_READ_TIMEOUT_MILLIS: Long = 2_000
+
     @Volatile
     private var rum: OpenTelemetryRum? = null
 
@@ -43,11 +51,7 @@ object CrashReports {
         val endpoint = config.endpoint.trim().trimEnd('/')
         if (endpoint.isEmpty()) return
 
-        val enabled = runCatching {
-            runBlocking {
-                context.settings.data.first()[PreferencesKeys.CRASH_REPORTS] == true
-            }
-        }.getOrDefault(false)
+        val enabled = readCrashReportsEnabled(context.settings)
         if (!enabled) return
 
         runCatching {
@@ -57,6 +61,21 @@ object CrashReports {
             Timber.w(throwable, "crash reporting could not start")
         }
     }
+
+    /**
+     * Reads the opt-in with a bound. Any failure counts as "off": a missing value, a broken
+     * DataStore and a timeout (`TimeoutCancellationException`, caught by [runCatching]) alike.
+     */
+    internal fun readCrashReportsEnabled(
+        settings: Settings,
+        timeoutMillis: Long = STARTUP_READ_TIMEOUT_MILLIS,
+    ): Boolean = runCatching {
+        runBlocking {
+            withTimeout(timeoutMillis) {
+                settings.data.first()[PreferencesKeys.CRASH_REPORTS] == true
+            }
+        }
+    }.getOrDefault(false)
 
     private fun install(context: Context, config: CrashReportConfig) {
         if (rum != null) return
