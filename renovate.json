@@ -1,6 +1,76 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
+    "github>crstian19/.github:renovate-config"
+  ],
+  "description": "Project-specific Renovate rules. The shared preset covers the generic ones: config:recommended, action digest pinning, the three-day release age with immediate security updates, the Europe/Madrid timezone and the GitHub Actions group.",
+  "packageRules": [
+    {
+      "description": "Kotlin, KSP and the Compose compiler plugin share one Kotlin version; bumping them apart breaks compilation.",
+      "groupName": "Kotlin toolchain",
+      "matchPackageNames": [
+        "org.jetbrains.kotlin:*",
+        "org.jetbrains.kotlin.jvm",
+        "org.jetbrains.kotlin.multiplatform",
+        "org.jetbrains.kotlin.plugin.serialization",
+        "org.jetbrains.kotlin.plugin.compose",
+        "com.google.devtools.ksp:*",
+        "com.google.devtools.ksp"
+      ]
+    },
+    {
+      "description": "The Android Gradle Plugin publishes one version for its application, library and test plugins, so all aliases move together.",
+      "groupName": "Android Gradle Plugin",
+      "matchPackageNames": [
+        "com.android.application",
+        "com.android.library",
+        "com.android.test",
+        "com.android.tools.build:gradle"
+      ]
+    },
+    {
+      "description": "The Compose BOM pins the versions of the Compose libraries, so BOM and libraries must arrive in the same pull request.",
+      "groupName": "Compose",
+      "matchPackageNames": [
+        "androidx.compose:*",
+        "androidx.compose.**"
+      ]
+    },
+    {
+      "description": "nextlib versions embed the Media3 version (1.11.1-0.19.0), so media3 and nextlib must move together or the extension links against a different Media3.",
+      "groupName": "Media3 and nextlib",
+      "matchPackageNames": [
+        "androidx.media3:*",
+        "io.github.anilbeesetti:*"
+      ]
+    },
+    {
+      "description": "The OpenTelemetry Android SDK and the OpenTelemetry Java artifacts it pulls in must stay on compatible versions.",
+      "groupName": "OpenTelemetry",
+      "matchPackageNames": [
+        "io.opentelemetry.android:*",
+        "io.opentelemetry.android.**",
+        "io.opentelemetry:*",
+        "io.opentelemetry.**"
+      ]
+    },
+    {
+      "description": "gradle/actions v6 moves its caching component to a proprietary licence that only the repository owner can accept, so majors stay on the MIT v5 line until then.",
+      "matchPackageNames": [
+        "gradle/actions"
+      ],
+      "allowedVersions": "<6"
+    },
+    {
+      "description": "parser and native-load-gradle-plugin point at forks we move by hand; Renovate must not bump them.",
+      "matchManagers": [
+        "git-submodules"
+      ],
+      "matchPackageNames": [
+        "parser",
+        "native-load-gradle-plugin"
+      ],
+      "enabled": false
+    }
   ]
 }
