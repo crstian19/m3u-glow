@@ -59,12 +59,18 @@ Playlist and Xtream URLs carry credentials in several shapes
 (`?username=&password=`, `/live/U/P/1.ts`, `https://user:pass@host/`, `?token=`). Two layers:
 
 1. **On the device**, before anything is handed to the exporter: every `scheme://...` token
-   becomes `<url>` and `user|username|pass|password|token|key|auth=` values become
-   `<redacted>`. Values longer than 16 KB are truncated. Implemented as a `LogRecordExporter`
-   wrapper (`ScrubbingLogRecordExporter`) because the batch processor snapshots records before
-   later log processors run; the exporter is the last hook that sees plain strings.
-2. **In the collector**, the same rules run again (`transform` processor), so a tampered client
-   or a future producer cannot bypass them.
+   becomes `<url>`, the two path segments after `live|movie|series|timeshift` become
+   `<redacted>` (Xtream paths often arrive without a scheme, for example
+   `host:8080/live/USER/PASS/1.ts`), and `user|username|pass|password|token|key|auth=` values
+   become `<redacted>`. Values longer than 16 KB are truncated. Implemented as a
+   `LogRecordExporter` wrapper (`ScrubbingLogRecordExporter`) because the batch processor
+   snapshots records before later log processors run; the exporter is the last hook that sees
+   plain strings.
+2. **In the collector**, the same three rules run again (`transform` processor), over the log
+   body and every string attribute value, not only `exception.message` and
+   `exception.stacktrace`: `replace_all_patterns(log.attributes, "value", ...)` and
+   `replace_pattern(log.body.string, ...)`, so a tampered client or a future producer cannot
+   bypass them.
 
 Tests: `CrashLogScrubberTest` generates a thousand URLs and messages with credentials in every
 supported shape and asserts that no generated secret survives (`crash/src/test`).
@@ -76,6 +82,11 @@ on the TV settings screen. It is hidden when the build has no `crashReportEndpoi
 property. When it is off, the SDK is not created: no handler, thread or exporter exists. The
 value is read once at start-up, so a change applies on the next app start (the description says
 so).
+
+The handler is installed on the first line of `Application.onCreate`, **before**
+`super.onCreate()`, so a crash during Hilt initialisation or the start-up work (WorkManager
+enqueues, extension bootstrap) is reported too. `installIfEnabled` reads the DataStore through
+the `context.settings` extension and needs nothing that Hilt injects.
 
 The endpoint comes from `-PcrashReportEndpoint=https://crash.example.com` (logical logs go to
 `<endpoint>/v1/logs`). No real endpoint is committed.
@@ -107,12 +118,13 @@ pinned images.
   keep the volume sane, but there is no authentication. Treat the store as untrusted input.
 - **Stack traces need the mapping file.** Without `mapping.txt` for the exact release, obfuscated
   frames are unreadable; keep one per release.
-- **A scrubber is a heuristic.** A credential in an unusual shape (for example a bare
-  `host/live/user/pass/1.ts` without a scheme) is not covered. The collector repeats the same
-  rules, so the limit is shared. Extend both together.
+- **A scrubber is a heuristic.** A credential in an unusual shape (a path that does not start
+  with `live`, `movie`, `series` or `timeshift`, or a non-string attribute value) is not covered.
+  The collector repeats the same rules, so the limit is shared. Extend both together.
 - **The setting is read synchronously at start-up** with `runBlocking` on the DataStore, only
-  when an endpoint is configured and only once. It relies on the preference file being available
-  quickly; a failure counts as "off".
+  when an endpoint is configured and only once, on the first line of `onCreate`. That is an
+  accepted cost: a single small preferences file, which the app reads right after anyway. A
+  failure counts as "off".
 - **No delivery guarantee.** A crash flushes the batch processor on the crashing thread (10 s
   timeout from the SDK) before the process dies; if the network is down, that report is lost.
   Disk buffering is available in the SDK but not enabled yet.
