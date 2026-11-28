@@ -71,6 +71,7 @@ class SubscriptionWorker @AssistedInject constructor(
         minimumIntervalMillis = PROGRESS_NOTIFICATION_INTERVAL_MILLIS,
         nowMillis = SystemClock::elapsedRealtime,
     )
+    private val throttledProgress = ThrottledProgress(progressNotificationThrottle)
 
     override suspend fun doWork(): Result = coroutineScope {
         dataSource ?: return@coroutineScope Result.failure()
@@ -123,7 +124,7 @@ class SubscriptionWorker @AssistedInject constructor(
                             withInsecureTlsIfAllowed(hostUrls = listOf(url)) {
                                 playlistRepository.m3uOrThrow(title, url) { count ->
                                     total = count
-                                    if (progressNotificationThrottle.shouldPost()) {
+                                    if (throttledProgress.onProgress(count)) {
                                         val notification = createN10nBuilder()
                                             .setContentText(findChannelProgressContentText(count))
                                             .setActions(cancelAction)
@@ -135,6 +136,7 @@ class SubscriptionWorker @AssistedInject constructor(
                                 listOf(url)
                             }
 
+                            throttledProgress.finish()
                             createN10nBuilder()
                                 .setContentText(findCompleteContentText(total))
                                 .buildThenNotify()
@@ -158,7 +160,7 @@ class SubscriptionWorker @AssistedInject constructor(
                         ignoreCache = ignoreCache
                     )
                         .onEach { count ->
-                            if (progressNotificationThrottle.shouldPost()) {
+                            if (throttledProgress.onProgress(count)) {
                                 val notification = createN10nBuilder()
                                     .setContentText(findProgrammeProgressContentText(count))
                                     .setActions(cancelAction)
@@ -167,6 +169,13 @@ class SubscriptionWorker @AssistedInject constructor(
                             }
                         }
                         .collect()
+                    // The throttle may have dropped the last emission; post it as the final
+                    // state so the progress the user sees matches what was imported.
+                    throttledProgress.finish()?.let { total ->
+                        createN10nBuilder()
+                            .setContentText(findProgrammeProgressContentText(total))
+                            .buildThenNotify()
+                    }
                     Result.success()
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -216,7 +225,7 @@ class SubscriptionWorker @AssistedInject constructor(
                                 effectiveTitle, basicUrl, username, password, type
                             ) { count ->
                                 total = count
-                                if (progressNotificationThrottle.shouldPost()) {
+                                if (throttledProgress.onProgress(count)) {
                                     val notification = createN10nBuilder()
                                         .setContentText(findChannelProgressContentText(count))
                                         .setActions(cancelAction)
@@ -225,6 +234,7 @@ class SubscriptionWorker @AssistedInject constructor(
                                 }
                             }
                         }
+                        throttledProgress.finish()
                         createN10nBuilder()
                             .setContentText(findCompleteContentText(total))
                             .buildThenNotify()
