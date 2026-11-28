@@ -1,6 +1,7 @@
 package com.m3u.crash
 
 import io.opentelemetry.api.common.AttributeKey
+import io.opentelemetry.api.logs.LogRecordBuilder
 import io.opentelemetry.context.Context
 import io.opentelemetry.sdk.common.CompletableResultCode
 import io.opentelemetry.sdk.logs.LogRecordProcessor
@@ -244,6 +245,52 @@ class CrashLogScrubberTest {
         // The OTLP exporter serialises the body through getBodyValue(), not getBody().
         assertEquals("token=<redacted>", scrubbed.bodyValue?.asString())
         provider.shutdown()
+    }
+
+    @Test
+    fun `drops battery and free storage but keeps free heap`() {
+        val battery = AttributeKey.doubleKey("battery.percent")
+        val storage = AttributeKey.longKey("storage.free")
+        val heap = AttributeKey.longKey("heap.free")
+
+        val captured = captureRecord {
+            setEventName("app.crash")
+            setAttribute(battery, 90.0)
+            setAttribute(storage, 48_992_653_312L)
+            setAttribute(heap, 49_210_424L)
+            setAttribute(threadKey, "main")
+        }
+        val scrubbed = ScrubbingLogRecordData(captured)
+
+        assertNull(scrubbed.attributes.get(battery))
+        assertNull(scrubbed.attributes.get(storage))
+        assertEquals(49_210_424L, scrubbed.attributes.get(heap))
+        assertEquals("main", scrubbed.attributes.get(threadKey))
+        assertEquals(2, scrubbed.totalAttributeCount)
+    }
+
+    private fun captureRecord(configure: LogRecordBuilder.() -> Unit): LogRecordData {
+        val captured = mutableListOf<LogRecordData>()
+        val provider = SdkLoggerProvider
+            .builder()
+            .addLogRecordProcessor(
+                object : LogRecordProcessor {
+                    override fun onEmit(context: Context, logRecord: ReadWriteLogRecord) {
+                        captured += logRecord.toLogRecordData()
+                    }
+
+                    override fun forceFlush(): CompletableResultCode =
+                        CompletableResultCode.ofSuccess()
+
+                    override fun shutdown(): CompletableResultCode =
+                        CompletableResultCode.ofSuccess()
+                },
+            )
+            .build()
+
+        provider.get("test").logRecordBuilder().apply(configure).emit()
+        provider.shutdown()
+        return captured.single()
     }
 
     private fun Random.secret(): String = buildString {

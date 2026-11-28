@@ -68,22 +68,34 @@ internal class ScrubbingLogRecordData(
         return Body.string(scrubbed)
     }
 
-    override fun getTotalAttributeCount() = delegate.totalAttributeCount
+    override fun getTotalAttributeCount() = scrubbedAttributes.size()
 
-    override fun getAttributes(): Attributes {
+    override fun getAttributes(): Attributes = scrubbedAttributes
+
+    private val scrubbedAttributes: Attributes by lazy {
         val attributes = delegate.attributes
-        if (attributes.isEmpty) return attributes
+        if (attributes.isEmpty) return@lazy attributes
         val builder = Attributes.builder()
         attributes.asMap().forEach { (key, value) ->
+            if (key.key in DROPPED_ATTRIBUTE_KEYS) return@forEach
             @Suppress("UNCHECKED_CAST")
             val typedKey = key as AttributeKey<Any>
             builder.put(typedKey, scrubValue(value))
         }
-        return builder.build()
+        builder.build()
     }
 
     private fun scrubValue(value: Any): Any {
         if (value !is String) return value
         return CrashLogScrubber.scrub(value) ?: value
+    }
+
+    private companion object {
+        /**
+         * Added by the crash instrumentation's `RuntimeDetailsExtractor`, which has no API to
+         * remove extractors. They do not help to debug and the exact free bytes are unnecessary;
+         * `heap.free` stays because it helps with out-of-memory crashes.
+         */
+        val DROPPED_ATTRIBUTE_KEYS = setOf("battery.percent", "storage.free")
     }
 }

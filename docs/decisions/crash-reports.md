@@ -43,10 +43,18 @@ One log record per crash, named `app.crash`, with the semantic-convention attrib
 | `exception.message` | `deliberate debug crash: <url>` |
 | `exception.stacktrace` | the top ~1000 frames |
 | `thread.id`, `thread.name` | `1`, `main` |
+| `heap.free` | `49210424` (bytes) |
 | resource `service.name` | `m3u-glow` or `m3u-glow-tv` |
 | resource `service.version` | the version name |
 | resource `device.model.identifier` | `Mi 9T` |
 | resource `os.version` | `15` |
+
+The SDK always adds `telemetry.sdk.*`, `scope.*` and `severity_*` fields to the record. The crash
+instrumentation's `RuntimeDetailsExtractor` also adds `battery.percent` and `storage.free`; the
+exporter drops both before export (the instrumentation only exposes `addAttributesExtractor`, no
+way to remove its built-ins), because they do not help to debug and the exact free bytes are
+unnecessary. `heap.free` stays for out-of-memory reports. The collector deletes the two dropped
+keys again.
 
 The SDK's default resource is not used: it would add `app.installation.id`, a per-install UUID.
 No user, account, playlist or install identifier is sent. Sessions, network attributes, screen

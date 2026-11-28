@@ -184,11 +184,13 @@ Branch `feat/crash-reports-otel`. Replaces ACRA. Decision record: `docs/decision
 ### Privacy
 
 The privacy policy must mention crash reports: what is sent (exception type, message and stack
-trace; app version; device model and OS version), that it is off unless the user turns it on,
-that URLs and credentials are stripped on the device before sending, and that turning it off
-again takes effect on the next app start. This section is the input for that text. The same
-permission is read from the DataStore key `crash-reports`, so the text should name the setting as
-it appears in the app: "send crash reports".
+trace; thread id and name; free heap bytes; app version; device model and OS version; the
+telemetry SDK, scope and severity fields), that the battery percentage and free storage are
+removed before sending, that it is off unless the user turns it on, that URLs and credentials are
+stripped on the device before sending, and that turning it off again takes effect on the next app
+start. This section is the input for that text. The same permission is read from the DataStore
+key `crash-reports`, so the text should name the setting as it appears in the app: "send crash
+reports".
 
 ## Material 3 Expressive with Material You (phone)
 
