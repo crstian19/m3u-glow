@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: public-tree-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   no-agent-guides:
     # The private mirror keeps the agent guides on purpose; only the public repository checks.
