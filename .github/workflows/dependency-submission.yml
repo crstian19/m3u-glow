@@ -1,0 +1,43 @@
+name: Dependency graph
+
+# GitHub cannot read Gradle dependencies by itself, so the pull request
+# dependency review only has data to compare against once this workflow has
+# submitted a snapshot for the base commit.
+on:
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-graph-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    # A cold dependency resolution of the whole build takes a few minutes.
+    timeout-minutes: 20
+    # The dependency submission API is the only thing this job writes, so
+    # contents: write is the only permission it needs.
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Setup JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: 17
+          distribution: zulu
+
+      - name: Generate and submit dependency graph
+        # The v5 line is used on purpose: v6 moves the caching component to a
+        # proprietary licence.
+        uses: gradle/actions/dependency-submission@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
