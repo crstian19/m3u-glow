@@ -134,4 +134,10 @@ jobs:
       - name: Review dependency changes
         # contents: read from the workflow level is all this action needs.
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          # The base commit's snapshot comes from the dependency-graph workflow
+          # that runs on push to main, and GitHub can still be processing it
+          # when a pull request opens: wait up to five minutes for it.
+          retry-on-snapshot-warnings: true
+          retry-on-snapshot-warnings-timeout: 300
 
