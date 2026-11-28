@@ -9,6 +9,11 @@ plugins {
 
 val m3uMockServerUrl = providers.gradleProperty("m3uMockServerUrl").orElse("http://10.0.2.2:8080")
 
+// Crash reports are offered only when an OTLP/HTTP endpoint is configured
+// (e.g. `crashReportEndpoint=https://crash.example.com` in ~/.gradle/gradle.properties).
+// Empty means the setting is hidden and nothing is ever sent.
+val crashReportEndpoint = providers.gradleProperty("crashReportEndpoint").orElse("")
+
 android {
     namespace = "com.m3u.tv"
     compileSdk = 37
@@ -20,6 +25,7 @@ android {
         versionCode = rootProject.extra["appVersionCode"] as Int
         versionName = rootProject.extra["appVersionName"] as String
 
+        buildConfigField("String", "CRASH_REPORT_ENDPOINT", "\"${crashReportEndpoint.get()}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["m3uMockServerUrl"] = m3uMockServerUrl.get()
     }
@@ -75,6 +81,7 @@ baselineProfile {
 dependencies {
     implementation(project(":core:foundation"))
     implementation(project(":data"))
+    implementation(project(":crash"))
     implementation(project(":extension:api"))
     // business
     implementation(project(":business:foryou"))

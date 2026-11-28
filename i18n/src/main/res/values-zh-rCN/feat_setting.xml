@@ -293,4 +293,6 @@
     <string name="feat_setting_canvas_delete">删除</string>
     <string name="feat_setting_canvas_save">保存</string>
     <string name="feat_setting_theme_custom">自定义颜色</string>
+    <string name="feat_setting_crash_reports">发送崩溃报告</string>
+    <string name="feat_setting_crash_reports_description">默认关闭。报告在离开设备前会清除网址和凭据。更改在应用下次启动时生效</string>
 </resources>

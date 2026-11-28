@@ -294,4 +294,6 @@
     <string name="feat_setting_canvas_delete">Hapus</string>
     <string name="feat_setting_canvas_save">Simpan</string>
     <string name="feat_setting_theme_custom">Warna kustom</string>
+    <string name="feat_setting_crash_reports">kirim laporan kerusakan</string>
+    <string name="feat_setting_crash_reports_description">nonaktif secara bawaan. laporan dibersihkan dari URL dan kredensial sebelum keluar dari perangkat. perubahan berlaku saat aplikasi dimulai berikutnya</string>
 </resources>

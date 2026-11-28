@@ -1,0 +1,64 @@
+{
+  "resourceLogs": [
+    {
+      "resource": {
+        "attributes": [
+          { "key": "service.name", "value": { "stringValue": "m3u-glow" } },
+          { "key": "service.version", "value": { "stringValue": "1.0.0" } }
+        ]
+      },
+      "scopeLogs": [
+        {
+          "scope": { "name": "io.opentelemetry.crash" },
+          "logRecords": [
+            {
+              "eventName": "app.crash",
+              "attributes": [
+                {
+                  "key": "exception.message",
+                  "value": { "stringValue": "deliberate debug crash: http://example.test:8080/get.php?username=demo&password=s3cret" }
+                },
+                {
+                  "key": "exception.type",
+                  "value": { "stringValue": "java.lang.IllegalStateException" }
+                },
+                {
+                  "key": "exception.stacktrace",
+                  "value": { "stringValue": "java.lang.IllegalStateException: deliberate debug crash: http://example.test:8080/get.php?username=demo&password=s3cret\n\tat com.m3u.smartphone.debug.DebugCrashReceiver.onReceive(DebugCrashReceiver.kt:16)" }
+                },
+                { "key": "thread.id", "value": { "intValue": "1" } },
+                { "key": "thread.name", "value": { "stringValue": "main" } }
+              ]
+            },
+            {
+              "eventName": "some.other.event",
+              "attributes": [
+                { "key": "exception.message", "value": { "stringValue": "should be dropped" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resource": {
+        "attributes": [
+          { "key": "service.name", "value": { "stringValue": "some-other-app" } },
+          { "key": "service.version", "value": { "stringValue": "9.9.9" } }
+        ]
+      },
+      "scopeLogs": [
+        {
+          "logRecords": [
+            {
+              "eventName": "app.crash",
+              "attributes": [
+                { "key": "exception.message", "value": { "stringValue": "wrong service, should be dropped" } }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

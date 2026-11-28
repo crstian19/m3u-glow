@@ -67,6 +67,7 @@ data class TvUiState(
     val recent: Channel? = null,
     val loadingChannels: Boolean = false,
     val externalExtensionsEnabled: Boolean = false,
+    val crashReportsEnabled: Boolean = false,
     val extensionPlugins: List<InstalledPlugin> = emptyList(),
     val extensionSettings: ExtensionSettingsConfiguration? = null,
     val extensionPluginOperationFailed: Boolean = false,
@@ -180,6 +181,7 @@ class TvHomeViewModel @Inject constructor(
         observeFavorites()
         observeRecent()
         observeExternalExtensions()
+        observeCrashReports()
         observeProviderAccounts()
         refreshSubscriptionProviders()
     }
@@ -225,6 +227,10 @@ class TvHomeViewModel @Inject constructor(
 
     fun setExternalExtensionsEnabled(enabled: Boolean) {
         viewModelScope.launch { settings[PreferencesKeys.EXTERNAL_EXTENSIONS] = enabled }
+    }
+
+    fun setCrashReportsEnabled(enabled: Boolean) {
+        viewModelScope.launch { settings[PreferencesKeys.CRASH_REPORTS] = enabled }
     }
 
     fun enableExtensionPlugin(
@@ -707,6 +713,16 @@ class TvHomeViewModel @Inject constructor(
                 .collect { enabled ->
                     _state.update { it.copy(externalExtensionsEnabled = enabled) }
                     refreshExtensionPlugins()
+                }
+        }
+    }
+
+    private fun observeCrashReports() {
+        viewModelScope.launch {
+            settings.data
+                .map { preferences -> preferences[PreferencesKeys.CRASH_REPORTS] ?: false }
+                .collect { enabled ->
+                    _state.update { it.copy(crashReportsEnabled = enabled) }
                 }
         }
     }

@@ -160,10 +160,37 @@ Done on stacked branches `refactor/coil-3` → `refactor/haze-2` → `refactor/d
       redirects to other hosts without checks.
 - [ ] `channel_media_info` rows are only removed with their playlist; prune rows whose channel
       left the playlist after a refresh.
-- [ ] Crash reports: set `crashReportEmail` (Gradle property) or leave them off.
 - [ ] Install an emulator (AVD) and run the androidTest suites at least once, including
       `SubscriptionWorkerSchedulingTest`.
 - [ ] Keep `usesCleartextTraffic="true"` (many IPTV streams are plain HTTP); document why.
+
+## Crash reports (OpenTelemetry)
+
+Branch `feat/crash-reports-otel`. Replaces ACRA. Decision record: `docs/decisions/crash-reports.md`.
+
+- [x] Phone and TV depend on the OpenTelemetry Android RUM `core` and the `crash`
+      instrumentation only; no session, activity, network, ANR, slow-render, metrics or traces.
+- [x] Opt-in "send crash reports" switch on both apps, off by default and hidden when the build
+      has no `-PcrashReportEndpoint=...`; the SDK is not created while it is off.
+- [x] Device-side scrubbing of URLs and credential parameters, 16 KB value cap, with
+      property-style tests. The collector repeats the rules.
+- [x] Debug-only crash trigger whose message carries a fake Xtream URL.
+- [x] Local collector + VictoriaLogs stack in `testing/crash-otel/`.
+- [ ] Deploy the collector and a dedicated VictoriaLogs in the cluster, expose only `/v1/logs`,
+      add the Cloudflare per-IP rate limit and keep the 256 KB body cap.
+- [ ] Keep each release's `mapping.txt` with its APK; release stack traces are unreadable
+      without it.
+
+### Privacy
+
+The privacy policy must mention crash reports: what is sent (exception type, message and stack
+trace; thread id and name; free heap bytes; app version; device model and OS version; the
+telemetry SDK, scope and severity fields), that the battery percentage and free storage are
+removed before sending, that it is off unless the user turns it on, that URLs and credentials are
+stripped on the device before sending, and that turning it off again takes effect on the next app
+start. This section is the input for that text. The same permission is read from the DataStore
+key `crash-reports`, so the text should name the setting as it appears in the app: "send crash
+reports".
 
 ## Material 3 Expressive with Material You (phone)
 

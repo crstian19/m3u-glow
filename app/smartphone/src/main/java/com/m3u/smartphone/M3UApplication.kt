@@ -1,22 +1,18 @@
 package com.m3u.smartphone
 
 import android.app.Application
-import android.content.Context
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
+import com.m3u.crash.CrashReportConfig
+import com.m3u.crash.CrashReports
 import com.m3u.data.worker.ExtensionPluginBootstrapWorker
 import com.m3u.data.worker.PersistedUriPermissionCleanupWorker
 import com.m3u.data.worker.ProviderCredentialRecoveryWorker
 import com.m3u.data.worker.ProviderSessionCleanupWorker
 import com.m3u.data.worker.initializePersistedUriPermissionLeases
-import com.m3u.i18n.R.string
 import com.m3u.smartphone.startup.ApplicationStartupTask
 import dagger.hilt.android.HiltAndroidApp
-import org.acra.config.mailSender
-import org.acra.config.notification
-import org.acra.data.StringFormat
-import org.acra.ktx.initAcra
 import timber.log.Timber
 import timber.log.Timber.DebugTree
 import javax.inject.Inject
@@ -30,6 +26,16 @@ class M3UApplication : Application(), Configuration.Provider {
     lateinit var startupTasks: Set<@JvmSuppressWildcards ApplicationStartupTask>
 
     override fun onCreate() {
+        // First, before super.onCreate(): it installs the uncaught-exception handler, so a crash
+        // during Hilt initialisation or the work below is still reported. It needs no Hilt state.
+        CrashReports.installIfEnabled(
+            context = this,
+            config = CrashReportConfig(
+                endpoint = BuildConfig.CRASH_REPORT_ENDPOINT,
+                serviceName = "m3u-glow",
+                serviceVersion = BuildConfig.VERSION_NAME,
+            ),
+        )
         super.onCreate()
         if (BuildConfig.DEBUG) {
             Timber.plant(DebugTree())
@@ -45,28 +51,6 @@ class M3UApplication : Application(), Configuration.Provider {
         )
         ExtensionPluginBootstrapWorker.enqueue(workManager)
         startupTasks.forEach { task -> task.enqueue(workManager) }
-    }
-
-    override fun attachBaseContext(base: Context?) {
-        super.attachBaseContext(base)
-        val crashReportEmail = BuildConfig.CRASH_REPORT_EMAIL
-        val canSendCrashReports = crashReportEmail.isNotBlank()
-        initAcra {
-            buildConfigClass = BuildConfig::class.java
-            reportFormat = StringFormat.JSON
-            notification {
-                enabled = canSendCrashReports
-                title = getString(string.crash_notification_title)
-                text = getString(string.crash_notification_text)
-                channelName = getString(string.crash_notification_channel_name)
-            }
-            mailSender {
-                enabled = canSendCrashReports
-                mailTo = crashReportEmail
-                reportAsFile = true
-                reportFileName = "Crash.txt"
-            }
-        }
     }
 
     override val workManagerConfiguration: Configuration by lazy {

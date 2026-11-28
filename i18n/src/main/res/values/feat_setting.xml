@@ -305,4 +305,6 @@
     <string name="feat_setting_canvas_delete">Delete</string>
     <string name="feat_setting_canvas_save">Save</string>
     <string name="feat_setting_theme_custom">Custom color</string>
+    <string name="feat_setting_crash_reports">send crash reports</string>
+    <string name="feat_setting_crash_reports_description">off by default. reports are stripped of URLs and credentials before they leave the device. the change applies the next time the app starts</string>
 </resources>

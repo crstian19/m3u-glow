@@ -295,4 +295,6 @@
     <string name="feat_setting_canvas_delete">Ta bort</string>
     <string name="feat_setting_canvas_save">Spara</string>
     <string name="feat_setting_theme_custom">Egen färg</string>
+    <string name="feat_setting_crash_reports">skicka kraschrapporter</string>
+    <string name="feat_setting_crash_reports_description">av som standard. rapporterna rensas från webbadresser och inloggningsuppgifter innan de lämnar enheten. ändringen gäller nästa gång appen startas</string>
 </resources>

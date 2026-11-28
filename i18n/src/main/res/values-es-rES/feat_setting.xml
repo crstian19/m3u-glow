@@ -295,4 +295,6 @@
     <string name="feat_setting_canvas_delete">Borrar</string>
     <string name="feat_setting_canvas_save">Guardar</string>
     <string name="feat_setting_theme_custom">Color propio</string>
+    <string name="feat_setting_crash_reports">enviar informes de fallos</string>
+    <string name="feat_setting_crash_reports_description">desactivado por defecto. los informes se limpian de URL y credenciales antes de salir del dispositivo. el cambio se aplica la próxima vez que se inicie la app</string>
 </resources>

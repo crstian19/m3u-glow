@@ -21,9 +21,10 @@ extensions.configure<KotlinAndroidProjectExtension> {
 
 val m3uMockServerUrl = providers.gradleProperty("m3uMockServerUrl").orElse("http://10.0.2.2:8080")
 
-// Crash reports are offered by email only when a maintainer address is configured
-// (e.g. `crashReportEmail=you@example.com` in ~/.gradle/gradle.properties).
-val crashReportEmail = providers.gradleProperty("crashReportEmail").orElse("")
+// Crash reports are offered only when an OTLP/HTTP endpoint is configured
+// (e.g. `crashReportEndpoint=https://crash.example.com` in ~/.gradle/gradle.properties).
+// Empty means the setting is hidden and nothing is ever sent.
+val crashReportEndpoint = providers.gradleProperty("crashReportEndpoint").orElse("")
 
 android {
     namespace = "com.m3u.smartphone"
@@ -36,7 +37,7 @@ android {
         versionCode = rootProject.extra["appVersionCode"] as Int
         versionName = rootProject.extra["appVersionName"] as String
 
-        buildConfigField("String", "CRASH_REPORT_EMAIL", "\"${crashReportEmail.get()}\"")
+        buildConfigField("String", "CRASH_REPORT_ENDPOINT", "\"${crashReportEndpoint.get()}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["m3uMockServerUrl"] = m3uMockServerUrl.get()
     }
@@ -186,8 +187,7 @@ dependencies {
     implementation(libs.minabox)
     implementation(libs.net.mm2d.mmupnp.mmupnp)
     implementation(libs.backdrop)
-    implementation(libs.acra.notification)
-    implementation(libs.acra.mail)
+    implementation(project(":crash"))
 
     testImplementation(kotlin("test-junit"))
     androidTestImplementation(platform(libs.androidx.compose.bom))

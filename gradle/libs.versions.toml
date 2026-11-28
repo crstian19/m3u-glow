@@ -60,8 +60,15 @@ ktor-server = "3.6.2"
 mm2d-mmupnp = "3.1.6"
 profileinstaller = "1.4.1"
 jakewharton-disklrucache = "2.0.2"
-acra = "5.14.2"
 timber = "5.0.1"
+
+# Crash reports. The Android SDK and its alpha instrumentation share one version line;
+# the Java SDK version matches the BOM that the Android core declares.
+opentelemetry-android = "1.9.0-alpha"
+# The RUM interface and the instrumentation contract are published on their own stable line;
+# the Android core only lists them as runtime dependencies, so consumers must add them.
+opentelemetry-android-api = "1.9.0"
+opentelemetry-java = "1.68.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "androidx-core" }
@@ -194,8 +201,11 @@ androidx-graphics-shapes = { group = "androidx.graphics", name = "graphics-shape
 symbol-processing-api = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "kotlin-symbol-processor" }
 androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileinstaller" }
 jakewharton-disklrucache = { group = "com.jakewharton", name = "disklrucache", version.ref = "jakewharton-disklrucache" }
-acra-mail = { group = "ch.acra", name = "acra-mail", version.ref = "acra" }
-acra-notification = { group = "ch.acra", name = "acra-notification", version.ref = "acra" }
+opentelemetry-android-core = { group = "io.opentelemetry.android", name = "core", version.ref = "opentelemetry-android" }
+opentelemetry-android-agent-api = { group = "io.opentelemetry.android", name = "agent-api", version.ref = "opentelemetry-android-api" }
+opentelemetry-android-crash = { group = "io.opentelemetry.android.instrumentation", name = "crash", version.ref = "opentelemetry-android" }
+opentelemetry-android-instrumentation = { group = "io.opentelemetry.android.instrumentation", name = "android-instrumentation", version.ref = "opentelemetry-android-api" }
+opentelemetry-exporter-otlp = { group = "io.opentelemetry", name = "opentelemetry-exporter-otlp", version.ref = "opentelemetry-java" }
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
 
 [plugins]

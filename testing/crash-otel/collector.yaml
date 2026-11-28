@@ -1,0 +1,73 @@
+# Local mirror of the planned cluster pipeline:
+# otlp receiver -> memory_limiter -> crash-only filter -> scrub -> batch -> VictoriaLogs.
+#
+# The Android crash instrumentation sets the OTLP `event_name` field to `app.crash`; it is not
+# duplicated as an attribute. OTTL exposes it as `log.event_name`.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+        # Bytes, not MiB: confighttp documents max_request_body_size in bytes (262144 = 256 KiB).
+        max_request_body_size: 262144
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+    spike_limit_mib: 64
+
+  # Drop every log record that is not an `app.crash` event from one of the two apps.
+  filter/drop_non_crash:
+    error_mode: ignore
+    logs:
+      log_record:
+        - 'log.event_name != "app.crash" or not (resource.attributes["service.name"] == "m3u-glow" or resource.attributes["service.name"] == "m3u-glow-tv")'
+
+  # Second line of defence. The app already scrubs before sending; this repeats the rules in case
+  # a client is tampered with or a future one forgets. Every log attribute value and the log body
+  # are covered, not only the exception fields.
+  #
+  # OTTL notes: `replace_all_patterns(..., "value", ...)` maps over the attribute values;
+  # `log.body` is a pcommon.Value, whose string path is `log.body.string` (`replace_pattern` only
+  # accepts Go strings, so targeting `log.body` directly would silently do nothing). RE2 has no
+  # lookbehind, so the Xtream rule uses `(^|[^a-z0-9])` as the left boundary.
+  transform/scrub:
+    error_mode: ignore
+    log_statements:
+      - context: log
+        statements:
+          # 1. Any URL with a scheme.
+          - replace_all_patterns(log.attributes, "value", "(?i)\\b[a-z][a-z0-9+.-]*://[^\\s]+", "<url>")
+          - replace_pattern(log.body.string, "(?i)\\b[a-z][a-z0-9+.-]*://[^\\s]+", "<url>") where IsString(log.body)
+          # 2. Credential parameters: any name containing a credential word (api_key, authToken,
+          #    access_token, client_secret, X-Auth-Token...). RE2 has no lookbehind, so the left
+          #    boundary is a capture group and is written back.
+          - replace_all_patterns(log.attributes, "value", "(?i)(^|[^a-z0-9_-])([a-z0-9_-]{0,64}(?:user|pass|token|key|auth|secret)[a-z0-9_-]{0,64})=[^&\\s]*", "$$1$$2=<redacted>")
+          - replace_pattern(log.body.string, "(?i)(^|[^a-z0-9_-])([a-z0-9_-]{0,64}(?:user|pass|token|key|auth|secret)[a-z0-9_-]{0,64})=[^&\\s]*", "$$1$$2=<redacted>") where IsString(log.body)
+          # 3. Xtream path credentials without a scheme: the two segments after the keyword.
+          - replace_all_patterns(log.attributes, "value", "(?i)(^|[^a-z0-9])(live|movie|series|timeshift)/[^/?#&\\s\"'`<>]+/[^/?#&\\s\"'`<>]+", "$$1$$2/<redacted>/<redacted>")
+          - replace_pattern(log.body.string, "(?i)(^|[^a-z0-9])(live|movie|series|timeshift)/[^/?#&\\s\"'`<>]+/[^/?#&\\s\"'`<>]+", "$$1$$2/<redacted>/<redacted>") where IsString(log.body)
+          # 4. Runtime details that do not help debugging; `heap.free` is kept.
+          - delete_key(log.attributes, "battery.percent")
+          - delete_key(log.attributes, "storage.free")
+
+  batch:
+    timeout: 2s
+
+exporters:
+  otlp_http/victorialogs:
+    logs_endpoint: http://victorialogs:9428/insert/opentelemetry/v1/logs
+    headers:
+      VL-Stream-Fields: service.name,service.version
+      VL-Msg-Field: exception.message
+
+service:
+  pipelines:
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/drop_non_crash, transform/scrub, batch]
+      exporters: [otlp_http/victorialogs]
+  telemetry:
+    logs:
+      level: info

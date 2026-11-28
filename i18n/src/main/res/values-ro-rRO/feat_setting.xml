@@ -278,4 +278,6 @@
     <string name="feat_setting_canvas_delete">Șterge</string>
     <string name="feat_setting_canvas_save">Salvează</string>
     <string name="feat_setting_theme_custom">Culoare proprie</string>
+    <string name="feat_setting_crash_reports">trimite rapoarte de erori</string>
+    <string name="feat_setting_crash_reports_description">dezactivat implicit. rapoartele sunt curățate de URL-uri și credențiale înainte de a părăsi dispozitivul. modificarea se aplică la următoarea pornire a aplicației</string>
 </resources>

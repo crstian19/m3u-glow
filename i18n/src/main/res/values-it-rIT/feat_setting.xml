@@ -295,4 +295,6 @@
     <string name="feat_setting_canvas_delete">Elimina</string>
     <string name="feat_setting_canvas_save">Salva</string>
     <string name="feat_setting_theme_custom">Colore personalizzato</string>
+    <string name="feat_setting_crash_reports">invia segnalazioni di arresto anomalo</string>
+    <string name="feat_setting_crash_reports_description">disattivato per impostazione predefinita. le segnalazioni vengono ripulite da URL e credenziali prima di lasciare il dispositivo. la modifica si applica al prossimo avvio dell\'app</string>
 </resources>

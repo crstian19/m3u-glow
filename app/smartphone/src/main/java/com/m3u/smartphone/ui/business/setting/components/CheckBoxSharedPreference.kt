@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import com.m3u.core.foundation.util.basic.sentenceCase
 import com.m3u.core.foundation.util.basic.title
 import com.m3u.smartphone.ui.material.components.CheckBoxPreference
 import com.m3u.smartphone.ui.material.components.SwitchPreference
@@ -22,7 +23,7 @@ fun CheckBoxSharedPreference(
 ) {
     CheckBoxPreference(
         title = stringResource(title).title(),
-        content = content?.let { stringResource(it) }?.title(),
+        content = content?.let { stringResource(it) }?.sentenceCase(),
         enabled = enabled,
         checked = checked,
         icon = icon,
@@ -49,7 +50,7 @@ fun SwitchSharedPreference(
 ) {
     SwitchPreference(
         title = stringResource(title).title(),
-        content = content?.let { stringResource(it) }?.title(),
+        content = content?.let { stringResource(it) }?.sentenceCase(),
         enabled = enabled,
         checked = checked,
         icon = icon,
