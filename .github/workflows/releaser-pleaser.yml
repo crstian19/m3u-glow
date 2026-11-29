@@ -1,0 +1,63 @@
+name: Releaser Pleaser
+
+# Every push to main opens or updates one release pull request with the next version and the
+# CHANGELOG.md entry. Merging that pull request is the release: releaser-pleaser creates the v*
+# tag and the GitHub release with the changelog as notes, and `release.yml` then attaches the
+# signed APKs to it. See docs/releasing.md.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types:
+      - edited
+      - labeled
+
+concurrency:
+  group: releaser-pleaser
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  releaser-pleaser:
+    # Pull request events are only needed for the release pull request itself (notes edits,
+    # labels). On every other pull request the concurrency group cancels the run and the check
+    # shows as failed, so skip it there.
+    if: github.event_name == 'push' || github.head_ref == 'releaser-pleaser--branches--main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # A tag pushed with GITHUB_TOKEN does not trigger other workflows, so the release build
+      # would never run. The crstian19-releaser GitHub App mints a short-lived token that does,
+      # and its key does not expire like a PAT.
+      - name: Generate release token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.RELEASER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASER_APP_PRIVATE_KEY }}
+          # The token inherits every permission the App installation has unless restricted
+          # here. These are the three the action needs: commits, labels and pull requests.
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+
+      - name: Run Releaser Pleaser
+        uses: apricote/releaser-pleaser@93a3e2c401320206dcd9a9b7a5bbc0850072b3c6 # v0.9.0
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          # The app version is the line marked with x-releaser-pleaser-version in the root
+          # build script; keep this list in sync with docs/releasing.md.
+          extra-files: |
+            build.gradle.kts
