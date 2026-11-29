@@ -19,8 +19,8 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
-  pull-requests: write
+  # All writes go through the App token below; GITHUB_TOKEN only reads the repository.
+  contents: read
 
 jobs:
   releaser-pleaser:
@@ -48,9 +48,10 @@ jobs:
           client-id: ${{ secrets.RELEASER_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASER_APP_PRIVATE_KEY }}
           # The token inherits every permission the App installation has unless restricted
-          # here. These are the three the action needs: commits, labels and pull requests.
+          # here. Only two are needed: commits and pull requests. The label endpoints are
+          # issues endpoints, but GitHub accepts "Pull requests" write for them (Issues write OR
+          # Pull requests write), so no issues permission is needed for the rp labels.
           permission-contents: write
-          permission-issues: write
           permission-pull-requests: write
 
       - name: Run Releaser Pleaser
