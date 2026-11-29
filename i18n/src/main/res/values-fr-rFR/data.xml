@@ -15,4 +15,29 @@
     <string name="data_worker_restore_notification_title">Restauration en cours</string>
     <string name="data_worker_restore_notification_channel_name">Restauration</string>
     <string name="data_worker_restore_notification_channel_description">Affiche la progression de la restauration</string>
+    <string name="data_import_downloading">Téléchargement de la playlist · %1$s</string>
+    <string name="data_import_downloading_of_total">Téléchargement de la playlist · %1$s sur %2$s</string>
+    <plurals name="data_import_reading_channels">
+        <item quantity="one">Lecture des chaînes · %1$s trouvée</item>
+        <item quantity="other">Lecture des chaînes · %1$s trouvées</item>
+    </plurals>
+    <string name="data_import_saving_channels">Enregistrement des chaînes · %1$s sur %2$s</string>
+    <plurals name="data_import_programme_guide">
+        <item quantity="one">Chargement du guide des programmes · %1$s programme</item>
+        <item quantity="other">Chargement du guide des programmes · %1$s programmes</item>
+    </plurals>
+    <string name="data_import_ready">Playlist prête · %1$s dans %2$s · %3$s</string>
+    <plurals name="data_import_channel_count">
+        <item quantity="one">%1$s chaîne</item>
+        <item quantity="other">%1$s chaînes</item>
+    </plurals>
+    <plurals name="data_import_group_count">
+        <item quantity="one">%1$s groupe</item>
+        <item quantity="other">%1$s groupes</item>
+    </plurals>
+    <string name="data_import_error_no_connection">Pas de connexion</string>
+    <string name="data_import_error_http_status">Le serveur a répondu %1$d</string>
+    <string name="data_import_error_tls">Échec de la connexion sécurisée</string>
+    <string name="data_import_error_invalid_format">Playlist M3U non valide</string>
+    <string name="data_import_error_cancelled">Annulé</string>
 </resources>

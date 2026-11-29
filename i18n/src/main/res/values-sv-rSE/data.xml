@@ -15,4 +15,29 @@
     <string name="data_worker_restore_notification_title">Återställer</string>
     <string name="data_worker_restore_notification_channel_name">Återställning</string>
     <string name="data_worker_restore_notification_channel_description">Visar förloppet för återställningen</string>
+    <string name="data_import_downloading">Laddar ned spellista · %1$s</string>
+    <string name="data_import_downloading_of_total">Laddar ned spellista · %1$s av %2$s</string>
+    <plurals name="data_import_reading_channels">
+        <item quantity="one">Läser kanaler · %1$s hittad</item>
+        <item quantity="other">Läser kanaler · %1$s hittade</item>
+    </plurals>
+    <string name="data_import_saving_channels">Sparar kanaler · %1$s av %2$s</string>
+    <plurals name="data_import_programme_guide">
+        <item quantity="one">Läser in programguiden · %1$s program</item>
+        <item quantity="other">Läser in programguiden · %1$s program</item>
+    </plurals>
+    <string name="data_import_ready">Spellistan är klar · %1$s i %2$s · %3$s</string>
+    <plurals name="data_import_channel_count">
+        <item quantity="one">%1$s kanal</item>
+        <item quantity="other">%1$s kanaler</item>
+    </plurals>
+    <plurals name="data_import_group_count">
+        <item quantity="one">%1$s grupp</item>
+        <item quantity="other">%1$s grupper</item>
+    </plurals>
+    <string name="data_import_error_no_connection">Ingen anslutning</string>
+    <string name="data_import_error_http_status">Servern svarade %1$d</string>
+    <string name="data_import_error_tls">Säker anslutning misslyckades</string>
+    <string name="data_import_error_invalid_format">Inte en giltig M3U-spellista</string>
+    <string name="data_import_error_cancelled">Avbruten</string>
 </resources>

@@ -48,7 +48,8 @@ internal fun PlaylistGallery(
     onLongClick: (Playlist) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
-    header: (@Composable () -> Unit)? = null
+    header: (@Composable () -> Unit)? = null,
+    emptyContent: (@Composable () -> Unit)? = null,
 ) {
     val spacing = LocalSpacing.current
     val windowInfo = LocalWindowInfo.current
@@ -91,6 +92,12 @@ internal fun PlaylistGallery(
             }
         }
         val entries = playlists.entries.toList()
+        if (entries.isEmpty() && emptyContent != null) {
+            item(span = { emptyStateGridSpan(maxLineSpan) }) {
+                emptyContent()
+            }
+            return@LazyVerticalGrid
+        }
         items(entries.size, key = { entries[it].key.url }) { index ->
             val (playlist, count) = entries[index]
             val subscribing = playlist.url in subscribingPlaylistUrls
@@ -126,6 +133,9 @@ internal fun PlaylistGallery(
         }
     }
 }
+
+/** The empty state spans the grid's full width, not just the visible column count. */
+internal fun emptyStateGridSpan(maxLineSpan: Int): GridItemSpan = GridItemSpan(maxLineSpan)
 
 private object PlaylistGalleryDefaults {
     @Composable

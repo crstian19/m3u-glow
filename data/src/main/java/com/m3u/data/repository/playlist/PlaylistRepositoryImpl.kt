@@ -28,6 +28,11 @@ import com.m3u.data.database.model.PlaylistWithChannels
 import com.m3u.data.database.model.ProviderAccount
 import com.m3u.data.database.model.refreshable
 import com.m3u.data.database.model.toMap
+import com.m3u.data.importing.HttpStatusException
+import com.m3u.data.importing.ImportProgress
+import com.m3u.data.importing.ImportProgressSession
+import com.m3u.data.importing.InvalidPlaylistFormatException
+import com.m3u.data.importing.M3uImportValidation
 import com.m3u.data.parser.m3u.M3UParser
 import com.m3u.data.parser.m3u.M3uHeader
 import com.m3u.data.parser.m3u.epgSourceTitle
@@ -88,6 +93,7 @@ import okhttp3.Request
 import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
+import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.nio.file.AtomicMoveNotSupportedException
@@ -182,12 +188,16 @@ internal class PlaylistRepositoryImpl @Inject constructor(
     override suspend fun m3uOrThrow(
         title: String,
         url: String,
-        callback: (count: Int) -> Unit
+        onProgress: (ImportProgress) -> Unit
     ) = PlaylistDataMaintenanceCoordinator.withExclusive {
+        val progress = ImportProgressSession(onProgress)
         val location = url.resolveM3uSourceLocation()
         extensionContributionRunCoordinator.withPlaylists(listOf(url, location.internalUrl)) {
             val sourceStagingFile = location.destinationFile?.let { destination ->
-                url.toUri().copyToOwnedM3uStagingFile(destination)
+                progress.startDownloading()
+                url.toUri().copyToOwnedM3uStagingFile(destination) { bytesRead ->
+                    progress.downloading(bytesRead, bytesTotal = null)
+                }.also { progress.downloadFinished() }
             }
             try {
                 importM3uLocked(
@@ -198,7 +208,7 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                     internalUrl = location.internalUrl,
                     ownedSourceStagingFile = sourceStagingFile,
                     ownedSourceDestination = location.destinationFile,
-                    callback = callback,
+                    progress = progress,
                 )
             } finally {
                 sourceStagingFile?.deleteOrTruncate()
@@ -213,20 +223,33 @@ internal class PlaylistRepositoryImpl @Inject constructor(
         internalUrl: String,
         ownedSourceStagingFile: File?,
         ownedSourceDestination: File?,
-        callback: (count: Int) -> Unit,
+        progress: ImportProgressSession,
     ) {
-        callback(0)
         timber.d("Importing M3U subscription")
         val existingPlaylistUrls = arrayOf(sourceUrl, internalUrl).distinct().toTypedArray()
         var headerEpgUrls = emptyList<String>()
+        var sourceFirstLine = ""
+        val groups = mutableSetOf<String>()
+        var sourceHasContent = false
+        val networkSource = inputUrl.isSupportedNetworkUrl()
+        progress.startM3uSource(networkSource)
         val stagedChannels = flow {
-            openM3uInputOrThrow(inputUrl).use { input ->
+            openM3uInputOrThrow(inputUrl) { bytesRead, bytesTotal ->
+                progress.downloading(bytesRead, bytesTotal)
+            }.use { input ->
                 val buffered = input.buffered()
-                headerEpgUrls = M3uHeader.epgUrls(buffered.peekFirstLine())
+                val headerLine = buffered.peekFirstLine()
+                sourceFirstLine = headerLine
+                sourceHasContent = headerLine.isNotBlank() || buffered.available() > 0
+                headerEpgUrls = M3uHeader.epgUrls(headerLine)
                 m3uParser.parse(buffered).collect { parsed ->
+                    val channel = parsed.toChannel(internalUrl)
+                    channel.category
+                        .takeIf(String::isNotBlank)
+                        ?.let(groups::add)
                     emit(
                         StagedChannel(
-                            channel = parsed.toChannel(internalUrl),
+                            channel = channel,
                             preservationRelationId = parsed.id.takeIf(String::isNotBlank),
                         )
                     )
@@ -235,9 +258,21 @@ internal class PlaylistRepositoryImpl @Inject constructor(
         }
         val staging = stageChannels(
             progressBatchSize = BUFFER_M3U_CAPACITY,
-            callback = callback,
+            callback = { count -> progress.reading(count.toLong()) },
             channels = stagedChannels,
         )
+        if (
+            M3uImportValidation.rejectsAsInvalid(
+                parsedChannels = staging.recordCount,
+                sourceHasContent = sourceHasContent,
+                firstLine = sourceFirstLine,
+            )
+        ) {
+            staging.close()
+            throw InvalidPlaylistFormatException()
+        }
+        progress.downloadFinished()
+        progress.reading(staging.recordCount.toLong())
         try {
             val playlistStrategy = settings[PreferencesKeys.PLAYLIST_STRATEGY]
             var newEpgSources = emptyList<String>()
@@ -280,6 +315,8 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                 }
                 // One transaction per bounded batch: a long import keeps the write lock for
                 // milliseconds at a time, so readers keep getting turns.
+                val stagedTotal = staging.recordCount.toLong()
+                var saved = 0L
                 staging.forEachBatch(IMPORT_TRANSACTION_BATCH_SIZE) { staged ->
                     val channelsToInsert = staged
                         .asSequence()
@@ -301,6 +338,8 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                             channelDao.insertOrReplaceAll(*channelsToInsert.toTypedArray())
                         }
                     }
+                    saved += staged.size
+                    progress.saving(saved, stagedTotal)
                 }
                 database.withTransaction {
                     channelDao.deleteOrphanedMetadata(internalUrl)
@@ -329,6 +368,10 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                     policy = ExistingWorkPolicy.KEEP,
                 )
             }
+            progress.done(
+                channels = staging.recordCount.toLong(),
+                groups = groups.size.toLong(),
+            )
         } finally {
             staging.close()
         }
@@ -369,8 +412,9 @@ internal class PlaylistRepositoryImpl @Inject constructor(
         username: String,
         password: String,
         type: String?,
-        callback: (count: Int) -> Unit
+        onProgress: (ImportProgress) -> Unit
     ): List<String> = PlaylistDataMaintenanceCoordinator.withExclusive {
+        val progress = ImportProgressSession(onProgress)
         val input = XtreamInput(basicUrl, username, password, type)
         val (
             liveCategories,
@@ -415,9 +459,10 @@ internal class PlaylistRepositoryImpl @Inject constructor(
         extensionContributionRunCoordinator.withPlaylists(
             listOf(livePlaylistUrl, vodPlaylistUrl, seriesPlaylistUrl)
         ) {
-            callback(0)
+            progress.beginReading()
+            val groups = mutableSetOf<String>()
             val stagedChannels = xtreamParser.parse(input).map { current ->
-                when (current) {
+                val staged = when (current) {
                     is XtreamLive -> StagedChannel(
                         channel = current.toChannel(
                             basicUrl = basicUrl,
@@ -462,10 +507,14 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                         preservationRelationId = current.seriesId?.toString(),
                     )
                 }
+                staged.channel.category
+                    .takeIf(String::isNotBlank)
+                    ?.let(groups::add)
+                staged
             }
             val staging = stageChannels(
                 progressBatchSize = BUFFER_XTREAM_CAPACITY,
-                callback = callback,
+                callback = { count -> progress.reading(count.toLong()) },
                 channels = stagedChannels,
             )
             try {
@@ -494,6 +543,8 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                 }
                 // One transaction per bounded batch, so a long import does not hold the write
                 // lock while the whole playlist is inserted.
+                val stagedTotal = staging.recordCount.toLong()
+                var saved = 0L
                 staging.forEachBatch(IMPORT_TRANSACTION_BATCH_SIZE) { staged ->
                     val channelsToInsert = staged
                         .asSequence()
@@ -512,6 +563,8 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                             channelDao.insertOrReplaceAll(*channelsToInsert.toTypedArray())
                         }
                     }
+                    saved += staged.size
+                    progress.saving(saved, stagedTotal)
                 }
                 database.withTransaction {
                     requiredPlaylistUrls.forEach { playlistUrl ->
@@ -521,6 +574,10 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                 replaceExtensionContributions(
                     cancelPlaylistUrls = requiredPlaylistUrls,
                     schedulePlaylistUrls = requiredPlaylistUrls,
+                )
+                progress.done(
+                    channels = staging.recordCount.toLong(),
+                    groups = groups.size.toLong(),
                 )
             } finally {
                 staging.close()
@@ -1392,7 +1449,10 @@ internal class PlaylistRepositoryImpl @Inject constructor(
         }
     }
 
-    private suspend fun Uri.copyToOwnedM3uStagingFile(destination: File): File {
+    private suspend fun Uri.copyToOwnedM3uStagingFile(
+        destination: File,
+        onBytes: (bytesRead: Long) -> Unit = {},
+    ): File {
         val directory = checkNotNull(destination.parentFile)
         check(directory.exists() || directory.mkdirs()) {
             "Unable to create the local playlist directory"
@@ -1421,6 +1481,7 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                             }
                             output.write(buffer, 0, count)
                             totalBytes += count
+                            onBytes(totalBytes)
                         }
                         output.fd.sync()
                     }
@@ -1528,22 +1589,31 @@ internal class PlaylistRepositoryImpl @Inject constructor(
         }
     }
 
-    private fun openM3uInputOrThrow(url: String): InputStream = when {
-        url.isSupportedNetworkUrl() -> openNetworkInput(url)
+    private fun openM3uInputOrThrow(
+        url: String,
+        onBytes: (bytesRead: Long, bytesTotal: Long?) -> Unit = { _, _ -> },
+    ): InputStream = when {
+        url.isSupportedNetworkUrl() -> openNetworkInput(url, onBytes)
         url.isSupportedAndroidUrl() -> openAndroidInput(url)
         else -> throw IOException("Unsupported playlist location")
     }
 
-    private fun openNetworkInput(url: String): InputStream {
+    private fun openNetworkInput(
+        url: String,
+        onBytes: (bytesRead: Long, bytesTotal: Long?) -> Unit,
+    ): InputStream {
         val request = Request.Builder()
             .url(url)
             .build()
         val response = okHttpClient.newCall(request).execute()
         if (!response.isSuccessful) {
+            val code = response.code
             response.close()
-            throw IOException("Unable to download playlist (HTTP ${response.code})")
+            throw HttpStatusException(code)
         }
-        return response.body.byteStream()
+        val body = response.body
+        val total = body.contentLength().takeIf { it >= 0L }
+        return ProgressInputStream(body.byteStream(), total, onBytes)
     }
 
     private fun openAndroidInput(url: String): InputStream {
@@ -1569,6 +1639,35 @@ internal fun isXtreamRelationPreserved(
     preservedRelationIdsByPlaylistUrl: Map<String, Set<String>>,
 ): Boolean = relationId != null &&
     relationId in preservedRelationIdsByPlaylistUrl[playlistUrl].orEmpty()
+
+/**
+ * Reports how many bytes a playlist download consumed without buffering the source.
+ * The total is null when the server did not send `Content-Length`.
+ */
+private class ProgressInputStream(
+    input: InputStream,
+    private val total: Long?,
+    private val onBytes: (bytesRead: Long, bytesTotal: Long?) -> Unit,
+) : FilterInputStream(input) {
+    private var readBytes = 0L
+
+    override fun read(): Int {
+        val byte = super.read()
+        if (byte >= 0) report(1)
+        return byte
+    }
+
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+        val count = super.read(buffer, offset, length)
+        if (count > 0) report(count)
+        return count
+    }
+
+    private fun report(count: Int) {
+        readBytes += count
+        onBytes(readBytes, total)
+    }
+}
 
 private fun normalizePlaylistTitle(title: String): String? =
     title

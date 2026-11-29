@@ -2,14 +2,20 @@ package com.m3u.smartphone.ui.business.foryou
 
 import android.content.res.Configuration.ORIENTATION_PORTRAIT
 import android.view.KeyEvent
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +31,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -44,6 +52,7 @@ import com.m3u.data.database.model.Channel
 import com.m3u.data.database.model.Playlist
 import com.m3u.data.database.model.PlaylistWithCount
 import com.m3u.data.database.model.isSeries
+import com.m3u.data.importing.ImportProgress
 import com.m3u.data.service.MediaCommand
 import com.m3u.i18n.R.string
 import com.m3u.smartphone.ui.business.foryou.components.HeadlineBackground
@@ -53,6 +62,7 @@ import com.m3u.smartphone.ui.common.helper.Action
 import com.m3u.smartphone.ui.common.helper.LocalHelper
 import com.m3u.smartphone.ui.common.helper.Metadata
 import com.m3u.smartphone.ui.material.components.EpisodesBottomSheet
+import com.m3u.smartphone.ui.material.components.ImportProgressStatus
 import com.m3u.smartphone.ui.material.components.MediaSheet
 import com.m3u.smartphone.ui.material.components.MediaSheetValue
 import com.m3u.smartphone.ui.material.ktx.interceptVolumeEvent
@@ -87,6 +97,7 @@ fun ForyouRoute(
     val series: Channel? by viewModel.series.collectAsStateWithLifecycle()
     val subscribingPlaylistUrls by viewModel.subscribingPlaylistUrls.collectAsStateWithLifecycle()
     val refreshingEpgUrls by viewModel.refreshingEpgUrls.collectAsStateWithLifecycle(emptyList())
+    val importProgress by viewModel.importProgress.collectAsStateWithLifecycle()
 
     LifecycleResumeEffect(title) {
         Metadata.title = AnnotatedString(title.title())
@@ -112,6 +123,8 @@ fun ForyouRoute(
             refreshingEpgUrls = refreshingEpgUrls,
             specs = specs,
             rowCount = rowCount,
+            importProgress = importProgress,
+            onAddPlaylist = navigateToSettingPlaylistManagement,
             contentPadding = contentPadding,
             navigateToPlaylist = navigateToPlaylist,
             onPlayChannel = { channel ->
@@ -173,6 +186,8 @@ private fun ForyouScreen(
     refreshingEpgUrls: List<String>,
     specs: List<Recommend.Spec>,
     contentPadding: PaddingValues,
+    importProgress: ImportProgress?,
+    onAddPlaylist: () -> Unit,
     navigateToPlaylist: (Playlist) -> Unit,
     onPlayChannel: (Channel) -> Unit,
     navigateToPlaylistConfiguration: (Playlist) -> Unit,
@@ -227,7 +242,17 @@ private fun ForyouScreen(
             onLongClick = { mediaSheetValue = MediaSheetValue.ForyouScreen(it) },
             header = composableOf(specs.isNotEmpty(), header),
             contentPadding = contentPadding,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            emptyContent = if (playlists.isEmpty()) {
+                {
+                    ForyouEmptyContent(
+                        importProgress = importProgress,
+                        onAddPlaylist = onAddPlaylist,
+                    )
+                }
+            } else {
+                null
+            },
         )
         MediaSheet(
             value = mediaSheetValue,
@@ -240,5 +265,48 @@ private fun ForyouScreen(
                 mediaSheetValue = MediaSheetValue.ForyouScreen()
             }
         )
+    }
+}
+
+/**
+ * Home with no playlists: the running import when there is one, and otherwise a way to add
+ * the first playlist instead of an empty grid.
+ */
+@Composable
+private fun ForyouEmptyContent(
+    importProgress: ImportProgress?,
+    onAddPlaylist: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        if (importProgress != null) {
+            ImportProgressStatus(
+                progress = importProgress,
+                modifier = Modifier.fillMaxWidth(),
+                textStyle = MaterialTheme.typography.bodyLarge,
+            )
+            Spacer(Modifier.height(24.dp))
+        } else {
+            Text(
+                text = stringResource(string.feat_setting_playlist_no_playlists),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(24.dp))
+        }
+        Button(
+            onClick = onAddPlaylist,
+            shapes = androidx.compose.material3.ButtonDefaults.shapes(),
+        ) {
+            Icon(imageVector = Icons.Rounded.Add, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(string.feat_setting_label_add_playlist))
+        }
     }
 }

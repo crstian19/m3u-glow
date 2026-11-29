@@ -23,6 +23,13 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.m3u.data.R
 import com.m3u.data.database.model.DataSource
+import com.m3u.data.importing.AndroidImportProgressTextResources
+import com.m3u.data.importing.ImportFailure
+import com.m3u.data.importing.ImportProgress
+import com.m3u.data.importing.ImportProgressTextFormatter
+import com.m3u.data.importing.ImportStep
+import com.m3u.data.importing.importFailureProgress
+import com.m3u.data.importing.toWorkData
 import com.m3u.data.parser.xtream.XtreamInput
 import com.m3u.data.repository.playlist.PlaylistDataMaintenanceCoordinator
 import com.m3u.data.repository.playlist.PlaylistRepository
@@ -35,10 +42,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onEach
-import java.util.concurrent.atomic.AtomicInteger
+import timber.log.Timber
 import java.util.UUID
 
 private const val PROGRESS_NOTIFICATION_INTERVAL_MILLIS = 1_000L
+private const val PROGRESS_WORK_INTERVAL_MILLIS = 250L
 
 @HiltWorker
 class SubscriptionWorker @AssistedInject constructor(
@@ -64,14 +72,40 @@ class SubscriptionWorker @AssistedInject constructor(
     private val requireExistingPlaylist =
         inputData.getBoolean(INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST, false)
     private val allowInsecureTls = inputData.getBoolean(INPUT_BOOLEAN_ALLOW_INSECURE_TLS, false)
-    private val notificationId: Int by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        ATOMIC_NOTIFICATION_ID.incrementAndGet()
+    private val notificationSeed: String by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        val source = when (dataSource) {
+            DataSource.EPG -> epgPlaylistUrl
+            DataSource.Xtream -> basicUrl?.let { "$it\u0000${username.orEmpty()}" }
+            else -> url
+        }
+        source?.takeIf(String::isNotBlank) ?: id.toString()
+    }
+    private val progressNotificationId: Int by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        subscriptionProgressNotificationId(notificationSeed)
+    }
+    private val terminalNotificationId: Int by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        subscriptionTerminalNotificationId(notificationSeed)
     }
     private val progressNotificationThrottle = ProgressNotificationThrottle(
         minimumIntervalMillis = PROGRESS_NOTIFICATION_INTERVAL_MILLIS,
         nowMillis = SystemClock::elapsedRealtime,
     )
-    private val throttledProgress = ThrottledProgress(progressNotificationThrottle)
+    private val progressWorkThrottle = ProgressNotificationThrottle(
+        minimumIntervalMillis = PROGRESS_WORK_INTERVAL_MILLIS,
+        nowMillis = SystemClock::elapsedRealtime,
+    )
+    private val progressTextFormatter = ImportProgressTextFormatter(
+        locale = context.resources.configuration.locales[0],
+        resources = AndroidImportProgressTextResources(context.resources),
+    )
+    private val importProgressPublisher = ImportProgressPublisher(
+        notificationThrottle = ThrottledImportProgress(progressNotificationThrottle),
+        workThrottle = ThrottledImportProgress(progressWorkThrottle),
+        publishNotification = ::notifyProgress,
+        publishWork = { progress ->
+            runCatching { setProgressAsync(progress.toWorkData()) }
+        },
+    )
 
     override suspend fun doWork(): Result = coroutineScope {
         dataSource ?: return@coroutineScope Result.failure()
@@ -84,17 +118,14 @@ class SubscriptionWorker @AssistedInject constructor(
         coroutineContext[Job]?.invokeOnCompletion { cause ->
             when (cause) {
                 null -> {}
-                is CancellationException -> {
-                    notificationManager.cancel(notificationId)
-                }
+                is CancellationException -> importProgressPublisher.publishFinal(
+                    ImportProgress(
+                        step = ImportStep.FAILED,
+                        failure = ImportFailure.Cancelled,
+                    )
+                )
 
-                else -> {
-                    createN10nBuilder()
-                        .setContentText(context.getString(string.ui_error_unknown))
-                        .setActions(retryAction)
-                        .setColor(Color.RED)
-                        .buildThenNotify()
-                }
+                else -> failImport(cause)
             }
         }
         when (dataSource) {
@@ -120,33 +151,22 @@ class SubscriptionWorker @AssistedInject constructor(
                                 .buildThenNotify()
                             Result.failure()
                         } else {
-                            var total = 0
                             withInsecureTlsIfAllowed(hostUrls = listOf(url)) {
-                                playlistRepository.m3uOrThrow(title, url) { count ->
-                                    total = count
-                                    if (throttledProgress.onProgress(count)) {
-                                        val notification = createN10nBuilder()
-                                            .setContentText(findChannelProgressContentText(count))
-                                            .setActions(cancelAction)
-                                            .setOngoing(true)
-                                            .build()
-                                        notificationManager.notify(notificationId, notification)
-                                    }
+                                playlistRepository.m3uOrThrow(title, url) { progress ->
+                                    importProgressPublisher.onProgress(progress)
                                 }
                                 listOf(url)
                             }
 
-                            throttledProgress.finish()
-                            createN10nBuilder()
-                                .setContentText(findCompleteContentText(total))
-                                .buildThenNotify()
+                            importProgressPublisher.finish()
                             Result.success()
                         }
                         result
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (error: Exception) {
-                        throw error
+                        failImport(error)
+                        Result.failure()
                     }
                 }
             }
@@ -160,31 +180,23 @@ class SubscriptionWorker @AssistedInject constructor(
                         ignoreCache = ignoreCache
                     )
                         .onEach { count ->
-                            if (throttledProgress.onProgress(count)) {
-                                val notification = createN10nBuilder()
-                                    .setContentText(findProgrammeProgressContentText(count))
-                                    .setActions(cancelAction)
-                                    .build()
-                                notificationManager.notify(notificationId, notification)
-                            }
+                            importProgressPublisher.onProgress(
+                                ImportProgress(
+                                    step = ImportStep.PROGRAMME_GUIDE,
+                                    current = count.toLong(),
+                                    total = null,
+                                )
+                            )
                         }
                         .collect()
                     // The throttle may have dropped the last emission; post it as the final
                     // state so the progress the user sees matches what was imported.
-                    throttledProgress.finish()?.let { total ->
-                        createN10nBuilder()
-                            .setContentText(findProgrammeProgressContentText(total))
-                            .buildThenNotify()
-                    }
+                    importProgressPublisher.finish()
                     Result.success()
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (e: Exception) {
-                    createN10nBuilder()
-                        .setContentText(context.getString(string.ui_error_unknown))
-                        .setActions(retryAction)
-                        .setColor(Color.RED)
-                        .buildThenNotify()
+                    failImport(e)
                     Result.failure()
                 }
             }
@@ -219,34 +231,19 @@ class SubscriptionWorker @AssistedInject constructor(
                     } else {
                         try {
                         val type = url?.let { XtreamInput.decodeFromPlaylistUrlOrNull(it)?.type }
-                        var total = 0
                         withInsecureTlsIfAllowed(hostUrls = listOf(basicUrl)) {
                             playlistRepository.xtreamOrThrow(
                                 effectiveTitle, basicUrl, username, password, type
-                            ) { count ->
-                                total = count
-                                if (throttledProgress.onProgress(count)) {
-                                    val notification = createN10nBuilder()
-                                        .setContentText(findChannelProgressContentText(count))
-                                        .setActions(cancelAction)
-                                        .build()
-                                    notificationManager.notify(notificationId, notification)
-                                }
+                            ) { progress ->
+                                importProgressPublisher.onProgress(progress)
                             }
                         }
-                        throttledProgress.finish()
-                        createN10nBuilder()
-                            .setContentText(findCompleteContentText(total))
-                            .buildThenNotify()
+                        importProgressPublisher.finish()
                         Result.success()
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (e: Exception) {
-                            createN10nBuilder()
-                                .setContentText(context.getString(string.ui_error_unknown))
-                                .setActions(retryAction)
-                                .setColor(Color.RED)
-                                .buildThenNotify()
+                            failImport(e)
                             Result.failure()
                         }
                     }
@@ -277,9 +274,72 @@ class SubscriptionWorker @AssistedInject constructor(
         }
     }
 
+    /**
+     * Logs the original failure locally and posts the user-facing terminal state. The log is
+     * the only place the exception text appears; the notification text never uses it.
+     */
+    private fun failImport(error: Throwable) {
+        importProgressPublisher.publishFinal(
+            importFailureProgress(error) { Timber.e(it, "Playlist import failed") }
+        )
+    }
+
     private fun Notification.Builder.buildThenNotify() {
         if (isStopped) return
-        notificationManager.notify(notificationId, build())
+        notificationManager.cancel(progressNotificationId)
+        notificationManager.notify(terminalNotificationId, build())
+    }
+
+    /**
+     * Renders one import state into the same ongoing notification #13 uses. Determinate when
+     * the step knows its total, indeterminate otherwise. The final state always posts.
+     */
+    private fun notifyProgress(progress: ImportProgress) {
+        if (isStopped && !progress.isFinal) return
+        val text = progressTextFormatter.text(progress)
+        val builder = createN10nBuilder()
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+        when (progress.step) {
+            ImportStep.DOWNLOADING -> builder.setProgressOrIndeterminate(
+                current = progress.bytesRead,
+                total = progress.bytesTotal,
+            )
+
+            ImportStep.SAVING -> builder.setProgressOrIndeterminate(
+                current = progress.current,
+                total = progress.total,
+            )
+
+            ImportStep.READING,
+            ImportStep.PROGRAMME_GUIDE -> builder.setProgress(0, 0, true)
+
+            ImportStep.DONE -> Unit
+            ImportStep.FAILED -> {
+                builder.setColor(Color.RED)
+                val failure = progress.failure ?: ImportFailure.Unknown
+                if (failure.isRetryable) builder.setActions(retryAction)
+            }
+        }
+        if (!progress.isFinal) {
+            builder.setOngoing(true)
+            if (progress.step != ImportStep.FAILED) builder.setActions(cancelAction)
+        }
+        val id = if (progress.isFinal) terminalNotificationId else progressNotificationId
+        if (progress.isFinal) notificationManager.cancel(progressNotificationId)
+        notificationManager.notify(id, builder.build())
+    }
+
+    private fun Notification.Builder.setProgressOrIndeterminate(
+        current: Long,
+        total: Long?,
+    ): Notification.Builder {
+        if (total == null || total <= 0L) return setProgress(0, 0, true)
+        val max = total.coerceAtMost(Int.MAX_VALUE.toLong()).toInt().coerceAtLeast(1)
+        val value = (current.coerceAtLeast(0L).toDouble() / total.toDouble() * max)
+            .toInt()
+            .coerceIn(0, max)
+        return setProgress(max, value, false)
     }
 
     private val foregroundPromotion = ForegroundPromotion {
@@ -288,7 +348,7 @@ class SubscriptionWorker @AssistedInject constructor(
 
     override suspend fun getForegroundInfo(): ForegroundInfo {
         PlaylistWorkNotification.ensureChannel(context, notificationManager)
-        return dataSyncForegroundInfo(notificationId, createN10nBuilder().build())
+        return dataSyncForegroundInfo(progressNotificationId, createN10nBuilder().build())
     }
 
     private fun createN10nBuilder(): Notification.Builder =
@@ -307,15 +367,6 @@ class SubscriptionWorker @AssistedInject constructor(
     private fun findRetryActionTitle() =
         context.getString(string.data_worker_subscription_action_retry)
 
-    private fun findCompleteContentText(total: Int) =
-        context.getString(string.data_worker_subscription_content_completed, total)
-
-    private fun findChannelProgressContentText(count: Int) =
-        context.getString(string.data_worker_subscription_content_channel_progress, count)
-
-    private fun findProgrammeProgressContentText(count: Int) =
-        context.getString(string.data_worker_subscription_content_programme_progress, count)
-
     private val cancelAction: Notification.Action by lazy {
         Notification.Action.Builder(
             Icon.createWithResource(
@@ -331,7 +382,7 @@ class SubscriptionWorker @AssistedInject constructor(
     private val retryAction: Notification.Action by lazy {
         val intent = Intent(context, SubscriptionRetryReceiver::class.java)
             .putExtras(retryExtras(inputData.keyValueMap))
-            .putExtra(SubscriptionRetryReceiver.EXTRA_NOTIFICATION_ID, notificationId)
+            .putExtra(SubscriptionRetryReceiver.EXTRA_NOTIFICATION_ID, terminalNotificationId)
         Notification.Action.Builder(
             Icon.createWithResource(
                 context,
@@ -340,7 +391,7 @@ class SubscriptionWorker @AssistedInject constructor(
             findRetryActionTitle(),
             PendingIntent.getBroadcast(
                 context,
-                notificationId,
+                terminalNotificationId,
                 intent,
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
@@ -408,7 +459,6 @@ class SubscriptionWorker @AssistedInject constructor(
         private const val INPUT_STRING_PASSWORD = "password"
         private const val INPUT_STRING_DATA_SOURCE_VALUE = "data-source"
         const val TAG = "subscription"
-
         fun m3u(
             workManager: WorkManager,
             title: String,
@@ -562,8 +612,6 @@ class SubscriptionWorker @AssistedInject constructor(
             )
             return request.id
         }
-
-        private val ATOMIC_NOTIFICATION_ID = AtomicInteger()
     }
 }
 

@@ -15,4 +15,29 @@
     <string name="data_worker_restore_notification_title">Ripristino in corso</string>
     <string name="data_worker_restore_notification_channel_name">Ripristino</string>
     <string name="data_worker_restore_notification_channel_description">Mostra l’avanzamento del ripristino</string>
+    <string name="data_import_downloading">Download della playlist · %1$s</string>
+    <string name="data_import_downloading_of_total">Download della playlist · %1$s di %2$s</string>
+    <plurals name="data_import_reading_channels">
+        <item quantity="one">Lettura dei canali · %1$s trovato</item>
+        <item quantity="other">Lettura dei canali · %1$s trovati</item>
+    </plurals>
+    <string name="data_import_saving_channels">Salvataggio dei canali · %1$s di %2$s</string>
+    <plurals name="data_import_programme_guide">
+        <item quantity="one">Caricamento della guida ai programmi · %1$s programma</item>
+        <item quantity="other">Caricamento della guida ai programmi · %1$s programmi</item>
+    </plurals>
+    <string name="data_import_ready">Playlist pronta · %1$s in %2$s · %3$s</string>
+    <plurals name="data_import_channel_count">
+        <item quantity="one">%1$s canale</item>
+        <item quantity="other">%1$s canali</item>
+    </plurals>
+    <plurals name="data_import_group_count">
+        <item quantity="one">%1$s gruppo</item>
+        <item quantity="other">%1$s gruppi</item>
+    </plurals>
+    <string name="data_import_error_no_connection">Nessuna connessione</string>
+    <string name="data_import_error_http_status">Il server ha risposto %1$d</string>
+    <string name="data_import_error_tls">Connessione sicura non riuscita</string>
+    <string name="data_import_error_invalid_format">Playlist M3U non valida</string>
+    <string name="data_import_error_cancelled">Annullato</string>
 </resources>

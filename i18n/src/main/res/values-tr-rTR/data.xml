@@ -15,4 +15,29 @@
     <string name="data_worker_restore_notification_title">Geri yükleniyor</string>
     <string name="data_worker_restore_notification_channel_name">Geri yükleme</string>
     <string name="data_worker_restore_notification_channel_description">Geri yükleme ilerlemesini gösterir</string>
+    <string name="data_import_downloading">Oynatma listesi indiriliyor · %1$s</string>
+    <string name="data_import_downloading_of_total">Oynatma listesi indiriliyor · %1$s / %2$s</string>
+    <plurals name="data_import_reading_channels">
+        <item quantity="one">Kanallar okunuyor · %1$s bulundu</item>
+        <item quantity="other">Kanallar okunuyor · %1$s bulundu</item>
+    </plurals>
+    <string name="data_import_saving_channels">Kanallar kaydediliyor · %1$s / %2$s</string>
+    <plurals name="data_import_programme_guide">
+        <item quantity="one">Program rehberi yükleniyor · %1$s program</item>
+        <item quantity="other">Program rehberi yükleniyor · %1$s program</item>
+    </plurals>
+    <string name="data_import_ready">Oynatma listesi hazır · %1$s, %2$s içinde · %3$s</string>
+    <plurals name="data_import_channel_count">
+        <item quantity="one">%1$s kanal</item>
+        <item quantity="other">%1$s kanal</item>
+    </plurals>
+    <plurals name="data_import_group_count">
+        <item quantity="one">%1$s grup</item>
+        <item quantity="other">%1$s grup</item>
+    </plurals>
+    <string name="data_import_error_no_connection">Bağlantı yok</string>
+    <string name="data_import_error_http_status">Sunucu %1$d yanıtı verdi</string>
+    <string name="data_import_error_tls">Güvenli bağlantı başarısız</string>
+    <string name="data_import_error_invalid_format">Geçerli bir M3U oynatma listesi değil</string>
+    <string name="data_import_error_cancelled">İptal edildi</string>
 </resources>

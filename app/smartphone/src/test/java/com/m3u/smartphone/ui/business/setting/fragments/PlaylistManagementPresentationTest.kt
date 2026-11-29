@@ -1,12 +1,41 @@
 package com.m3u.smartphone.ui.business.setting.fragments
 
 import java.util.Locale
+import com.m3u.business.setting.PlaylistSubscriptionState
+import com.m3u.data.importing.ImportProgress
+import com.m3u.data.importing.ImportStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PlaylistManagementPresentationTest {
+    @Test
+    fun `the status card prefers the tracked subscription progress`() {
+        val tracked = ImportProgress(ImportStep.READING, current = 10)
+        val other = ImportProgress(ImportStep.SAVING, current = 1, total = 2)
+        val state = PlaylistSubscriptionState(
+            phase = com.m3u.business.setting.PlaylistSubscriptionPhase.RUNNING,
+            progress = tracked,
+        )
+
+        assertEquals(
+            tracked,
+            playlistStatusCardProgress(state, mapOf("other" to other)),
+        )
+        assertEquals(
+            other,
+            playlistStatusCardProgress(
+                PlaylistSubscriptionState.Idle,
+                mapOf("other" to other),
+            ),
+        )
+        assertEquals(
+            null,
+            playlistStatusCardProgress(PlaylistSubscriptionState.Idle, emptyMap()),
+        )
+    }
+
     @Test
     fun `add playlist stays enabled while the list loads or a subscription runs`() {
         assertTrue(

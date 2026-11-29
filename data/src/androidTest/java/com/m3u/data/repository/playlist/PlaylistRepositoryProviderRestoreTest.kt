@@ -330,7 +330,7 @@ class PlaylistRepositoryProviderRestoreTest {
                     username = input.username,
                     password = input.password,
                     type = input.type,
-                    callback = {},
+                    onProgress = {},
                 )
             }.exceptionOrNull()
 
@@ -356,7 +356,7 @@ class PlaylistRepositoryProviderRestoreTest {
                 username = "viewer",
                 password = "secret",
                 type = null,
-                callback = {},
+                onProgress = {},
             )
 
             assertEquals(3, saved.size)

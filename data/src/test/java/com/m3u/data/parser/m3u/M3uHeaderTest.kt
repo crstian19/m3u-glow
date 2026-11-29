@@ -28,6 +28,8 @@ class M3uHeaderTest {
                     listOf("https://a.test/g.xml")),
             "byte order mark and lower case header" to
                 ("﻿#extm3u URL-TVG=\"https://a.test/g.xml\"" to listOf("https://a.test/g.xml")),
+            "whitespace before the byte order mark" to
+                (" \t﻿ #EXTM3U url-tvg=\"https://a.test/g.xml\"" to listOf("https://a.test/g.xml")),
             "header without guide" to ("#EXTM3U" to emptyList()),
             "empty guide" to ("#EXTM3U url-tvg=\"\"" to emptyList()),
             "not a header" to ("#EXTINF:-1 url-tvg=\"https://a.test/g.xml\",Name" to emptyList()),

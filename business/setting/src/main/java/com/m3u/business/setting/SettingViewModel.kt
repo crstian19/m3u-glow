@@ -30,6 +30,8 @@ import com.m3u.data.database.model.Channel
 import com.m3u.data.database.model.ColorScheme
 import com.m3u.data.database.model.DataSource
 import com.m3u.data.database.model.Playlist
+import com.m3u.data.importing.ImportProgress
+import com.m3u.data.importing.toImportProgress
 import com.m3u.data.parser.xtream.XtreamInput
 import com.m3u.data.repository.channel.ChannelRepository
 import com.m3u.data.repository.extension.ExtensionSettingEditToken
@@ -51,6 +53,7 @@ import com.m3u.data.service.Messager
 import com.m3u.data.worker.BackupWorker
 import com.m3u.data.worker.RestoreWorker
 import com.m3u.data.worker.SubscriptionWorker
+import com.m3u.data.worker.playlistWorkTag
 import com.m3u.data.worker.enqueuePersistedUriWork
 import com.m3u.data.worker.persistedUriPermissionTag
 import com.m3u.extension.api.ExtensionId
@@ -158,6 +161,7 @@ class SettingViewModel @Inject constructor(
                             resolvePlaylistSubscriptionState(
                                 tracking = tracking,
                                 workState = workInfo?.state,
+                                progress = workInfo?.progress?.toImportProgress(),
                             )
                         }
                         .catch { error ->
@@ -809,6 +813,44 @@ class SettingViewModel @Inject constructor(
             scope = viewModelScope,
             initialValue = emptyList(),
             started = SharingStarted.WhileSubscribed(5_000L)
+        )
+
+    /**
+     * Import progress per playlist URL, so a refresh in progress can show its step in the row
+     * instead of a single fixed message. Finished failed work stays visible for as long as
+     * WorkManager keeps it.
+     */
+    val playlistImportProgressByUrl: StateFlow<Map<String, ImportProgress>> = combine(
+        workManager.getWorkInfosFlow(
+            WorkQuery.fromStates(
+                WorkInfo.State.RUNNING,
+                WorkInfo.State.ENQUEUED,
+                WorkInfo.State.FAILED,
+                WorkInfo.State.SUCCEEDED,
+            )
+        ),
+        playlistRepository.observeAll(),
+    ) { infos, playlists ->
+        val urlByTag = playlists.associate { playlistWorkTag(it.url) to it.url }
+        val works = infos
+            .filter { info ->
+                SubscriptionWorker.TAG in info.tags &&
+                    DataSource.EPG.value !in info.tags
+            }
+            .map { info ->
+                PlaylistImportWork(
+                    tags = info.tags,
+                    state = info.state,
+                    progress = info.progress.toImportProgress(),
+                )
+            }
+        latestPlaylistImportProgressByUrl(works, urlByTag)
+    }
+        .flowOn(Dispatchers.Default)
+        .stateIn(
+            scope = viewModelScope,
+            initialValue = emptyMap(),
+            started = SharingStarted.WhileSubscribed(5_000L),
         )
 
     val hiddenCategoriesWithPlaylists: StateFlow<List<Pair<Playlist, String>>> =
