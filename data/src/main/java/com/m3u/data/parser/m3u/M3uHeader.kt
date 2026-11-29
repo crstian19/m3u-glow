@@ -16,7 +16,7 @@ internal object M3uHeader {
     )
 
     fun epgUrls(headerLine: String): List<String> {
-        val line = headerLine.trimStart(BOM).trim()
+        val line = headerLine.trim().trimStart(BOM).trim()
         if (!line.startsWith(HEADER_MARK, ignoreCase = true)) return emptyList()
         return EPG_ATTRIBUTE.findAll(line.substring(HEADER_MARK.length))
             .flatMap { match ->
@@ -28,10 +28,6 @@ internal object M3uHeader {
             .distinct()
             .toList()
     }
-
-    /** Whether the first line is the `#EXTM3U` header every printable playlist starts with. */
-    fun isPlaylistHeader(firstLine: String): Boolean =
-        firstLine.trimStart(BOM).trim().startsWith(HEADER_MARK, ignoreCase = true)
 
     private fun isRemoteUrl(value: String): Boolean =
         value.none(Char::isWhitespace) && value.toHttpUrlOrNull() != null

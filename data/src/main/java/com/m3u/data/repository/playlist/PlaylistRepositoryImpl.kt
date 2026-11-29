@@ -32,6 +32,7 @@ import com.m3u.data.importing.HttpStatusException
 import com.m3u.data.importing.ImportProgress
 import com.m3u.data.importing.ImportProgressSession
 import com.m3u.data.importing.InvalidPlaylistFormatException
+import com.m3u.data.importing.M3uImportValidation
 import com.m3u.data.parser.m3u.M3UParser
 import com.m3u.data.parser.m3u.M3uHeader
 import com.m3u.data.parser.m3u.epgSourceTitle
@@ -227,7 +228,9 @@ internal class PlaylistRepositoryImpl @Inject constructor(
         timber.d("Importing M3U subscription")
         val existingPlaylistUrls = arrayOf(sourceUrl, internalUrl).distinct().toTypedArray()
         var headerEpgUrls = emptyList<String>()
+        var sourceFirstLine = ""
         val groups = mutableSetOf<String>()
+        var sourceHasContent = false
         val networkSource = inputUrl.isSupportedNetworkUrl()
         if (networkSource) progress.startDownloading()
         val stagedChannels = flow {
@@ -236,9 +239,8 @@ internal class PlaylistRepositoryImpl @Inject constructor(
             }.use { input ->
                 val buffered = input.buffered()
                 val headerLine = buffered.peekFirstLine()
-                if (!M3uHeader.isPlaylistHeader(headerLine)) {
-                    throw InvalidPlaylistFormatException()
-                }
+                sourceFirstLine = headerLine
+                sourceHasContent = headerLine.isNotBlank() || buffered.available() > 0
                 headerEpgUrls = M3uHeader.epgUrls(headerLine)
                 m3uParser.parse(buffered).collect { parsed ->
                     val channel = parsed.toChannel(internalUrl)
@@ -259,6 +261,16 @@ internal class PlaylistRepositoryImpl @Inject constructor(
             callback = { count -> progress.reading(count.toLong()) },
             channels = stagedChannels,
         )
+        if (
+            M3uImportValidation.rejectsAsInvalid(
+                parsedChannels = staging.recordCount,
+                sourceHasContent = sourceHasContent,
+                firstLine = sourceFirstLine,
+            )
+        ) {
+            staging.close()
+            throw InvalidPlaylistFormatException()
+        }
         progress.downloadFinished()
         progress.reading(staging.recordCount.toLong())
         try {
