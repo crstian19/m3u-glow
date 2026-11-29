@@ -93,7 +93,7 @@ internal fun PlaylistGallery(
         }
         val entries = playlists.entries.toList()
         if (entries.isEmpty() && emptyContent != null) {
-            item(span = { GridItemSpan(rowCount) }) {
+            item(span = { emptyStateGridSpan(maxLineSpan) }) {
                 emptyContent()
             }
             return@LazyVerticalGrid
@@ -133,6 +133,9 @@ internal fun PlaylistGallery(
         }
     }
 }
+
+/** The empty state spans the grid's full width, not just the visible column count. */
+internal fun emptyStateGridSpan(maxLineSpan: Int): GridItemSpan = GridItemSpan(maxLineSpan)
 
 private object PlaylistGalleryDefaults {
     @Composable
