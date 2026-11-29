@@ -95,6 +95,15 @@ import com.m3u.smartphone.ui.material.ktx.safeDisplayText
 import java.text.Collator
 import java.util.Locale
 
+/**
+ * The progress shown in the fallback status card: the tracked subscription's own state first,
+ * and another running import only when that state has none.
+ */
+internal fun playlistStatusCardProgress(
+    state: PlaylistSubscriptionState,
+    importProgressByUrl: Map<String, ImportProgress>,
+): ImportProgress? = state.visibleProgress() ?: importProgressByUrl.values.firstOrNull()
+
 private val PlaylistPageMaxWidth = 720.dp
 
 internal fun playlistTitleComparator(locale: Locale): Comparator<String> {
@@ -260,7 +269,10 @@ internal fun PlaylistManagementOverviewScreen(
                 item(key = "playlist-update-in-progress") {
                     PlaylistPageContent {
                         PlaylistImportInProgressCard(
-                            progress = playlistImportProgressByUrl.values.firstOrNull(),
+                            progress = playlistStatusCardProgress(
+                                state = playlistSubscriptionState,
+                                importProgressByUrl = playlistImportProgressByUrl,
+                            ),
                             modifier = Modifier
                                 .padding(bottom = 8.dp)
                                 .testTag("playlist-management-update-in-progress"),
