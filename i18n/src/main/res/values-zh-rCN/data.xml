@@ -17,4 +17,29 @@
     <string name="data_worker_subscription_content_programme_progress">已下载 %d 个节目</string>
     <string name="data_worker_programme_reminder_notification_channel_name">节目提醒</string>
     <string name="data_worker_programme_reminder_notification_channel_description">在节目即将开始时通知你</string>
+    <string name="data_import_downloading">正在下载播放列表 · %1$s</string>
+    <string name="data_import_downloading_of_total">正在下载播放列表 · %1$s，共 %2$s</string>
+    <plurals name="data_import_reading_channels">
+        <item quantity="one">正在读取频道 · 已找到 %1$s 个</item>
+        <item quantity="other">正在读取频道 · 已找到 %1$s 个</item>
+    </plurals>
+    <string name="data_import_saving_channels">正在保存频道 · %1$s / %2$s</string>
+    <plurals name="data_import_programme_guide">
+        <item quantity="one">正在加载节目指南 · %1$s 个节目</item>
+        <item quantity="other">正在加载节目指南 · %1$s 个节目</item>
+    </plurals>
+    <string name="data_import_ready">播放列表已就绪 · %1$s，%2$s · %3$s</string>
+    <plurals name="data_import_channel_count">
+        <item quantity="one">%1$s 个频道</item>
+        <item quantity="other">%1$s 个频道</item>
+    </plurals>
+    <plurals name="data_import_group_count">
+        <item quantity="one">%1$s 个分组</item>
+        <item quantity="other">%1$s 个分组</item>
+    </plurals>
+    <string name="data_import_error_no_connection">无网络连接</string>
+    <string name="data_import_error_http_status">服务器返回 %1$d</string>
+    <string name="data_import_error_tls">安全连接失败</string>
+    <string name="data_import_error_invalid_format">不是有效的 M3U 播放列表</string>
+    <string name="data_import_error_cancelled">已取消</string>
 </resources>

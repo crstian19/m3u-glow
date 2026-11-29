@@ -15,4 +15,29 @@
     <string name="data_worker_restore_notification_title">Restaurando</string>
     <string name="data_worker_restore_notification_channel_name">Restauración</string>
     <string name="data_worker_restore_notification_channel_description">Muestra el progreso de la restauración</string>
+    <string name="data_import_downloading">Descargando lista de reproducción · %1$s</string>
+    <string name="data_import_downloading_of_total">Descargando lista de reproducción · %1$s de %2$s</string>
+    <plurals name="data_import_reading_channels">
+        <item quantity="one">Leyendo canales · %1$s encontrado</item>
+        <item quantity="other">Leyendo canales · %1$s encontrados</item>
+    </plurals>
+    <string name="data_import_saving_channels">Guardando canales · %1$s de %2$s</string>
+    <plurals name="data_import_programme_guide">
+        <item quantity="one">Cargando guía de programas · %1$s programa</item>
+        <item quantity="other">Cargando guía de programas · %1$s programas</item>
+    </plurals>
+    <string name="data_import_ready">Lista de reproducción lista · %1$s en %2$s · %3$s</string>
+    <plurals name="data_import_channel_count">
+        <item quantity="one">%1$s canal</item>
+        <item quantity="other">%1$s canales</item>
+    </plurals>
+    <plurals name="data_import_group_count">
+        <item quantity="one">%1$s grupo</item>
+        <item quantity="other">%1$s grupos</item>
+    </plurals>
+    <string name="data_import_error_no_connection">Sin conexión</string>
+    <string name="data_import_error_http_status">El servidor respondió %1$d</string>
+    <string name="data_import_error_tls">Error de conexión segura</string>
+    <string name="data_import_error_invalid_format">No es una lista M3U válida</string>
+    <string name="data_import_error_cancelled">Cancelado</string>
 </resources>

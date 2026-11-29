@@ -15,4 +15,29 @@
     <string name="data_worker_restore_notification_title">Wiederherstellung läuft</string>
     <string name="data_worker_restore_notification_channel_name">Wiederherstellung</string>
     <string name="data_worker_restore_notification_channel_description">Zeigt den Fortschritt der Wiederherstellung an</string>
+    <string name="data_import_downloading">Playlist wird heruntergeladen · %1$s</string>
+    <string name="data_import_downloading_of_total">Playlist wird heruntergeladen · %1$s von %2$s</string>
+    <plurals name="data_import_reading_channels">
+        <item quantity="one">Kanäle werden gelesen · %1$s gefunden</item>
+        <item quantity="other">Kanäle werden gelesen · %1$s gefunden</item>
+    </plurals>
+    <string name="data_import_saving_channels">Kanäle werden gespeichert · %1$s von %2$s</string>
+    <plurals name="data_import_programme_guide">
+        <item quantity="one">Programmführer wird geladen · %1$s Sendung</item>
+        <item quantity="other">Programmführer wird geladen · %1$s Sendungen</item>
+    </plurals>
+    <string name="data_import_ready">Playlist bereit · %1$s in %2$s · %3$s</string>
+    <plurals name="data_import_channel_count">
+        <item quantity="one">%1$s Sender</item>
+        <item quantity="other">%1$s Sender</item>
+    </plurals>
+    <plurals name="data_import_group_count">
+        <item quantity="one">%1$s Gruppe</item>
+        <item quantity="other">%1$s Gruppen</item>
+    </plurals>
+    <string name="data_import_error_no_connection">Keine Verbindung</string>
+    <string name="data_import_error_http_status">Server antwortete %1$d</string>
+    <string name="data_import_error_tls">Sichere Verbindung fehlgeschlagen</string>
+    <string name="data_import_error_invalid_format">Keine gültige M3U-Playlist</string>
+    <string name="data_import_error_cancelled">Abgebrochen</string>
 </resources>

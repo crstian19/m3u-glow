@@ -7,6 +7,7 @@ import com.m3u.data.database.model.DataSource
 import com.m3u.data.database.model.Playlist
 import com.m3u.data.database.model.PlaylistWithChannels
 import com.m3u.data.database.model.Channel
+import com.m3u.data.importing.ImportProgress
 import com.m3u.data.parser.xtream.XtreamEpisodeInfo
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
@@ -25,10 +26,14 @@ interface PlaylistRepository {
     fun observePlaylistWithChannels(url: String): Flow<PlaylistWithChannels?>
     suspend fun getPlaylistWithChannels(url: String): PlaylistWithChannels?
 
+    /**
+     * Imports an M3U playlist. [onProgress] receives every step of the import, from the
+     * download, through reading and saving, to the final summary.
+     */
     suspend fun m3uOrThrow(
         title: String,
         url: String,
-        callback: (count: Int) -> Unit = {}
+        onProgress: (ImportProgress) -> Unit = {}
     )
 
     /**
@@ -41,7 +46,7 @@ interface PlaylistRepository {
         username: String,
         password: String,
         type: String?,
-        callback: (count: Int) -> Unit = {}
+        onProgress: (ImportProgress) -> Unit = {}
     ): List<String>
 
     suspend fun insertEpgAsPlaylist(title: String, epg: String)

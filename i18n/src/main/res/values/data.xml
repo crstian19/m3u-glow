@@ -17,6 +17,35 @@
     <string name="data_worker_subscription_content_completed">Completed (+%d)</string>
     <string name="data_worker_subscription_content_channel_progress">%d channels have been downloaded</string>
     <string name="data_worker_subscription_content_programme_progress">%d programmes have been downloaded</string>
+    <string name="data_import_downloading">Downloading playlist · %1$s</string>
+    <string name="data_import_downloading_of_total">Downloading playlist · %1$s of %2$s</string>
+    <plurals name="data_import_reading_channels">
+        <item quantity="one">Reading channels · %1$s found</item>
+        <item quantity="few">Reading channels · %1$s found</item>
+        <item quantity="other">Reading channels · %1$s found</item>
+    </plurals>
+    <string name="data_import_saving_channels">Saving channels · %1$s of %2$s</string>
+    <plurals name="data_import_programme_guide">
+        <item quantity="one">Loading programme guide · %1$s programme</item>
+        <item quantity="few">Loading programme guide · %1$s programmes</item>
+        <item quantity="other">Loading programme guide · %1$s programmes</item>
+    </plurals>
+    <string name="data_import_ready">Playlist ready · %1$s in %2$s · %3$s</string>
+    <plurals name="data_import_channel_count">
+        <item quantity="one">%1$s channel</item>
+        <item quantity="few">%1$s channels</item>
+        <item quantity="other">%1$s channels</item>
+    </plurals>
+    <plurals name="data_import_group_count">
+        <item quantity="one">%1$s group</item>
+        <item quantity="few">%1$s groups</item>
+        <item quantity="other">%1$s groups</item>
+    </plurals>
+    <string name="data_import_error_no_connection">No connection</string>
+    <string name="data_import_error_http_status">Server answered %1$d</string>
+    <string name="data_import_error_tls">Secure connection failed</string>
+    <string name="data_import_error_invalid_format">Not a valid M3U playlist</string>
+    <string name="data_import_error_cancelled">Cancelled</string>
     <string name="data_worker_programme_reminder_notification_channel_name">Programme reminders</string>
     <string name="data_worker_programme_reminder_notification_channel_description">Notifies you about upcoming programmes</string>
 </resources>

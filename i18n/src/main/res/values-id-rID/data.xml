@@ -15,4 +15,25 @@
     <string name="data_worker_restore_notification_title">Memulihkan</string>
     <string name="data_worker_restore_notification_channel_name">Pemulihan</string>
     <string name="data_worker_restore_notification_channel_description">Menampilkan progres pemulihan</string>
+    <string name="data_import_downloading">Mengunduh playlist · %1$s</string>
+    <string name="data_import_downloading_of_total">Mengunduh playlist · %1$s dari %2$s</string>
+    <plurals name="data_import_reading_channels">
+        <item quantity="other">Membaca saluran · %1$s ditemukan</item>
+    </plurals>
+    <string name="data_import_saving_channels">Menyimpan saluran · %1$s dari %2$s</string>
+    <plurals name="data_import_programme_guide">
+        <item quantity="other">Memuat panduan program · %1$s program</item>
+    </plurals>
+    <string name="data_import_ready">Playlist siap · %1$s dalam %2$s · %3$s</string>
+    <plurals name="data_import_channel_count">
+        <item quantity="other">%1$s saluran</item>
+    </plurals>
+    <plurals name="data_import_group_count">
+        <item quantity="other">%1$s grup</item>
+    </plurals>
+    <string name="data_import_error_no_connection">Tidak ada koneksi</string>
+    <string name="data_import_error_http_status">Server menjawab %1$d</string>
+    <string name="data_import_error_tls">Koneksi aman gagal</string>
+    <string name="data_import_error_invalid_format">Bukan playlist M3U yang valid</string>
+    <string name="data_import_error_cancelled">Dibatalkan</string>
 </resources>

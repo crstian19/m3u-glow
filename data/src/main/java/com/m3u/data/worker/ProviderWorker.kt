@@ -20,6 +20,9 @@ import com.m3u.data.repository.provider.ProviderOperationException
 import com.m3u.data.repository.provider.ProviderSessionCleanupResult
 import com.m3u.data.repository.provider.SubscriptionProviderRepository
 import com.m3u.data.repository.plugin.ExtensionPluginRepository
+import com.m3u.data.importing.ImportProgress
+import com.m3u.data.importing.ImportStep
+import com.m3u.data.importing.toWorkData
 import com.m3u.data.extension.SubscriptionProviderImporter
 import com.m3u.data.repository.extension.ExtensionContributionRepository
 import com.m3u.data.repository.extension.ExtensionContributionRunCoordinator
@@ -54,13 +57,25 @@ class ProviderRefreshWorker @AssistedInject constructor(
         val reason = inputData.providerRefreshReasonOrNull() ?: return Result.failure()
         ForegroundPromotion { setForeground(createForegroundInfo(playlistUrl)) }.promote()
         return try {
-            setProgress(workDataOf(OUTPUT_PROGRESS to 0))
+            setProgress(
+                ImportProgress(
+                    step = ImportStep.READING,
+                    current = 0L,
+                    total = null,
+                ).toWorkData()
+            )
             pluginRepository.restoreEnabled()
             val refreshed = repository.refresh(
                 playlistUrl,
                 reason = reason,
             )
-            setProgress(workDataOf(OUTPUT_PROGRESS to 100))
+            setProgress(
+                ImportProgress(
+                    step = ImportStep.DONE,
+                    current = refreshed.channelCount.toLong(),
+                    total = refreshed.channelCount.toLong(),
+                ).toWorkData()
+            )
             Result.success(workDataOf(OUTPUT_CHANNEL_COUNT to refreshed.channelCount))
         } catch (exception: ProviderOperationException) {
             if (exception.recoverable && runAttemptCount < MAX_ATTEMPTS) {

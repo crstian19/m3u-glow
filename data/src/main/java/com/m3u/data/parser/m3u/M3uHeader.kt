@@ -29,6 +29,10 @@ internal object M3uHeader {
             .toList()
     }
 
+    /** Whether the first line is the `#EXTM3U` header every printable playlist starts with. */
+    fun isPlaylistHeader(firstLine: String): Boolean =
+        firstLine.trimStart(BOM).trim().startsWith(HEADER_MARK, ignoreCase = true)
+
     private fun isRemoteUrl(value: String): Boolean =
         value.none(Char::isWhitespace) && value.toHttpUrlOrNull() != null
 }

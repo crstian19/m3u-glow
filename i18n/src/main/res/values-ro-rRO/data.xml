@@ -8,4 +8,33 @@
     <string name="data_worker_restore_notification_title">Se restaurează</string>
     <string name="data_worker_restore_notification_channel_name">Restaurare</string>
     <string name="data_worker_restore_notification_channel_description">Afișează progresul restaurării</string>
+    <string name="data_import_downloading">Se descarcă lista de redare · %1$s</string>
+    <string name="data_import_downloading_of_total">Se descarcă lista de redare · %1$s din %2$s</string>
+    <plurals name="data_import_reading_channels">
+        <item quantity="one">Se citesc canalele · %1$s găsit</item>
+        <item quantity="few">Se citesc canalele · %1$s găsite</item>
+        <item quantity="other">Se citesc canalele · %1$s găsite</item>
+    </plurals>
+    <string name="data_import_saving_channels">Se salvează canalele · %1$s din %2$s</string>
+    <plurals name="data_import_programme_guide">
+        <item quantity="one">Se încarcă ghidul programelor · %1$s program</item>
+        <item quantity="few">Se încarcă ghidul programelor · %1$s programe</item>
+        <item quantity="other">Se încarcă ghidul programelor · %1$s de programe</item>
+    </plurals>
+    <string name="data_import_ready">Lista de redare este gata · %1$s în %2$s · %3$s</string>
+    <plurals name="data_import_channel_count">
+        <item quantity="one">%1$s canal</item>
+        <item quantity="few">%1$s canale</item>
+        <item quantity="other">%1$s de canale</item>
+    </plurals>
+    <plurals name="data_import_group_count">
+        <item quantity="one">%1$s grup</item>
+        <item quantity="few">%1$s grupuri</item>
+        <item quantity="other">%1$s de grupuri</item>
+    </plurals>
+    <string name="data_import_error_no_connection">Fără conexiune</string>
+    <string name="data_import_error_http_status">Serverul a răspuns %1$d</string>
+    <string name="data_import_error_tls">Conexiunea securizată a eșuat</string>
+    <string name="data_import_error_invalid_format">Listă M3U nevalidă</string>
+    <string name="data_import_error_cancelled">Anulat</string>
 </resources>
