@@ -1,4 +1,10 @@
+import buildlogic.KEYSTORE_PASSWORD
+import buildlogic.KEYSTORE_PATH
+import buildlogic.KEY_ALIAS
+import buildlogic.KEY_PASSWORD
+import buildlogic.releaseSigning
 import com.android.build.api.artifact.SingleArtifact
+import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.dsl.LibraryExtension
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import com.android.build.api.variant.BuiltArtifactsLoader
@@ -38,7 +44,12 @@ fun appVersionCode(versionName: String): Int {
     return major * 10_000 + minor * 100 + patch
 }
 
-val appVersionName: String = providers.gradleProperty("appVersionName").get()
+/**
+ * The app version, shared by the phone and TV apps. The trailing marker on this exact line is
+ * what releaser-pleaser rewrites (see docs/releasing.md); nothing else here or in
+ * gradle.properties defines the version.
+ */
+val appVersionName: String = "1.0.0" // x-releaser-pleaser-version
 extra["appVersionName"] = appVersionName
 extra["appVersionCode"] = appVersionCode(appVersionName)
 
@@ -161,6 +172,40 @@ subprojects {
     }
     plugins.withId("com.android.application") {
         configureBuiltInAndroidKotlin()
+        // One signing policy for both apps. The upload key signs release builds when all four
+        // values are in the environment; otherwise release builds keep the debug key so local
+        // release builds still work. Reading the environment through providers keeps those values
+        // tracked by the configuration cache.
+        val signingInputs = releaseSigning(
+            mapOf(
+                KEYSTORE_PATH to providers.environmentVariable(KEYSTORE_PATH).orNull,
+                KEYSTORE_PASSWORD to providers.environmentVariable(KEYSTORE_PASSWORD).orNull,
+                KEY_ALIAS to providers.environmentVariable(KEY_ALIAS).orNull,
+                KEY_PASSWORD to providers.environmentVariable(KEY_PASSWORD).orNull,
+            )
+        )
+        val keystore = signingInputs?.let { file(it.storeFilePath) }
+        extensions.configure<ApplicationExtension> {
+            if (signingInputs != null && keystore != null) {
+                signingConfigs {
+                    create("release") {
+                        storeFile = keystore
+                        storePassword = signingInputs.storePassword
+                        keyAlias = signingInputs.keyAlias
+                        keyPassword = signingInputs.keyPassword
+                    }
+                }
+            }
+            buildTypes {
+                getByName("release") {
+                    signingConfig = signingConfigs.getByName(
+                        if (signingInputs != null) "release" else "debug"
+                    )
+                }
+            }
+        }
+    }
+    plugins.withId("com.android.application") {
         val publishedApkPrefix = when (path) {
             ":app:smartphone" -> "m3u-glow-"
             ":app:tv" -> "m3u-glow-tv-"

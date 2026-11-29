@@ -1,5 +1,6 @@
 package com.m3u.tv
 
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -11,14 +12,21 @@ class AppVersionTest {
         assertEquals(major * 10_000 + minor * 100 + patch, BuildConfig.VERSION_CODE)
     }
 
+    /** releaser-pleaser replaces the version on the marked line, so its shape must not drift. */
     @Test
-    fun versionMatchesTheSharedGradleProperty() {
-        val shared = generateSequence(java.io.File("").absoluteFile) { it.parentFile }
-            .map { java.io.File(it, "gradle.properties") }
-            .first { it.isFile && it.readText().contains("appVersionName=") }
-            .readLines()
-            .first { it.startsWith("appVersionName=") }
-            .substringAfter("=")
-        assertEquals(shared, BuildConfig.VERSION_NAME)
+    fun versionNameMatchesTheReleaserPleaserMarkerLine() {
+        assertEquals(
+            "val appVersionName: String = \"${BuildConfig.VERSION_NAME}\" // x-releaser-pleaser-version",
+            versionMarkerLine(),
+        )
+    }
+
+    private fun versionMarkerLine(): String {
+        val root = generateSequence(File("").absoluteFile) { it.parentFile }
+            .first { File(it, "settings.gradle.kts").isFile && File(it, "build.gradle.kts").isFile }
+        val markerLines = File(root, "build.gradle.kts").readLines()
+            .filter { it.contains("x-releaser-pleaser-version") }
+        assertEquals(1, markerLines.size, "build.gradle.kts needs exactly one version marker")
+        return markerLines.single().trim()
     }
 }

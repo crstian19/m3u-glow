@@ -12,12 +12,14 @@
 /.idea/assetWizardSettings.xml
 .DS_Store
 /build
+/buildSrc/build
 /captures
 .externalNativeBuild
 .cxx
 local.properties
 jks.txt
 *.jks
+*.keystore
 /sample/
 /.kotlin
 __pycache__/
