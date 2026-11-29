@@ -826,24 +826,25 @@ class SettingViewModel @Inject constructor(
                 WorkInfo.State.RUNNING,
                 WorkInfo.State.ENQUEUED,
                 WorkInfo.State.FAILED,
+                WorkInfo.State.SUCCEEDED,
             )
         ),
         playlistRepository.observeAll(),
     ) { infos, playlists ->
         val urlByTag = playlists.associate { playlistWorkTag(it.url) to it.url }
-        infos
-            .asSequence()
+        val works = infos
             .filter { info ->
                 SubscriptionWorker.TAG in info.tags &&
                     DataSource.EPG.value !in info.tags
             }
-            .mapNotNull { info ->
-                val progress = info.progress.toImportProgress() ?: return@mapNotNull null
-                val url = info.tags.firstNotNullOfOrNull(urlByTag::get)
-                    ?: return@mapNotNull null
-                url to progress
+            .map { info ->
+                PlaylistImportWork(
+                    tags = info.tags,
+                    state = info.state,
+                    progress = info.progress.toImportProgress(),
+                )
             }
-            .toMap()
+        latestPlaylistImportProgressByUrl(works, urlByTag)
     }
         .flowOn(Dispatchers.Default)
         .stateIn(

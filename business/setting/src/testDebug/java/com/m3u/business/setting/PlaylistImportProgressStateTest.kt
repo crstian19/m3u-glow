@@ -129,6 +129,57 @@ class PlaylistImportProgressStateTest {
     }
 
     @Test
+    fun `a later success clears an older failure in the row`() {
+        val url = "https://example.test/live.m3u"
+        val failed = PlaylistImportWork(
+            tags = setOf("playlist-tag"),
+            state = WorkInfo.State.FAILED,
+            progress = ImportProgress(
+                step = ImportStep.FAILED,
+                failure = ImportFailure.NoConnection,
+            ),
+        )
+        val succeeded = PlaylistImportWork(
+            tags = setOf("playlist-tag"),
+            state = WorkInfo.State.SUCCEEDED,
+            progress = ImportProgress(ImportStep.DONE, current = 10),
+        )
+
+        val progress = latestPlaylistImportProgressByUrl(
+            works = listOf(failed, succeeded),
+            urlByTag = mapOf("playlist-tag" to url),
+        )
+
+        assertEquals(emptyMap(), progress)
+    }
+
+    @Test
+    fun `a running import replaces an older failure in the row`() {
+        val url = "https://example.test/live.m3u"
+        val failed = PlaylistImportWork(
+            tags = setOf("playlist-tag"),
+            state = WorkInfo.State.FAILED,
+            progress = ImportProgress(
+                step = ImportStep.FAILED,
+                failure = ImportFailure.NoConnection,
+            ),
+        )
+        val saving = ImportProgress(ImportStep.SAVING, current = 250, total = 500)
+        val running = PlaylistImportWork(
+            tags = setOf("playlist-tag"),
+            state = WorkInfo.State.RUNNING,
+            progress = saving,
+        )
+
+        val progress = latestPlaylistImportProgressByUrl(
+            works = listOf(failed, running),
+            urlByTag = mapOf("playlist-tag" to url),
+        )
+
+        assertEquals(mapOf(url to saving), progress)
+    }
+
+    @Test
     fun `a failed state without progress keeps a generic reason`() {
         val state = resolvePlaylistSubscriptionState(
             tracking = tracking,
