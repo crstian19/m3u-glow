@@ -28,7 +28,7 @@ import com.m3u.data.importing.ImportFailure
 import com.m3u.data.importing.ImportProgress
 import com.m3u.data.importing.ImportProgressTextFormatter
 import com.m3u.data.importing.ImportStep
-import com.m3u.data.importing.importFailureOf
+import com.m3u.data.importing.importFailureProgress
 import com.m3u.data.importing.toWorkData
 import com.m3u.data.parser.xtream.XtreamInput
 import com.m3u.data.repository.playlist.PlaylistDataMaintenanceCoordinator
@@ -42,6 +42,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onEach
+import timber.log.Timber
 import java.util.UUID
 
 private const val PROGRESS_NOTIFICATION_INTERVAL_MILLIS = 1_000L
@@ -124,12 +125,7 @@ class SubscriptionWorker @AssistedInject constructor(
                     )
                 )
 
-                else -> importProgressPublisher.publishFinal(
-                    ImportProgress(
-                        step = ImportStep.FAILED,
-                        failure = importFailureOf(cause),
-                    )
-                )
+                else -> failImport(cause)
             }
         }
         when (dataSource) {
@@ -169,12 +165,7 @@ class SubscriptionWorker @AssistedInject constructor(
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (error: Exception) {
-                        importProgressPublisher.publishFinal(
-                            ImportProgress(
-                                step = ImportStep.FAILED,
-                                failure = importFailureOf(error),
-                            )
-                        )
+                        failImport(error)
                         Result.failure()
                     }
                 }
@@ -205,12 +196,7 @@ class SubscriptionWorker @AssistedInject constructor(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (e: Exception) {
-                    importProgressPublisher.publishFinal(
-                        ImportProgress(
-                            step = ImportStep.FAILED,
-                            failure = importFailureOf(e),
-                        )
-                    )
+                    failImport(e)
                     Result.failure()
                 }
             }
@@ -257,12 +243,7 @@ class SubscriptionWorker @AssistedInject constructor(
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (e: Exception) {
-                            importProgressPublisher.publishFinal(
-                                ImportProgress(
-                                    step = ImportStep.FAILED,
-                                    failure = importFailureOf(e),
-                                )
-                            )
+                            failImport(e)
                             Result.failure()
                         }
                     }
@@ -291,6 +272,16 @@ class SubscriptionWorker @AssistedInject constructor(
         insecureTlsHosts.allowingWhile(hostUrls) {
             importPlaylists().forEach { playlistRepository.onUpdatePlaylistAllowInsecureTls(it, true) }
         }
+    }
+
+    /**
+     * Logs the original failure locally and posts the user-facing terminal state. The log is
+     * the only place the exception text appears; the notification text never uses it.
+     */
+    private fun failImport(error: Throwable) {
+        importProgressPublisher.publishFinal(
+            importFailureProgress(error) { Timber.e(it, "Playlist import failed") }
+        )
     }
 
     private fun Notification.Builder.buildThenNotify() {

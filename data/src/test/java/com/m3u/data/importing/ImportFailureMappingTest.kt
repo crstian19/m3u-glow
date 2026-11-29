@@ -60,6 +60,18 @@ class ImportFailureMappingTest {
     }
 
     @Test
+    fun `failure reporting logs the original error and maps the reason`() {
+        val error = HttpStatusException(500)
+        var logged: Throwable? = null
+
+        val progress = importFailureProgress(error) { logged = it }
+
+        assertEquals(error, logged)
+        assertEquals(ImportStep.FAILED, progress.step)
+        assertEquals(ImportFailure.HttpStatus(500), progress.failure)
+    }
+
+    @Test
     fun `retry only makes sense for transient reasons`() {
         assertTrue(ImportFailure.NoConnection.isRetryable)
         assertTrue(ImportFailure.Unknown.isRetryable)
