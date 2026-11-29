@@ -294,4 +294,9 @@
     <string name="feat_setting_theme_custom">Özel renk</string>
     <string name="feat_setting_crash_reports">çökme raporlarını gönder</string>
     <string name="feat_setting_crash_reports_description">varsayılan olarak kapalı. raporlar cihazdan ayrılmadan önce URL\'lerden ve kimlik bilgilerinden temizlenir. değişiklik uygulamanın bir sonraki açılışında geçerli olur</string>
+    <string name="feat_setting_interface_size">arayüz boyutu</string>
+    <string name="feat_setting_interface_size_small">küçük</string>
+    <string name="feat_setting_interface_size_default">varsayılan</string>
+    <string name="feat_setting_interface_size_large">büyük</string>
+    <string name="feat_setting_interface_size_extra_large">çok büyük</string>
 </resources>

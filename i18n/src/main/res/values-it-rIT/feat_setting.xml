@@ -297,4 +297,9 @@
     <string name="feat_setting_theme_custom">Colore personalizzato</string>
     <string name="feat_setting_crash_reports">invia segnalazioni di arresto anomalo</string>
     <string name="feat_setting_crash_reports_description">disattivato per impostazione predefinita. le segnalazioni vengono ripulite da URL e credenziali prima di lasciare il dispositivo. la modifica si applica al prossimo avvio dell\'app</string>
+    <string name="feat_setting_interface_size">dimensione dell\'interfaccia</string>
+    <string name="feat_setting_interface_size_small">piccola</string>
+    <string name="feat_setting_interface_size_default">predefinita</string>
+    <string name="feat_setting_interface_size_large">grande</string>
+    <string name="feat_setting_interface_size_extra_large">molto grande</string>
 </resources>
