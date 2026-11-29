@@ -16,6 +16,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -55,10 +56,23 @@ val Context.settings: Settings by settingsDataStore
 fun <T> preferenceOf(
     key: Preferences.Key<T>,
     initial: T = remember(key) { PREFERENCES[key] as T },
+): State<T> = preferenceOf(key, initial) { it[key] }
+
+/**
+ * Like [preferenceOf], but lets the caller read the stored value defensively.
+ *
+ * Use it when a value of another type may exist under the same key name, so the read falls back
+ * to [initial] instead of throwing.
+ */
+@Composable
+fun <T> preferenceOf(
+    key: Preferences.Key<T>,
+    initial: T,
+    read: (Preferences) -> T?,
 ): State<T> {
     val dataStore: Settings = LocalContext.current.settings
     return produceState(initial, key1 = dataStore) {
-        dataStore.data.mapNotNull { it[key] }.collect {
+        dataStore.data.mapNotNull(read).collect {
             value = it
         }
     }
@@ -69,8 +83,16 @@ fun <T> mutablePreferenceOf(
     key: Preferences.Key<T>,
     initial: T = remember(key) { PREFERENCES[key] as T },
     coroutineScope: CoroutineScope = rememberCoroutineScope()
+): MutableState<T> = mutablePreferenceOf(key, initial, { it[key] }, coroutineScope)
+
+@Composable
+fun <T> mutablePreferenceOf(
+    key: Preferences.Key<T>,
+    initial: T,
+    read: (Preferences) -> T?,
+    coroutineScope: CoroutineScope = rememberCoroutineScope()
 ): MutableState<T> {
-    val state = preferenceOf(key, initial)
+    val state = preferenceOf(key, initial, read)
     val dataStore: Settings = LocalContext.current.settings
     return remember(key, initial) {
         object : MutableState<T> {
@@ -88,6 +110,15 @@ fun <T> mutablePreferenceOf(
         }
     }
 }
+
+/**
+ * Reads a string preference without trusting the stored type.
+ *
+ * DataStore keys compare by name, so a value written with another type under the same name
+ * would make the typed lookup throw. Returning null lets callers fall back to their default.
+ */
+fun Preferences.stringOrNull(key: Preferences.Key<String>): String? =
+    asMap()[key] as? String
 
 fun <T> Settings.flowOf(key: Preferences.Key<T>): Flow<T> = data.mapNotNull { it[key] }
 
@@ -190,7 +221,25 @@ private val PREFERENCES: Map<Preferences.Key<*>, Any> = buildMap {
     put(PreferencesKeys.CRASH_REPORTS, false)
 }
 
+/** Float key used by the first, unpublished version of the interface size option. */
+internal val LEGACY_UI_SCALE_KEY = floatPreferencesKey("ui-scale")
+
+/**
+ * Drops the withdrawn float interface size value left by the first version.
+ *
+ * Idempotent, so it is safe on every start. The old value is removed by its key and is never
+ * read as a string.
+ */
+suspend fun Settings.removeLegacyUiScale() {
+    val hasLegacyValue = data.first().asMap().containsKey(LEGACY_UI_SCALE_KEY)
+    if (!hasLegacyValue) return
+    edit { preferences ->
+        preferences.remove(LEGACY_UI_SCALE_KEY)
+    }
+}
+
 suspend fun Settings.applyDefaultValues() {
+    removeLegacyUiScale()
     if (applied.compareAndSet(expectedValue = false, newValue = true)) {
         edit { pref ->
             PREFERENCES.forEach { (key, defaultValue) ->
@@ -216,8 +265,8 @@ object PreferencesKeys {
     val PLAYLIST_STRATEGY = intPreferencesKey("playlist-strategy")
     val ROW_COUNT = intPreferencesKey("rowCount")
 
-    /** Interface size option name, see [UiScale]. */
-    val UI_SCALE = stringPreferencesKey("ui-scale")
+    /** Interface size option name, see [UiScale]. Kept apart from the withdrawn float key. */
+    val UI_SCALE = stringPreferencesKey("interface-size")
 
     val CONNECT_TIMEOUT = longPreferencesKey("connect-timeout")
     val GOD_MODE = booleanPreferencesKey("god-mode")

@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalDensity
 import com.m3u.core.foundation.architecture.preferences.PreferencesKeys
 import com.m3u.core.foundation.architecture.preferences.UiScale
 import com.m3u.core.foundation.architecture.preferences.preferenceOf
+import com.m3u.core.foundation.architecture.preferences.stringOrNull
 import com.m3u.core.foundation.architecture.preferences.themePreferencesOf
 import com.m3u.core.foundation.util.compose.scaledDensity
 import com.m3u.smartphone.ui.common.helper.Helper
@@ -35,7 +36,10 @@ fun Toolkit(
         prevTypography.withFontFamily(FontFamilies.GoogleSans)
     }
     val compactDimension by preferenceOf(PreferencesKeys.COMPACT_DIMENSION)
-    val storedUiScale by preferenceOf(PreferencesKeys.UI_SCALE)
+    val storedUiScale by preferenceOf(
+        PreferencesKeys.UI_SCALE,
+        UiScale.DEFAULT.name
+    ) { it.stringOrNull(PreferencesKeys.UI_SCALE) }
     val themePreferences by themePreferencesOf()
 
     val baseDensity = LocalDensity.current

@@ -61,6 +61,7 @@ import com.m3u.core.foundation.architecture.preferences.ThemePreset
 import com.m3u.core.foundation.architecture.preferences.ThemeStyle
 import com.m3u.core.foundation.architecture.preferences.UiScale
 import com.m3u.core.foundation.architecture.preferences.mutablePreferenceOf
+import com.m3u.core.foundation.architecture.preferences.stringOrNull
 import com.m3u.core.foundation.architecture.preferences.themePreferencesOf
 import com.m3u.core.foundation.ui.thenIf
 import com.m3u.core.foundation.util.basic.title
@@ -107,7 +108,11 @@ internal fun AppearanceFragment(
     var noPictureMode by mutablePreferenceOf(PreferencesKeys.NO_PICTURE_MODE)
     val followSystemTheme = themePreferences.followSystemTheme
     var godMode by mutablePreferenceOf(PreferencesKeys.GOD_MODE)
-    var storedUiScale by mutablePreferenceOf(PreferencesKeys.UI_SCALE)
+    var storedUiScale by mutablePreferenceOf(
+        PreferencesKeys.UI_SCALE,
+        UiScale.DEFAULT.name,
+        read = { it.stringOrNull(PreferencesKeys.UI_SCALE) }
+    )
     val interfaceSize = UiScale.fromStored(storedUiScale)
     var interfaceSizeSheetVisible by remember { mutableStateOf(false) }
     val interfaceSizeSheetState = rememberModalBottomSheetState()
