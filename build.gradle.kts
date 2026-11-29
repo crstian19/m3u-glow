@@ -204,8 +204,7 @@ subprojects {
                 }
             }
         }
-    }
-    plugins.withId("com.android.application") {
+
         val publishedApkPrefix = when (path) {
             ":app:smartphone" -> "m3u-glow-"
             ":app:tv" -> "m3u-glow-tv-"
