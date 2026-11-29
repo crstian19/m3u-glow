@@ -1,10 +1,22 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "github>crstian19/.github:renovate-config"
+    "github>crstian19/.github:renovate-config",
+    "helpers:pinGitHubActionDigestsToSemver"
   ],
-  "description": "Project-specific Renovate rules. The shared preset covers the generic ones: config:recommended, action digest pinning, the three-day release age with immediate security updates, the Europe/Madrid timezone and the GitHub Actions group.",
+  "description": "Project-specific Renovate rules. The shared preset covers the generic ones: config:recommended, the three-day release age with immediate security updates, the Europe/Madrid timezone and the GitHub Actions group. This repository also pins actions to commit SHAs because its CI builds an app that other people install.",
   "packageRules": [
+    {
+      "description": "Pin and digest action updates join the shared GitHub Actions group instead of opening one pull request each.",
+      "groupName": "GitHub Actions",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "pin",
+        "digest"
+      ]
+    },
     {
       "description": "Kotlin, KSP and the Compose compiler plugin share one Kotlin version; bumping them apart breaks compilation.",
       "groupName": "Kotlin toolchain",
