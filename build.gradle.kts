@@ -184,7 +184,7 @@ subprojects {
                 KEY_PASSWORD to providers.environmentVariable(KEY_PASSWORD).orNull,
             )
         )
-        val keystore = signingInputs?.let { file(it.storeFilePath) }
+        val keystore = signingInputs?.let { rootProject.file(it.storeFilePath) }
         extensions.configure<ApplicationExtension> {
             if (signingInputs != null && keystore != null) {
                 signingConfigs {
