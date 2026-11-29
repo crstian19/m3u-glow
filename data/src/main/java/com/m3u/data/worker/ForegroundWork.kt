@@ -101,4 +101,18 @@ internal const val PROVIDER_NOTIFICATION_ID_BASE = 2_000_000
 /** Leases the extension contribution notification range. */
 internal const val CONTRIBUTION_NOTIFICATION_ID_BASE = 3_000_000
 
+/**
+ * Subscription imports keep progress and terminal notifications in separate ranges. The
+ * foreground service owns the progress id and removes it on teardown; the summary and the
+ * failure with its Retry action use their own id, so that teardown cannot remove them.
+ */
+internal const val SUBSCRIPTION_PROGRESS_NOTIFICATION_ID_BASE = 4_000_000
+internal const val SUBSCRIPTION_TERMINAL_NOTIFICATION_ID_BASE = 5_000_000
+
+internal fun subscriptionProgressNotificationId(seed: String): Int =
+    playlistWorkNotificationId(seed, SUBSCRIPTION_PROGRESS_NOTIFICATION_ID_BASE)
+
+internal fun subscriptionTerminalNotificationId(seed: String): Int =
+    playlistWorkNotificationId(seed, SUBSCRIPTION_TERMINAL_NOTIFICATION_ID_BASE)
+
 private const val NOTIFICATION_ID_SPAN = 1_000_000

@@ -42,7 +42,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onEach
-import java.util.concurrent.atomic.AtomicInteger
 import java.util.UUID
 
 private const val PROGRESS_NOTIFICATION_INTERVAL_MILLIS = 1_000L
@@ -72,8 +71,19 @@ class SubscriptionWorker @AssistedInject constructor(
     private val requireExistingPlaylist =
         inputData.getBoolean(INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST, false)
     private val allowInsecureTls = inputData.getBoolean(INPUT_BOOLEAN_ALLOW_INSECURE_TLS, false)
-    private val notificationId: Int by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        ATOMIC_NOTIFICATION_ID.incrementAndGet()
+    private val notificationSeed: String by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        val source = when (dataSource) {
+            DataSource.EPG -> epgPlaylistUrl
+            DataSource.Xtream -> basicUrl?.let { "$it\u0000${username.orEmpty()}" }
+            else -> url
+        }
+        source?.takeIf(String::isNotBlank) ?: id.toString()
+    }
+    private val progressNotificationId: Int by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        subscriptionProgressNotificationId(notificationSeed)
+    }
+    private val terminalNotificationId: Int by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        subscriptionTerminalNotificationId(notificationSeed)
     }
     private val progressNotificationThrottle = ProgressNotificationThrottle(
         minimumIntervalMillis = PROGRESS_NOTIFICATION_INTERVAL_MILLIS,
@@ -285,7 +295,8 @@ class SubscriptionWorker @AssistedInject constructor(
 
     private fun Notification.Builder.buildThenNotify() {
         if (isStopped) return
-        notificationManager.notify(notificationId, build())
+        notificationManager.cancel(progressNotificationId)
+        notificationManager.notify(terminalNotificationId, build())
     }
 
     /**
@@ -323,7 +334,9 @@ class SubscriptionWorker @AssistedInject constructor(
             builder.setOngoing(true)
             if (progress.step != ImportStep.FAILED) builder.setActions(cancelAction)
         }
-        notificationManager.notify(notificationId, builder.build())
+        val id = if (progress.isFinal) terminalNotificationId else progressNotificationId
+        if (progress.isFinal) notificationManager.cancel(progressNotificationId)
+        notificationManager.notify(id, builder.build())
     }
 
     private fun Notification.Builder.setProgressOrIndeterminate(
@@ -344,7 +357,7 @@ class SubscriptionWorker @AssistedInject constructor(
 
     override suspend fun getForegroundInfo(): ForegroundInfo {
         PlaylistWorkNotification.ensureChannel(context, notificationManager)
-        return dataSyncForegroundInfo(notificationId, createN10nBuilder().build())
+        return dataSyncForegroundInfo(progressNotificationId, createN10nBuilder().build())
     }
 
     private fun createN10nBuilder(): Notification.Builder =
@@ -378,7 +391,7 @@ class SubscriptionWorker @AssistedInject constructor(
     private val retryAction: Notification.Action by lazy {
         val intent = Intent(context, SubscriptionRetryReceiver::class.java)
             .putExtras(retryExtras(inputData.keyValueMap))
-            .putExtra(SubscriptionRetryReceiver.EXTRA_NOTIFICATION_ID, notificationId)
+            .putExtra(SubscriptionRetryReceiver.EXTRA_NOTIFICATION_ID, terminalNotificationId)
         Notification.Action.Builder(
             Icon.createWithResource(
                 context,
@@ -387,7 +400,7 @@ class SubscriptionWorker @AssistedInject constructor(
             findRetryActionTitle(),
             PendingIntent.getBroadcast(
                 context,
-                notificationId,
+                terminalNotificationId,
                 intent,
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
@@ -455,7 +468,6 @@ class SubscriptionWorker @AssistedInject constructor(
         private const val INPUT_STRING_PASSWORD = "password"
         private const val INPUT_STRING_DATA_SOURCE_VALUE = "data-source"
         const val TAG = "subscription"
-
         fun m3u(
             workManager: WorkManager,
             title: String,
@@ -609,8 +621,6 @@ class SubscriptionWorker @AssistedInject constructor(
             )
             return request.id
         }
-
-        private val ATOMIC_NOTIFICATION_ID = AtomicInteger()
     }
 }
 
