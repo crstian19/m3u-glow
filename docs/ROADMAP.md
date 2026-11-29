@@ -85,19 +85,28 @@ Done on `feat/target-sdk-36`: both apps target API 36.
 ## Phase 3 — Release signing and builds
 
 - [ ] Create an upload/release keystore, keep it out of the repo (password manager + GitHub
-      secrets).
-- [ ] `release` build type: use that signing config instead of the debug key (both apps).
-- [ ] CI builds signed release APKs on tags and attaches them to GitHub Releases.
+      secrets). The Gradle side is ready: `release` builds use the upload key when
+      `M3U_GLOW_KEYSTORE_PATH`, `M3U_GLOW_KEYSTORE_PASSWORD`, `M3U_GLOW_KEY_ALIAS` and
+      `M3U_GLOW_KEY_PASSWORD` are set (`releaseSigning` in `buildSrc`, tests in
+      `buildSrc/src/test`).
+- [x] `release` build type: use that signing config instead of the debug key (both apps). One
+      shared policy in the root `build.gradle.kts`; without the variables it still falls back to
+      the debug key so local release builds work.
+- [x] CI builds signed release APKs on tags and attaches them to GitHub Releases
+      (`.github/workflows/release.yml`); releaser-pleaser owns the version, the tag and the
+      changelog (`.github/workflows/releaser-pleaser.yml`).
 - [ ] Publish per-ABI APKs next to the universal one: with FFmpeg bundled the universal
       release APK is ~70 MB (~55 MB of it native code for 4 ABIs); an arm64-only APK is
       ~28 MB. ABI splits exist but only turn on for `richCodec` task names. Google Play gets
       an AAB, which it splits per device by itself.
-- [x] Reset the version for M3U Glow: both apps read `appVersionName` (1.0.0) from
-      `gradle.properties`; `versionCode` is major * 10000 + minor * 100 + patch (10000), above
-      the inherited 145, so test installs update in place. Published APKs are
-      `m3u-glow-<version>.apk` and `m3u-glow-tv-<version>.apk`. Test: `AppVersionTest`.
+- [x] Reset the version for M3U Glow: both apps read `appVersionName` (1.0.0) from the line marked
+      with `x-releaser-pleaser-version` in the root `build.gradle.kts`, which releaser-pleaser
+      rewrites; `versionCode` is major * 10000 + minor * 100 + patch (10000), above the inherited
+      145, so test installs update in place. Published APKs are `m3u-glow-<version>.apk` and
+      `m3u-glow-tv-<version>.apk`. Test: `AppVersionTest`.
 - [ ] With per-ABI APKs, give each ABI its own versionCode (e.g. code * 10 + ABI index).
-- [ ] Note for testers: debug builds must be uninstalled once before installing a signed release.
+- [x] Note for testers: debug builds must be uninstalled once before installing a signed release
+      (`docs/releasing.md`).
 
 ## Phase 4 — Larger dependency changes (one PR each)
 
