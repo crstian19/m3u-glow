@@ -4,6 +4,8 @@ import androidx.work.WorkInfo
 import com.m3u.core.foundation.util.basic.PlaylistInputKind
 import com.m3u.core.foundation.util.basic.normalizePlaylistInputForSubmission
 import com.m3u.data.database.model.DataSource
+import com.m3u.data.importing.ImportProgress
+import com.m3u.data.importing.ImportStep
 import java.util.UUID
 
 enum class PlaylistSubscriptionPhase {
@@ -20,6 +22,7 @@ data class PlaylistSubscriptionState(
     val title: String? = null,
     val source: DataSource? = null,
     val workId: UUID? = null,
+    val progress: ImportProgress? = null,
 ) {
     val isInProgress: Boolean
         get() = phase == PlaylistSubscriptionPhase.ENQUEUED ||
@@ -34,6 +37,17 @@ data class PlaylistSubscriptionState(
         val Idle = PlaylistSubscriptionState(
             phase = PlaylistSubscriptionPhase.IDLE,
         )
+    }
+
+    /**
+     * The progress that belongs to the current phase. A cancelled or failed work may still
+     * carry the last running step, which must not be shown as if the import were still there.
+     */
+    fun visibleProgress(): ImportProgress? = when {
+        isInProgress -> progress
+        phase == PlaylistSubscriptionPhase.SUCCEEDED && progress?.step == ImportStep.DONE -> progress
+        phase == PlaylistSubscriptionPhase.FAILED && progress?.step == ImportStep.FAILED -> progress
+        else -> null
     }
 }
 
@@ -79,6 +93,7 @@ internal fun restorePlaylistSubscriptionTracking(
 internal fun resolvePlaylistSubscriptionState(
     tracking: PlaylistSubscriptionTracking,
     workState: WorkInfo.State?,
+    progress: ImportProgress? = null,
 ): PlaylistSubscriptionState = PlaylistSubscriptionState(
     phase = when (workState) {
         null,
@@ -92,4 +107,5 @@ internal fun resolvePlaylistSubscriptionState(
     title = tracking.title,
     source = tracking.source,
     workId = tracking.workId,
+    progress = progress,
 )

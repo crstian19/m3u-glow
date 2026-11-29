@@ -74,6 +74,7 @@ import com.m3u.data.database.model.Channel
 import com.m3u.data.database.model.ColorScheme
 import com.m3u.data.database.model.DataSource
 import com.m3u.data.database.model.Playlist
+import com.m3u.data.importing.ImportProgress
 import com.m3u.data.repository.extension.ExtensionSettingEditToken
 import com.m3u.data.repository.plugin.InstalledPlugin
 import com.m3u.data.repository.plugin.PluginAuthorizationToken
@@ -128,6 +129,8 @@ fun SettingRoute(
         viewModel.playlistSubscriptionInProgress.collectAsStateWithLifecycle()
     val playlistSubscriptionState by
         viewModel.playlistSubscriptionState.collectAsStateWithLifecycle()
+    val playlistImportProgressByUrl by
+        viewModel.playlistImportProgressByUrl.collectAsStateWithLifecycle()
     val epgs by viewModel.epgs.collectAsStateWithLifecycle()
     val hiddenChannels by viewModel.hiddenChannels.collectAsStateWithLifecycle()
     val hiddenCategoriesWithPlaylists by viewModel.hiddenCategoriesWithPlaylists.collectAsStateWithLifecycle()
@@ -223,6 +226,7 @@ fun SettingRoute(
             playlists = playlists,
             playlistSubscriptionInProgress = playlistSubscriptionInProgress,
             playlistSubscriptionState = playlistSubscriptionState,
+            playlistImportProgressByUrl = playlistImportProgressByUrl,
             onCancelPlaylistSubscription =
                 viewModel::cancelPlaylistSubscription,
             onDismissPlaylistSubscription =
@@ -310,6 +314,7 @@ private fun SettingScreen(
     playlists: Map<Playlist, Int>?,
     playlistSubscriptionInProgress: Boolean,
     playlistSubscriptionState: PlaylistSubscriptionState,
+    playlistImportProgressByUrl: Map<String, ImportProgress>,
     onCancelPlaylistSubscription: () -> Unit,
     onDismissPlaylistSubscription: () -> Unit,
     subscriptionAccepted: Flow<Unit>,
@@ -580,6 +585,8 @@ private fun SettingScreen(
                                 playlistSubscriptionInProgress,
                             playlistSubscriptionState =
                                 playlistSubscriptionState,
+                            playlistImportProgressByUrl =
+                                playlistImportProgressByUrl,
                             onCancelPlaylistSubscription =
                                 onCancelPlaylistSubscription,
                             onDismissPlaylistSubscription =

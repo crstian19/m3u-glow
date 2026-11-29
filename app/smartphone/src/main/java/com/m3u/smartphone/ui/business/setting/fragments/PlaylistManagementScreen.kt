@@ -78,6 +78,7 @@ import com.m3u.business.setting.ProviderOperationState
 import com.m3u.data.database.model.Channel
 import com.m3u.data.database.model.DataSource
 import com.m3u.data.database.model.Playlist
+import com.m3u.data.importing.ImportProgress
 import com.m3u.data.repository.provider.ProviderAccountSummary
 import com.m3u.data.worker.playlistWorkTag
 import com.m3u.i18n.R.plurals
@@ -86,6 +87,7 @@ import com.m3u.smartphone.ui.business.configuration.providerDisplayName
 import com.m3u.smartphone.ui.business.setting.components.EpgPlaylistItem
 import com.m3u.smartphone.ui.business.setting.components.HiddenChannelItem
 import com.m3u.smartphone.ui.business.setting.components.HiddenPlaylistGroupItem
+import com.m3u.smartphone.ui.material.components.ImportProgressStatus
 import com.m3u.smartphone.ui.material.ktx.UiBidiFormatter
 import com.m3u.smartphone.ui.material.ktx.plus
 import com.m3u.smartphone.ui.material.ktx.rememberUiBidiFormatter
@@ -125,6 +127,7 @@ internal fun PlaylistManagementOverviewScreen(
     playlists: Map<Playlist, Int>?,
     playlistSubscriptionInProgress: Boolean,
     playlistSubscriptionState: PlaylistSubscriptionState,
+    playlistImportProgressByUrl: Map<String, ImportProgress>,
     epgCount: Int,
     hiddenChannelCount: Int,
     hiddenCategoryCount: Int,
@@ -256,13 +259,11 @@ internal fun PlaylistManagementOverviewScreen(
             } else if (playlistSubscriptionInProgress) {
                 item(key = "playlist-update-in-progress") {
                     PlaylistPageContent {
-                        PlaylistLoadingState(
-                            text = stringResource(
-                                string.feat_setting_playlist_update_in_progress
-                            ),
-                            modifier = Modifier.testTag(
-                                "playlist-management-update-in-progress"
-                            ),
+                        PlaylistImportInProgressCard(
+                            progress = playlistImportProgressByUrl.values.firstOrNull(),
+                            modifier = Modifier
+                                .padding(bottom = 8.dp)
+                                .testTag("playlist-management-update-in-progress"),
                         )
                     }
                 }
@@ -293,6 +294,7 @@ internal fun PlaylistManagementOverviewScreen(
                             playlist = playlist,
                             channelCount = channelCount,
                             providerDisplayName = providerName,
+                            importProgress = playlistImportProgressByUrl[playlist.url],
                             enabled = !dataOperationInProgress && !operationInProgress,
                             onClick = { onOpenPlaylistConfiguration(playlist) },
                             segment = ListSegment(index, orderedPlaylists.size),
@@ -546,10 +548,18 @@ private fun PlaylistSubscriptionStatusCard(
                             style = MaterialTheme.typography.labelLarge,
                         )
                     }
-                    Text(
-                        text = statusText,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    val progress = state.visibleProgress()
+                    if (progress != null) {
+                        ImportProgressStatus(
+                            progress = progress,
+                            showIndicator = isInProgress,
+                        )
+                    } else {
+                        Text(
+                            text = statusText,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
             }
             FlowRow(
@@ -603,10 +613,51 @@ private fun PlaylistSubscriptionStatusCard(
 }
 
 @Composable
+private fun PlaylistImportInProgressCard(
+    progress: ImportProgress?,
+    modifier: Modifier = Modifier,
+) {
+    val loadingText = stringResource(string.feat_setting_playlist_update_in_progress)
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { liveRegion = LiveRegionMode.Polite },
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CircularProgressIndicator(
+                modifier = Modifier
+                    .size(24.dp)
+                    .clearAndSetSemantics {},
+                strokeWidth = 2.dp,
+            )
+            if (progress != null) {
+                ImportProgressStatus(
+                    progress = progress,
+                    modifier = Modifier.weight(1f),
+                    textStyle = MaterialTheme.typography.bodyLarge,
+                )
+            } else {
+                Text(
+                    text = loadingText,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun PlaylistSubscriptionRow(
     playlist: Playlist,
     channelCount: Int,
     providerDisplayName: String?,
+    importProgress: ImportProgress?,
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -653,6 +704,12 @@ private fun PlaylistSubscriptionRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (importProgress != null) {
+                    ImportProgressStatus(
+                        progress = importProgress,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
             }
         },
         leadingContent = {
