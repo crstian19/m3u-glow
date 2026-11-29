@@ -48,7 +48,8 @@ internal fun PlaylistGallery(
     onLongClick: (Playlist) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
-    header: (@Composable () -> Unit)? = null
+    header: (@Composable () -> Unit)? = null,
+    emptyContent: (@Composable () -> Unit)? = null,
 ) {
     val spacing = LocalSpacing.current
     val windowInfo = LocalWindowInfo.current
@@ -91,6 +92,12 @@ internal fun PlaylistGallery(
             }
         }
         val entries = playlists.entries.toList()
+        if (entries.isEmpty() && emptyContent != null) {
+            item(span = { GridItemSpan(rowCount) }) {
+                emptyContent()
+            }
+            return@LazyVerticalGrid
+        }
         items(entries.size, key = { entries[it].key.url }) { index ->
             val (playlist, count) = entries[index]
             val subscribing = playlist.url in subscribingPlaylistUrls

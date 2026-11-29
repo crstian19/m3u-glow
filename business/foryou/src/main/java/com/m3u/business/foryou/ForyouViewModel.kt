@@ -12,7 +12,11 @@ import com.m3u.core.foundation.wrapper.Resource
 import com.m3u.core.foundation.wrapper.mapResource
 import com.m3u.core.foundation.wrapper.resource
 import com.m3u.data.database.model.Channel
+import com.m3u.data.database.model.DataSource
 import com.m3u.data.database.model.Playlist
+import com.m3u.data.importing.ImportProgress
+import com.m3u.data.importing.ImportStep
+import com.m3u.data.importing.toImportProgress
 import com.m3u.data.parser.xtream.XtreamEpisodeInfo
 import com.m3u.data.repository.channel.ChannelRepository
 import com.m3u.data.repository.playlist.PlaylistRepository
@@ -83,6 +87,29 @@ class ForyouViewModel @Inject constructor(
             )
 
     val refreshingEpgUrls: Flow<List<String>> = programmeRepository.refreshingEpgUrls
+
+    /** The import a fresh install is waiting for, so Home is not an empty grid with no context. */
+    val importProgress: StateFlow<ImportProgress?> = workManager.getWorkInfosFlow(
+        WorkQuery.fromStates(
+            WorkInfo.State.RUNNING,
+            WorkInfo.State.ENQUEUED,
+        )
+    )
+        .map { infos ->
+            val imports = infos.filter { info ->
+                SubscriptionWorker.TAG in info.tags &&
+                    DataSource.EPG.value !in info.tags
+            }
+            if (imports.isEmpty()) return@map null
+            imports.firstNotNullOfOrNull { info -> info.progress.toImportProgress() }
+                ?: ImportProgress(step = ImportStep.READING)
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(
+            scope = viewModelScope,
+            initialValue = null,
+            started = SharingStarted.WhileSubscribed(5_000L),
+        )
 
     private val unseensDuration = settings.flowOf(PreferencesKeys.UNSEENS_MILLISECONDS)
         .map { it.toDuration(DurationUnit.MILLISECONDS) }
