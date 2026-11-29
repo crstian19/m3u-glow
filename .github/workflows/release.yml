@@ -70,12 +70,14 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           set -euo pipefail
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/m3u-glow-release.keystore"
           chmod 600 "$RUNNER_TEMP/m3u-glow-release.keystore"
-          # Fails before the Gradle build when the secret is not a valid keystore.
+          # Fails before the Gradle build when the keystore is invalid or the alias is not in it.
           keytool -list -keystore "$RUNNER_TEMP/m3u-glow-release.keystore" \
+            -alias "$KEY_ALIAS" \
             -storepass:env KEYSTORE_PASSWORD > /dev/null
 
       - name: Build the signed release APKs
