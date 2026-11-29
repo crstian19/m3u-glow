@@ -235,6 +235,50 @@ Branch `feat/material3-expressive`.
       emulator.
 - [x] Codec badge on the TV app (channel cards; `ChannelCardCodecBadgeTest`).
 
+## Next: user experience (from tablet testing, 2026-11-29)
+
+Found while using the app on a Xiaomi Pad 5 (Android 16) with a large real playlist.
+
+- [ ] **Icons**: refresh the in-app icons (navigation, settings, player controls) so they
+      match the M3U Glow look instead of the upstream set.
+- [ ] **Frame rate**: the app feels slow. Measure before changing anything:
+  - JankStats or the frame timing in a Macrobenchmark on the tablet;
+  - scrolling Home, the channel lists and Settings with a large playlist.
+
+  Then fix the worst screens (`jetpack-compose-performance`).
+- [ ] **Casting**: check DLNA end to end against a real renderer (TV or Kodi). Chromecast
+      needs the Google Cast SDK (Play services), which conflicts with F-Droid. Decide between
+      a separate Play-only flavour and skipping it.
+- [ ] **Picture-in-picture**: when the player goes to PiP, the app behind it should return to
+      Home instead of staying on the player screen, so the user can keep browsing while
+      watching.
+- [ ] **Player**: review and improve the player experience:
+  - controls and gestures;
+  - track and subtitle selection;
+  - aspect ratio and zoom;
+  - buffering and error states;
+  - resume.
+
+  Start with an audit (`playback-pipeline-audit`, `media-playback-footguns`).
+- [ ] **Tablet layout**: use the width of large screens instead of phone layouts:
+  - grid columns that adapt to the width;
+  - list and detail side by side where it fits;
+  - reading widths instead of narrow centred columns;
+  - the search field no longer a small island.
+
+  Use the `adaptive` skill, with screenshots in portrait and landscape.
+- [ ] **Interface size on TV**: the phone app has Small to Extra large (#14). Decide whether the
+      TV app needs the same.
+- [ ] **"Compact Dimension" setting**: check whether it overlaps with the new interface size,
+      and merge or remove it.
+- [ ] **Atomic playlist refresh**: imports now commit in batches (#13), so a refresh that is
+      interrupted while saving leaves a partial playlist until the next refresh. Write to a
+      shadow playlist and swap it in at the end.
+- [ ] **Import progress follow-ups** (#15):
+  - let the user dismiss a failed import shown on a playlist row;
+  - make the Home empty-state button open the add form directly;
+  - give the provider refresh notification the same step texts.
+
 ## Phase 6 — Publishing
 
 Order: GitHub Releases → IzzyOnDroid → F-Droid → Google Play (optional).
