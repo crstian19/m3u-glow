@@ -27,18 +27,18 @@ class InterfaceSizePresentationTest {
     }
 
     @Test
-    fun `the label follows the stored value and invalid values show default`() {
+    fun `the label follows the stored name and invalid names show default`() {
         assertEquals(
             string.feat_setting_interface_size_large,
-            interfaceSizeLabelRes(UiScale.fromStored(1.15f)),
+            interfaceSizeLabelRes(UiScale.fromStored("LARGE")),
         )
         assertEquals(
             string.feat_setting_interface_size_small,
-            interfaceSizeLabelRes(UiScale.fromStored(0.85f)),
+            interfaceSizeLabelRes(UiScale.fromStored("SMALL")),
         )
         assertEquals(
             string.feat_setting_interface_size_default,
-            interfaceSizeLabelRes(UiScale.fromStored(0.42f)),
+            interfaceSizeLabelRes(UiScale.fromStored("medium")),
         )
         assertEquals(
             string.feat_setting_interface_size_default,

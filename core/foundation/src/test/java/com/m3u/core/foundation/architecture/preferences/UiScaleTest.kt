@@ -5,25 +5,31 @@ import kotlin.test.assertEquals
 
 class UiScaleTest {
     @Test
-    fun `every offered scale maps back to its option`() {
-        assertEquals(UiScale.SMALL, UiScale.fromStored(0.85f))
-        assertEquals(UiScale.DEFAULT, UiScale.fromStored(1.0f))
-        assertEquals(UiScale.LARGE, UiScale.fromStored(1.15f))
-        assertEquals(UiScale.EXTRA_LARGE, UiScale.fromStored(1.3f))
+    fun `each stored name maps to its option and scale`() {
+        assertEquals(UiScale.SMALL, UiScale.fromStored("SMALL"))
+        assertEquals(0.85f, UiScale.SMALL.scale)
+
+        assertEquals(UiScale.DEFAULT, UiScale.fromStored("DEFAULT"))
+        assertEquals(1f, UiScale.DEFAULT.scale)
+
+        assertEquals(UiScale.LARGE, UiScale.fromStored("LARGE"))
+        assertEquals(1.15f, UiScale.LARGE.scale)
+
+        assertEquals(UiScale.EXTRA_LARGE, UiScale.fromStored("EXTRA_LARGE"))
+        assertEquals(1.3f, UiScale.EXTRA_LARGE.scale)
     }
 
     @Test
-    fun `unknown stored values fall back to the default scale`() {
-        val unknown = listOf<Float>(
-            0f,
-            0.5f,
-            0.9f,
-            1.1f,
-            2f,
-            -1f,
-            Float.NaN,
-            Float.POSITIVE_INFINITY,
-            Float.NEGATIVE_INFINITY,
+    fun `unknown and missing stored names fall back to the default`() {
+        val unknown = listOf(
+            "",
+            "small",
+            "SMALL ",
+            "DEFAULT\n",
+            "0.85",
+            "1.3",
+            "HUGE",
+            "ExtraLarge",
         )
 
         unknown.forEach { stored ->
@@ -33,7 +39,8 @@ class UiScaleTest {
     }
 
     @Test
-    fun `the default scale changes nothing`() {
+    fun `the default name is the default scale`() {
+        assertEquals(UiScale.DEFAULT, UiScale.fromStored(UiScale.DEFAULT.name))
         assertEquals(1f, UiScale.DEFAULT.scale)
     }
 }

@@ -16,7 +16,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -154,7 +153,7 @@ fun themePreferencesOf(
 private val PREFERENCES: Map<Preferences.Key<*>, Any> = buildMap {
     put(PreferencesKeys.PLAYLIST_STRATEGY, PlaylistStrategy.ALL)
     put(PreferencesKeys.ROW_COUNT, 1)
-    put(PreferencesKeys.UI_SCALE, UiScale.DEFAULT.scale)
+    put(PreferencesKeys.UI_SCALE, UiScale.DEFAULT.name)
     put(PreferencesKeys.CONNECT_TIMEOUT, ConnectTimeout.SHORT)
     put(PreferencesKeys.GOD_MODE, false)
     put(PreferencesKeys.CLIP_MODE, ClipMode.ADAPTIVE)
@@ -217,8 +216,8 @@ object PreferencesKeys {
     val PLAYLIST_STRATEGY = intPreferencesKey("playlist-strategy")
     val ROW_COUNT = intPreferencesKey("rowCount")
 
-    /** Interface size multiplier, see [UiScale]. */
-    val UI_SCALE = floatPreferencesKey("ui-scale")
+    /** Interface size option name, see [UiScale]. */
+    val UI_SCALE = stringPreferencesKey("ui-scale")
 
     val CONNECT_TIMEOUT = longPreferencesKey("connect-timeout")
     val GOD_MODE = booleanPreferencesKey("god-mode")

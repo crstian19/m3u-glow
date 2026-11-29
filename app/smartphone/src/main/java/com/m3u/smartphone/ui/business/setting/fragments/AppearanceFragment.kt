@@ -355,7 +355,7 @@ internal fun AppearanceFragment(
         selected = interfaceSize,
         sheetState = interfaceSizeSheetState,
         onSelect = { option ->
-            storedUiScale = option.scale
+            storedUiScale = option.name
             interfaceSizeSheetVisible = false
         },
         onDismissRequest = { interfaceSizeSheetVisible = false }
