@@ -280,4 +280,9 @@
     <string name="feat_setting_theme_custom">Culoare proprie</string>
     <string name="feat_setting_crash_reports">trimite rapoarte de erori</string>
     <string name="feat_setting_crash_reports_description">dezactivat implicit. rapoartele sunt curățate de URL-uri și credențiale înainte de a părăsi dispozitivul. modificarea se aplică la următoarea pornire a aplicației</string>
+    <string name="feat_setting_interface_size">dimensiunea interfeței</string>
+    <string name="feat_setting_interface_size_small">mică</string>
+    <string name="feat_setting_interface_size_default">implicită</string>
+    <string name="feat_setting_interface_size_large">mare</string>
+    <string name="feat_setting_interface_size_extra_large">foarte mare</string>
 </resources>

@@ -7,9 +7,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
 import com.m3u.core.foundation.architecture.preferences.PreferencesKeys
+import com.m3u.core.foundation.architecture.preferences.UiScale
 import com.m3u.core.foundation.architecture.preferences.preferenceOf
+import com.m3u.core.foundation.architecture.preferences.stringOrNull
 import com.m3u.core.foundation.architecture.preferences.themePreferencesOf
+import com.m3u.core.foundation.util.compose.scaledDensity
 import com.m3u.smartphone.ui.common.helper.Helper
 import com.m3u.smartphone.ui.common.helper.LocalHelper
 import com.m3u.smartphone.ui.material.LocalM3UHapticFeedback
@@ -32,7 +36,17 @@ fun Toolkit(
         prevTypography.withFontFamily(FontFamilies.GoogleSans)
     }
     val compactDimension by preferenceOf(PreferencesKeys.COMPACT_DIMENSION)
+    val storedUiScale by preferenceOf(
+        PreferencesKeys.UI_SCALE,
+        UiScale.DEFAULT.name
+    ) { it.stringOrNull(PreferencesKeys.UI_SCALE) }
     val themePreferences by themePreferencesOf()
+
+    val baseDensity = LocalDensity.current
+    val uiScale = UiScale.fromStored(storedUiScale)
+    val interfaceDensity = remember(baseDensity, uiScale) {
+        scaledDensity(baseDensity, uiScale.scale)
+    }
 
     val isSystemInDarkTheme = isSystemInDarkTheme()
 
@@ -47,7 +61,8 @@ fun Toolkit(
     CompositionLocalProvider(
         LocalHelper provides helper,
         LocalM3UHapticFeedback provides createM3UHapticFeedback(),
-        LocalSpacing provides spacing
+        LocalSpacing provides spacing,
+        LocalDensity provides interfaceDensity
     ) {
         Theme(
             argb = themePreferences.selection.argb,
