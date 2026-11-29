@@ -232,7 +232,7 @@ internal class PlaylistRepositoryImpl @Inject constructor(
         val groups = mutableSetOf<String>()
         var sourceHasContent = false
         val networkSource = inputUrl.isSupportedNetworkUrl()
-        if (networkSource) progress.startDownloading()
+        progress.startM3uSource(networkSource)
         val stagedChannels = flow {
             openM3uInputOrThrow(inputUrl) { bytesRead, bytesTotal ->
                 progress.downloading(bytesRead, bytesTotal)

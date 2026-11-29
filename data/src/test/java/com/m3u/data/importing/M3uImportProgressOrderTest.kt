@@ -81,6 +81,26 @@ class M3uImportProgressOrderTest {
     }
 
     @Test
+    fun `a local import streams reading counts before saving`() {
+        val states = mutableListOf<ImportProgress>()
+        val session = ImportProgressSession({ states += it }) { 0L }
+
+        session.startM3uSource(networkSource = false)
+        session.reading(100L)
+        session.reading(500L)
+        session.saving(current = 500L, total = 500L)
+
+        assertEquals(
+            listOf(0L, 100L, 500L),
+            states.filter { it.step == ImportStep.READING }.map { it.current },
+        )
+        assertTrue(
+            states.indexOfFirst { it.step == ImportStep.SAVING } >
+                states.indexOfLast { it.step == ImportStep.READING }
+        )
+    }
+
+    @Test
     fun `a local import starts at reading without a download step`() {
         val states = mutableListOf<ImportProgress>()
         val session = ImportProgressSession({ states += it }) { 0L }

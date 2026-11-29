@@ -56,6 +56,11 @@ internal class ImportProgressSession(
         downloadFinished()
     }
 
+    /** A network M3U downloads while it is read; a local M3U starts at reading. */
+    fun startM3uSource(networkSource: Boolean) {
+        if (networkSource) startDownloading() else beginReading()
+    }
+
     fun reading(count: Long) {
         latestReadingCount = count.coerceAtLeast(0L)
         if (downloadComplete) emitReading()
