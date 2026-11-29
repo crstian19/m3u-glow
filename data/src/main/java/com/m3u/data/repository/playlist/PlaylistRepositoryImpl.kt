@@ -459,7 +459,7 @@ internal class PlaylistRepositoryImpl @Inject constructor(
         extensionContributionRunCoordinator.withPlaylists(
             listOf(livePlaylistUrl, vodPlaylistUrl, seriesPlaylistUrl)
         ) {
-            progress.reading(0)
+            progress.beginReading()
             val groups = mutableSetOf<String>()
             val stagedChannels = xtreamParser.parse(input).map { current ->
                 val staged = when (current) {

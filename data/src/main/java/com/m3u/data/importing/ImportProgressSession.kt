@@ -51,6 +51,11 @@ internal class ImportProgressSession(
         emitReading()
     }
 
+    /** Starts a read phase that has no download step in front of it. */
+    fun beginReading() {
+        downloadFinished()
+    }
+
     fun reading(count: Long) {
         latestReadingCount = count.coerceAtLeast(0L)
         if (downloadComplete) emitReading()
