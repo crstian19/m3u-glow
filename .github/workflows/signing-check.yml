@@ -1,0 +1,72 @@
+name: Signing check
+
+# Temporary: proves the release signing secrets work, without a tag or a release.
+
+on:
+  push:
+    branches:
+      - test/signing-secrets
+
+permissions:
+  contents: read
+
+jobs:
+  signing-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Setup JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: 17
+          distribution: "zulu"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        with:
+          cache-disabled: true
+
+      - name: Decode the upload key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/m3u-glow-release.keystore"
+          chmod 600 "$RUNNER_TEMP/m3u-glow-release.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/m3u-glow-release.keystore" \
+            -alias "$KEY_ALIAS" \
+            -storepass:env KEYSTORE_PASSWORD > /dev/null
+          echo "Keystore and alias OK"
+
+      - name: Build the signed phone APK
+        env:
+          M3U_GLOW_KEYSTORE_PATH: ${{ runner.temp }}/m3u-glow-release.keystore
+          M3U_GLOW_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          M3U_GLOW_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          M3U_GLOW_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew :app:smartphone:assembleRelease --max-workers=2
+
+      - name: Verify the APK signature
+        run: |
+          set -euo pipefail
+          sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          apksigner="$(find "$sdk_root/build-tools" -type f -name apksigner -perm -u+x | sort -V | tail -n 1)"
+          apk="$(find app/smartphone/build/outputs/published-apk/release -name '*.apk' | head -n 1)"
+          "$apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/certs.txt"
+          if grep -q 'CN=Android Debug' "$RUNNER_TEMP/certs.txt"; then
+            echo "::error::Signed with the debug key."
+            exit 1
+          fi
+          sed -n 's/^Signer #1 certificate SHA-256 digest: /Release cert SHA-256: /p' "$RUNNER_TEMP/certs.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the upload key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/m3u-glow-release.keystore"
