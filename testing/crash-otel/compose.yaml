@@ -10,7 +10,7 @@ services:
       - victorialogs
 
   victorialogs:
-    image: victoriametrics/victoria-logs:v1.56.0
+    image: victoriametrics/victoria-logs:v1.57.0
     command:
       - "-storageDataPath=/vlogs"
       - "-httpListenAddr=:9428"
